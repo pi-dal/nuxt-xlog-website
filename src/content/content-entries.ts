@@ -105,6 +105,16 @@ export const contentEntries: StaticContentEntry[] = [
     "collection": "posts"
   },
   {
+    "path": "/en/posts/Two-Small-Poems",
+    "title": "Two Small Poems",
+    "slug": "Two-Small-Poems",
+    "lang": "en",
+    "date": "November 17, 2026",
+    "summary": "Two small poems — one for freedom and wandering, one for parting and the road ahead.",
+    "type": "post",
+    "collection": "posts"
+  },
+  {
     "path": "/ja/posts/2022-Hunan-Travelling",
     "title": "2022年 湖南の旅",
     "slug": "2022-Hunan-Travelling",
@@ -191,6 +201,16 @@ export const contentEntries: StaticContentEntry[] = [
     "lang": "ja",
     "date": "April 15, 2023",
     "summary": "今日は高校に入って初めての誕生日です。愚痴を書きたくてブログを始めました。",
+    "type": "post",
+    "collection": "posts"
+  },
+  {
+    "path": "/ja/posts/Two-Small-Poems",
+    "title": "小さな詩二篇",
+    "slug": "Two-Small-Poems",
+    "lang": "ja",
+    "date": "November 17, 2026",
+    "summary": "二篇の小詩。ひとつは自由と漂泊に、ひとつは別れと旅路に。",
     "type": "post",
     "collection": "posts"
   },
@@ -1163,6 +1183,16 @@ export const contentEntries: StaticContentEntry[] = [
     "summary": "今天是上高中的第一个生日，但是想写篇博客发发牢骚",
     "type": "post",
     "collection": "posts"
+  },
+  {
+    "path": "/zh/posts/Two-Small-Poems",
+    "title": "小诗二则",
+    "slug": "Two-Small-Poems",
+    "lang": "zh",
+    "date": "November 17, 2026",
+    "summary": "两首小诗：一首写给自由与漂泊，一首写给离别与远行。",
+    "type": "post",
+    "collection": "posts"
   }
 ]
 
@@ -1185,6 +1215,7 @@ export const publishedPagePaths: string[] = [
   "/en/posts/STR-Four-Vector-Electromagnetism-and-Dynamics",
   "/en/posts/Summary-Of-Junior-High-School-Life",
   "/en/posts/To-My-16-Year-Old-Self",
+  "/en/posts/Two-Small-Poems",
   "/en/projects",
   "/ja",
   "/ja/about",
@@ -1201,6 +1232,7 @@ export const publishedPagePaths: string[] = [
   "/ja/posts/STR-Four-Vector-Electromagnetism-and-Dynamics",
   "/ja/posts/Summary-Of-Junior-High-School-Life",
   "/ja/posts/To-My-16-Year-Old-Self",
+  "/ja/posts/Two-Small-Poems",
   "/ja/projects",
   "/zh",
   "/zh/about",
@@ -1305,6 +1337,7 @@ export const publishedPagePaths: string[] = [
   "/zh/posts/STR-Four-Vector-Electromagnetism-and-Dynamics",
   "/zh/posts/Summary-Of-Junior-High-School-Life",
   "/zh/posts/To-My-16-Year-Old-Self",
+  "/zh/posts/Two-Small-Poems",
   "/zh/projects"
 ]
 export const pendingTranslationPaths: string[] = [

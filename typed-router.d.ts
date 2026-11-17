@@ -36,6 +36,7 @@ declare module 'vue-router/auto-routes' {
     '/en/posts/knowledge-flow': RouteRecordInfo<'/en/posts/knowledge-flow', '/en/posts/knowledge-flow', Record<never, never>, Record<never, never>>,
     '/en/posts/Summary-Of-Junior-High-School-Life': RouteRecordInfo<'/en/posts/Summary-Of-Junior-High-School-Life', '/en/posts/Summary-Of-Junior-High-School-Life', Record<never, never>, Record<never, never>>,
     '/en/posts/To-My-16-Year-Old-Self': RouteRecordInfo<'/en/posts/To-My-16-Year-Old-Self', '/en/posts/To-My-16-Year-Old-Self', Record<never, never>, Record<never, never>>,
+    '/en/posts/Two-Small-Poems': RouteRecordInfo<'/en/posts/Two-Small-Poems', '/en/posts/Two-Small-Poems', Record<never, never>, Record<never, never>>,
     '/en/posts/STR-Four-Vector-Basic-Transformation': RouteRecordInfo<'/en/posts/STR-Four-Vector-Basic-Transformation', '/en/posts/STR-Four-Vector-Basic-Transformation', Record<never, never>, Record<never, never>>,
     '/en/posts/STR-Four-Vector-Electromagnetism-and-Dynamics': RouteRecordInfo<'/en/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', '/en/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', Record<never, never>, Record<never, never>>,
     '/ja/': RouteRecordInfo<'/ja/', '/ja', Record<never, never>, Record<never, never>>,
@@ -52,6 +53,7 @@ declare module 'vue-router/auto-routes' {
     '/ja/posts/knowledge-flow': RouteRecordInfo<'/ja/posts/knowledge-flow', '/ja/posts/knowledge-flow', Record<never, never>, Record<never, never>>,
     '/ja/posts/Summary-Of-Junior-High-School-Life': RouteRecordInfo<'/ja/posts/Summary-Of-Junior-High-School-Life', '/ja/posts/Summary-Of-Junior-High-School-Life', Record<never, never>, Record<never, never>>,
     '/ja/posts/To-My-16-Year-Old-Self': RouteRecordInfo<'/ja/posts/To-My-16-Year-Old-Self', '/ja/posts/To-My-16-Year-Old-Self', Record<never, never>, Record<never, never>>,
+    '/ja/posts/Two-Small-Poems': RouteRecordInfo<'/ja/posts/Two-Small-Poems', '/ja/posts/Two-Small-Poems', Record<never, never>, Record<never, never>>,
     '/ja/posts/STR-Four-Vector-Basic-Transformation': RouteRecordInfo<'/ja/posts/STR-Four-Vector-Basic-Transformation', '/ja/posts/STR-Four-Vector-Basic-Transformation', Record<never, never>, Record<never, never>>,
     '/ja/posts/STR-Four-Vector-Electromagnetism-and-Dynamics': RouteRecordInfo<'/ja/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', '/ja/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', Record<never, never>, Record<never, never>>,
     '/zh/': RouteRecordInfo<'/zh/', '/zh', Record<never, never>, Record<never, never>>,
@@ -156,6 +158,7 @@ declare module 'vue-router/auto-routes' {
     '/zh/posts/knowledge-flow': RouteRecordInfo<'/zh/posts/knowledge-flow', '/zh/posts/knowledge-flow', Record<never, never>, Record<never, never>>,
     '/zh/posts/Summary-Of-Junior-High-School-Life': RouteRecordInfo<'/zh/posts/Summary-Of-Junior-High-School-Life', '/zh/posts/Summary-Of-Junior-High-School-Life', Record<never, never>, Record<never, never>>,
     '/zh/posts/To-My-16-Year-Old-Self': RouteRecordInfo<'/zh/posts/To-My-16-Year-Old-Self', '/zh/posts/To-My-16-Year-Old-Self', Record<never, never>, Record<never, never>>,
+    '/zh/posts/Two-Small-Poems': RouteRecordInfo<'/zh/posts/Two-Small-Poems', '/zh/posts/Two-Small-Poems', Record<never, never>, Record<never, never>>,
     '/zh/posts/STR-Four-Vector-Basic-Transformation': RouteRecordInfo<'/zh/posts/STR-Four-Vector-Basic-Transformation', '/zh/posts/STR-Four-Vector-Basic-Transformation', Record<never, never>, Record<never, never>>,
     '/zh/posts/STR-Four-Vector-Electromagnetism-and-Dynamics': RouteRecordInfo<'/zh/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', '/zh/posts/STR-Four-Vector-Electromagnetism-and-Dynamics', Record<never, never>, Record<never, never>>,
   }

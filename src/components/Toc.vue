@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TocItem as TocItemType } from '~/types'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useFocusTrap } from '~/composables/useFocusTrap'
 import { useLocale } from '~/composables/useLocale'
 import { useTocObserver } from '~/composables/useTocObserver'
@@ -23,19 +23,15 @@ const mobileToggleButton = ref<HTMLButtonElement>()
 const {
   firstFocusElement,
   focusFirstElement,
-  focusLastElement,
 } = useFocusTrap({
   isOpen: isMobileOpen,
   containerSelector: '.mobile-toc-content',
-  onClose: () => {
-    isMobileOpen.value = false
-    focusLastElement()
-  },
+  onClose: closeMobileToc,
 })
 
 function closeMobileToc() {
   isMobileOpen.value = false
-  focusLastElement()
+  nextTick(() => mobileToggleButton.value?.focus({ preventScroll: true }))
 }
 
 function toggleMobileToc() {
@@ -80,6 +76,9 @@ function toggleMobileToc() {
         :class="{ active: isMobileOpen }"
         :title="labels.toc"
         :aria-label="labels.toggleToc"
+        :aria-expanded="isMobileOpen"
+        aria-controls="mobile-toc-dialog"
+        aria-haspopup="dialog"
         @click="toggleMobileToc"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -89,9 +88,8 @@ function toggleMobileToc() {
 
       <!-- Mobile TOC content (collapsible) -->
       <div v-if="isMobileOpen" class="mobile-toc-overlay" @click="closeMobileToc">
-        <div class="mobile-toc-content" role="dialog" aria-modal="true" aria-labelledby="mobile-toc-title" @click.stop>
-          <!-- Drag handle indicator -->
-          <div class="mobile-toc-handle" />
+        <div id="mobile-toc-dialog" class="mobile-toc-content" role="dialog" aria-modal="true" aria-labelledby="mobile-toc-title" @click.stop>
+          <div class="mobile-toc-handle" aria-hidden="true" />
           <div class="mobile-toc-header">
             <h3 id="mobile-toc-title">
               {{ labels.toc }}
@@ -104,9 +102,8 @@ function toggleMobileToc() {
           </div>
           <ul class="mobile-toc-list">
             <TocItem
-              v-for="(item, index) in items"
+              v-for="item in items"
               :key="item.id"
-              :ref="index === items.length - 1 ? 'lastFocusElement' : undefined"
               :item="item"
               :active-id="activeId"
               variant="mobile"
@@ -258,43 +255,39 @@ function toggleMobileToc() {
 
 .mobile-toc-button {
   position: fixed;
-  bottom: 80px;
-  right: 20px;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
   width: var(--toc-mobile-button-size);
   height: var(--toc-mobile-button-size);
   background: var(--toc-bg-light);
   border: 1px solid var(--toc-border-light);
-  border-radius: 50%;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  color: #6b7280;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  color: var(--toc-text-muted);
   z-index: var(--toc-z-index-mobile);
 }
 
-.mobile-toc-button:hover {
-  background: rgba(255, 255, 255, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transform: scale(1.08);
-}
-
 .mobile-toc-button.active {
-  background: var(--toc-primary-color);
-  color: white;
-  border-color: var(--toc-primary-color);
+  color: inherit;
+  border-color: currentColor;
 }
 
 .dark .mobile-toc-button {
-  background: rgba(17, 24, 39, 0.95);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #9ca3af;
+  background: var(--toc-bg-dark);
+  border-color: var(--toc-border-dark);
 }
 
-.dark .mobile-toc-button:hover {
-  background: rgba(17, 24, 39, 1);
+@media (hover: hover) {
+  .mobile-toc-button:hover {
+    color: inherit;
+  }
 }
 
 .mobile-toc-overlay {
@@ -311,10 +304,15 @@ function toggleMobileToc() {
 }
 
 .mobile-toc-content {
-  background: white;
+  background: var(--c-bg);
+  color: inherit;
   width: 100%;
   max-height: 70vh;
-  border-radius: 16px 16px 0 0;
+  max-height: 70dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border: 1px solid var(--toc-border-light);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
   overflow: hidden;
   animation: slideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
   display: flex;
@@ -322,15 +320,16 @@ function toggleMobileToc() {
 }
 
 .dark .mobile-toc-content {
-  background: #1f2937;
+  border-color: var(--toc-border-dark);
 }
 
-/* Drag handle indicator for bottom sheet */
+/* Visual cue for the bottom sheet */
 .mobile-toc-handle {
   width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(156, 163, 175, 0.4);
+  background: currentColor;
+  opacity: 0.2;
   margin: 8px auto 0;
   flex-shrink: 0;
 }
@@ -339,57 +338,57 @@ function toggleMobileToc() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(24px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--toc-border-light);
 }
 
 .dark .mobile-toc-header {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
+  border-bottom-color: var(--toc-border-dark);
 }
 
 .mobile-toc-header h3 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.dark .mobile-toc-header h3 {
-  color: #f9fafb;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
 }
 
 .mobile-toc-close {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  color: #6b7280;
-  transition: all 0.2s ease;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: inherit;
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
 }
 
-.mobile-toc-close:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: #374151;
+.mobile-toc-close:hover,
+.mobile-toc-close:focus-visible {
+  opacity: 1;
 }
 
-.dark .mobile-toc-close {
-  color: #9ca3af;
-}
-
-.dark .mobile-toc-close:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #d1d5db;
+.mobile-toc-button:focus-visible,
+.mobile-toc-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .mobile-toc-list {
   list-style: none;
-  padding: 0;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 16px max(12px, env(safe-area-inset-left, 0px));
   margin: 0;
+  min-height: 0;
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
+  scrollbar-color: var(--toc-scrollbar-color) transparent;
 }
 
 .mobile-toc-list::-webkit-scrollbar {
@@ -411,6 +410,18 @@ function toggleMobileToc() {
 
 .mobile-toc-list li {
   margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-toc-overlay,
+  .mobile-toc-content {
+    animation: none;
+  }
+
+  .mobile-toc-button,
+  .mobile-toc-close {
+    transition: none;
+  }
 }
 
 @keyframes fadeIn {

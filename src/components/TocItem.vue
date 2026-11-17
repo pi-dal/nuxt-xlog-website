@@ -29,6 +29,7 @@ function getPaddingLeft(level: number, variant: string) {
     <a
       :href="`#${item.id}`"
       :class="[getLinkClass(variant), { active: activeId === item.id }]"
+      :aria-current="activeId === item.id ? 'location' : undefined"
       :style="{ paddingLeft: getPaddingLeft(item.level, variant) }"
       @click="$emit('linkClick')"
     >
@@ -59,36 +60,39 @@ function getPaddingLeft(level: number, variant: string) {
 }
 
 .mobile-toc-link {
-  display: block;
-  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
   text-decoration: none;
-  color: #374151;
+  color: inherit;
+  opacity: 0.75;
   border: none;
-  transition: all 0.2s ease;
-  border-left: 3px solid transparent;
+  transition: opacity 0.2s ease;
 }
 
-.mobile-toc-link:hover {
-  background: rgba(0, 0, 0, 0.05);
+.mobile-toc-link:hover,
+.mobile-toc-link:focus-visible {
+  opacity: 1;
+}
+
+.mobile-toc-link:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+  border-radius: 4px;
 }
 
 .mobile-toc-link.active {
-  color: var(--toc-primary-color);
-  background: rgba(59, 130, 246, 0.1);
-  border-left-color: var(--toc-primary-color);
+  opacity: 1;
+  font-weight: 600;
 }
 
-.dark .mobile-toc-link {
-  color: #d1d5db;
-}
-
-.dark .mobile-toc-link:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.dark .mobile-toc-link.active {
-  color: #60a5fa;
-  background: rgba(59, 130, 246, 0.2);
-  border-left-color: #60a5fa;
+@media (prefers-reduced-motion: reduce) {
+  .mobile-toc-link {
+    transition: none;
+  }
 }
 </style>

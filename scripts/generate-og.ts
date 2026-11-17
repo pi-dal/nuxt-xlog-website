@@ -24,7 +24,7 @@ async function run() {
 
   const entries = await loadMarkdownContentEntries({
     baseUrl: siteConfig.url,
-    patterns: ['pages/index.md', 'pages/posts/*.md', 'pages/books/*.md', 'pages/chat.md', 'pages/projects.md'],
+    patterns: ['pages/zh/index.md', 'pages/zh/posts/*.{md,vue}', 'pages/zh/books/*.md', 'pages/zh/chat.md', 'pages/zh/projects.md'],
   })
 
   for (const entry of entries) {

@@ -113,7 +113,7 @@ summary: Shane Parrish 聚焦那些决定结果的普通时刻，讨论如何摆
 > ⏱ 2024-06-10 06:45:15 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-21-48068-48307
 > 📌 As Seneca said, “Happy is he who can improve others not just when he is in their presence, but even when he is in their thoughts!”
 > ⏱ 2024-06-10 06:45:33 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-21-55092-55347
-> 📌 Strengths of character result from habit. . . . We acquire them just as we acquire skills . . . we become builders, for instance, by building, and we become harpists by playing the harp. So too we become just by doing just actions, temperate by doing temperate actions, brave by doing brave actions.
+> 📌 Strengths of character result from habit. . . . We acquire them just as we acquire skills . . . we become builders, for instance, by building, and we become harpists by playing the harp. So too we become just by doing just actions, temperate by doing temperate actions, brave by doing brave actions.
 > ⏱ 2024-06-10 06:45:24 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-21-56764-57191
 
 ### 第 3 部分：管理弱点 - Part 3: Managing Weakness
@@ -177,7 +177,7 @@ summary: Shane Parrish 聚焦那些决定结果的普通时刻，讨论如何摆
 
 ### Chapter 4.2: Explore Possible Solutions, Clear Thinking_1
 
-> 📌 Charlie Munger put it this way: “Intelligent people make decisions based on opportunity costs . . . it’s your alternatives that matter. That’s how we make all of our decisions.”
+> 📌 Charlie Munger put it this way: “Intelligent people make decisions based on opportunity costs . . . it’s your alternatives that matter. That’s how we make all of our decisions.”
 > ⏱ 2024-06-15 23:19:42 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-29-14947-15249
 > 📌 Many people focus solely on what they stand to gain by choosing an option and forget to factor in what they stand to lose by forgoing another. But the ability to size up these costs is one of the things that separates great decision-makers from the rest.
 > ⏱ 2024-06-15 23:20:06 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-29-16940-17322
@@ -291,7 +291,7 @@ summary: Shane Parrish 聚焦那些决定结果的普通时刻，讨论如何摆
 
 > 📌 Remembering that I’ll be dead soon is the most important tool I’ve ever encountered to help me make the big choices in life. Because almost everything—all external expectations, all pride, all fear of embarrassment or failure—these things just fall away in the face of death, leaving only what is truly important. Remembering that you are going to die is the best way I know to avoid the trap of thinking that you have something to lose.[1]
 > ⏱ 2024-06-17 21:18:55 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-39-20565-21262
-> 📌 I wanted to project myself forward to age 80 and say, “Okay, now I’m looking back on my life. I want to have minimized the number of regrets I have.” . . . I knew that when I was 80 I was not going to regret having tried [Amazon]. I was not going to regret trying to participate in this thing called the Internet that I thought was going to be a really big deal. I knew that if I failed I wouldn’t regret that, but I knew the one thing I might regret is not ever having tried. I knew that that would haunt me every day, and so, when I thought about it that way it was an incredibly easy decision.[4]
+> 📌 I wanted to project myself forward to age 80 and say, “Okay, now I’m looking back on my life. I want to have minimized the number of regrets I have.” . . . I knew that when I was 80 I was not going to regret having tried [Amazon]. I was not going to regret trying to participate in this thing called the Internet that I thought was going to be a really big deal. I knew that if I failed I wouldn’t regret that, but I knew the one thing I might regret is not ever having tried. I knew that that would haunt me every day, and so, when I thought about it that way it was an incredibly easy decision.[4]
 > ⏱ 2024-06-17 21:20:47 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-39-27780-28636
 > 📌 What we think of as defining moments, like promotions or a new house, matter less to life satisfaction than the accumulation of tiny moments that didn’t seem to matter at the time. In the end, everyday moments matter more than big prizes. Tiny delights over big bright lights.
 > ⏱ 2024-06-17 21:21:59 ^CB_8wc7DG7EQ0sW6o06pDEOz0Rc-39-35280-35684

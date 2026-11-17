@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The best solution to life - Reading Notes
 slug: zui-you-jie-ren-sheng
 type: book

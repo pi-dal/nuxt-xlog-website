@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『非常に敏感な人のための至福のチェックリスト』読書ノート"
 slug: gao-min-gan-ren-shi-de-xing-fu-qing-dan
 type: book

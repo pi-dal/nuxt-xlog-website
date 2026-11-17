@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The Sixth Patriarch's Altar Sutra (vernacular version) - Reading Notes
 slug: liu-zu-tan-jing
 type: book

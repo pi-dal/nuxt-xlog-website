@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'See the World (Issue 13, 2024) - Reading Notes'
 slug: kan-shi-jie-2024-nian-di-13-qi
 type: book

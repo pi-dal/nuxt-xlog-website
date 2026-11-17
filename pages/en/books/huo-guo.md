@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: lived - Reading Notes
 slug: huo-guo
 type: book

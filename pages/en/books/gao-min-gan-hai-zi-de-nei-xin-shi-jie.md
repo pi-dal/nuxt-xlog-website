@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The inner world of highly sensitive children - Reading Notes
 slug: gao-min-gan-hai-zi-de-nei-xin-shi-jie
 type: book

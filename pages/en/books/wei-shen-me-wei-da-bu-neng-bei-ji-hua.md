@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Why greatness cannot be planned - Reading Notes
 slug: wei-shen-me-wei-da-bu-neng-bei-ji-hua
 type: book

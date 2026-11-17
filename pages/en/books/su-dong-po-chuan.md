@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Biography of Su Dongpo (Commemorative Collector's Edition) - Reading Notes
 slug: su-dong-po-chuan
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『金剛経：大乗仏教の根本古典、「経典の王」（元注釈はGuoxue.com、楊曾文承認）』読書ノート
 slug: jin-gang-jing
 type: book

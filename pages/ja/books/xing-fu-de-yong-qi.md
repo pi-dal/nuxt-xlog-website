@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『幸福への勇気：「自己啓発の父」アドラーの哲学講座2』読書ノート
 slug: xing-fu-de-yong-qi
 type: book

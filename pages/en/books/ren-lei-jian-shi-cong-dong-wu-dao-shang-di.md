@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'A Brief History of Humanity: From Animals to God - Reading Notes'
 slug: ren-lei-jian-shi-cong-dong-wu-dao-shang-di
 type: book

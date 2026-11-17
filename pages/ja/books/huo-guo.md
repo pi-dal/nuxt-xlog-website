@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『住んでいた』読書ノート
 slug: huo-guo
 type: book

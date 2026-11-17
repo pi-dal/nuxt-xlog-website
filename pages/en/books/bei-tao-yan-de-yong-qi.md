@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   The Courage to Be Disliked: Philosophical Lessons from Adler, the “Father of
   Self-Enlightenment” - Reading Notes

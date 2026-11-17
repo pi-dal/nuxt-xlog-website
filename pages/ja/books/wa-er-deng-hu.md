@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ウォールデン』読書ノート
 slug: wa-er-deng-hu
 type: book

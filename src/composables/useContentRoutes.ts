@@ -1,5 +1,7 @@
 import type { ContentType } from '~/types/content'
+import { computed, toValue } from 'vue'
 import { contentEntries } from '~/content/content-entries'
+import { isPublishedContent } from '~/content/publication'
 import { normalizeContentType } from '~/types/content'
 
 export interface ContentRouteEntry {
@@ -21,13 +23,14 @@ interface ExtractOptions {
   type?: ContentType
 }
 
-export function useContentRoutes(options: ExtractOptions = {}): import('vue').ComputedRef<ContentRouteEntry[]> {
+export function useContentRoutes(input: ExtractOptions | (() => ExtractOptions) = {}): import('vue').ComputedRef<ContentRouteEntry[]> {
   const filtered = computed(() => {
+    const options = toValue(input)
     // Get all matching entries
     const all = contentEntries
       .filter(entry => !options.collection || entry.collection === options.collection)
       .filter(entry => !options.lang || entry.lang === options.lang)
-      .filter(entry => !entry.draft)
+      .filter(isPublishedContent)
       .map(entry => ({
         path: entry.path,
         title: entry.title,

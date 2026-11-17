@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『大切な人生のアドバイス』読書ノート
 slug: bao-gui-de-ren-sheng-jian-yi
 type: book

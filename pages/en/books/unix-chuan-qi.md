@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   UNIX Legend: History and Memories (The birth and development history of UNIX,
   the behind-the-scenes story of Bell Labs!) - Reading Notes

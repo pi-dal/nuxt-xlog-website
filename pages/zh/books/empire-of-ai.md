@@ -4,7 +4,7 @@ title: 《Empire of AI》读书笔记
 slug: empire-of-ai
 type: book
 date: 2025-08-03T00:00:00.000Z
-summary: >-
+summary: 《Empire of AI》中关于人工智能发展、技术承诺与权力的阅读摘录。
 ---
 
 # 元数据

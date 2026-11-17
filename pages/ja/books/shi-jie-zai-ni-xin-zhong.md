@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『世界はあなたの心の中にあります』読書ノート
 slug: shi-jie-zai-ni-xin-zhong
 type: book

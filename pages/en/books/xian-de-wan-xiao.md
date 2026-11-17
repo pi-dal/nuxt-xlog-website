@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: salty joke - Reading Notes
 slug: xian-de-wan-xiao
 type: book

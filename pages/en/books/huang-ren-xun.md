@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Jen-Hsun Huang: The Core of NVIDIA - Reading Notes'
 slug: huang-ren-xun
 type: book

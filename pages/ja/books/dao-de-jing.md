@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『『道徳経』 百万人が愛読する全注全訳の古典コレクション』読書ノート
 slug: dao-de-jing
 type: book

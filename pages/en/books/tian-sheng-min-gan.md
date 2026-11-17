@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: born sensitive - Reading Notes
 slug: tian-sheng-min-gan
 type: book

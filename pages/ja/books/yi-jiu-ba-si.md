@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『1984年（古典翻訳）』読書ノート
 slug: yi-jiu-ba-si
 type: book

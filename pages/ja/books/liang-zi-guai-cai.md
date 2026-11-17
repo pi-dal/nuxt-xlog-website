@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『量子の天才: ポール・ディラックの伝記』読書ノート"
 slug: liang-zi-guai-cai
 type: book

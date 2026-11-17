@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Glass Bead Game - Reading Notes
 slug: bo-li-qiu-you-xi
 type: book

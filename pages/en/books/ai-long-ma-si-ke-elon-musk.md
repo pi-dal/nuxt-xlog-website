@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Elon Musk - Elon Musk - Reading Notes
 slug: ai-long-ma-si-ke-elon-musk
 type: book

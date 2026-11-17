@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『石器時代から AI までの情報ネットワークの歴史』読書ノート
 slug: a-brief-history-of-informa
 type: book

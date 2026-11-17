@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『第六祖仏陀経（国語版）』読書ノート
 slug: liu-zu-tan-jing
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
 slug: jin-gang-jing
 type: book

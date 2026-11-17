@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Tim Cook Biography: Reflections on Apple and the Future of Business - Reading
   Notes

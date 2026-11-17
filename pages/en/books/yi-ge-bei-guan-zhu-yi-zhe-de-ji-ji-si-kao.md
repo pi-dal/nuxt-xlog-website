@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Positive thinking from a pessimist - Reading Notes
 slug: yi-ge-bei-guan-zhu-yi-zhe-de-ji-ji-si-kao
 type: book

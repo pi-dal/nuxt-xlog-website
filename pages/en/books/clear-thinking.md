@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Clear Thinking: Turning Ordinary Moments into Extraordinary Results - Reading
   Notes

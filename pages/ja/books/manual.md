@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『マニュアル』読書ノート
 slug: manual
 type: book

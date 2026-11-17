@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Klingsor's Last Summer (Germany Classic) - Reading Notes
 slug: ke-lin-suo-er-de-zui-hou-xia-tian
 type: book

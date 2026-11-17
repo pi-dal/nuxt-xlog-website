@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『なぜ偉大なことは計画できないのか』読書ノート
 slug: wei-shen-me-wei-da-bu-neng-bei-ji-hua
 type: book

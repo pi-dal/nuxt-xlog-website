@@ -135,6 +135,7 @@ function toFrontmatter(record: ImportedArticleRecord, body: string) {
     `title: ${record.title}`,
     `slug: ${record.slug}`,
     `type: ${record.type}`,
+    'lang: zh',
   ]
 
   if (record.date)
@@ -200,7 +201,7 @@ export async function importArticles(options: ImportArticlesOptions = {}): Promi
     skippedUntitled: [],
   }
 
-  await fs.ensureDir(join(rootDir, 'pages/posts'))
+  await fs.ensureDir(join(rootDir, 'pages/zh/posts'))
   await fs.ensureDir(join(rootDir, 'drafts/posts'))
   await fs.ensureDir(join(publicDir, 'article-assets'))
 
@@ -221,11 +222,11 @@ export async function importArticles(options: ImportArticlesOptions = {}): Promi
     if (record.type === 'page') {
       if (record.slug === 'about' && await fs.pathExists(join(rootDir, 'pages/index.md')))
         continue
-      await fs.outputFile(join(rootDir, 'pages', `${record.slug}.md`), fileContent)
+      await fs.outputFile(join(rootDir, 'pages', 'zh', `${record.slug}.md`), fileContent)
       result.importedPages.push(record.slug)
     }
     else {
-      const targetDir = record.draft ? join(rootDir, 'drafts/posts') : join(rootDir, 'pages/posts')
+      const targetDir = record.draft ? join(rootDir, 'drafts/posts') : join(rootDir, 'pages/zh/posts')
       await fs.outputFile(join(targetDir, `${record.slug}.md`), fileContent)
       if (record.draft)
         result.importedDrafts.push(record.slug)

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『スティーブ・ジョブズの伝記（改訂版）』読書ノート
 slug: shi-di-fu-qiao-bu-si-chuan
 type: book

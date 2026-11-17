@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『デミアン (ゴーマイクラシック)』読書ノート
 slug: de-mi-an
 type: book

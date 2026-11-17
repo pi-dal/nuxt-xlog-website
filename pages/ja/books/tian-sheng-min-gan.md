@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『生まれつき敏感な』読書ノート
 slug: tian-sheng-min-gan
 type: book

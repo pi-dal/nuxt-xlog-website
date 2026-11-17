@@ -7,11 +7,7 @@ description: Notes, experiments, and fragments of life.
 lang: en
 ---
 
-<div class="locale-switcher" style="margin-bottom: 12px">
-  <a href="/zh" class="locale-link">ZH</a>
-  <a href="/en" class="locale-link active">EN</a>
-  <a href="/ja" class="locale-link">JA</a>
-</div>
+<LocaleSwitcher style="margin-bottom: 12px" />
 
 I am pi-dal, a student from Guangdong moving between code, mathematics, physics, and ordinary life.
 

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『偏執的な人だけが生き残る: スペシャリティマネージャーのための研修マニュアル (新版)』読書ノート'
 slug: zhi-you-pian-zhi-kuang-cai-neng-sheng-cun
 type: book

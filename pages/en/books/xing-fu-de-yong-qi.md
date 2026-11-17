@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   The Courage of Happiness: Philosophy Lesson 2 of Adler, the "Father of
   Self-Enlightenment" - Reading Notes

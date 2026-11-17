@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Tome of Navarre - Reading Notes
 slug: na-wa-er-bao-dian
 type: book

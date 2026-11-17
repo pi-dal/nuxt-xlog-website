@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'QED: The amazing theory of light and matter - Reading Notes'
 slug: qed
 type: book

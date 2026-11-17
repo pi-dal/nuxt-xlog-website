@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: >-
   『岩田氏：任天堂の伝説の社長はこう言っています（10か国語で世界公認！天才プログラマーから世界トップ企業経営者へ、経営の考え方を直伝して株価を2倍に引き上げ、低迷を逆転させた伝説の社長！）』読書ノート
 slug: yan-tian-xian-sheng

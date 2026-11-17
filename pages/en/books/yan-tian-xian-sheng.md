@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Mr. Iwata: This is what the legendary president of Nintendo said (global
   authorized in 10 languages! From a genius programmer to the world's top

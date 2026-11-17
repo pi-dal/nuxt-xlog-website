@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『インフルエンス (クラシック エディション)』読書ノート
 slug: ying-xiang-li
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The Innovator's Dilemma - Reading Notes
 slug: chuang-xin-zhe-de-jiong-jing
 type: book

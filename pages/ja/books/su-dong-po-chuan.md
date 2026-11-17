@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『蘇東坡伝記（記念コレクターズエディション）』読書ノート
 slug: su-dong-po-chuan
 type: book

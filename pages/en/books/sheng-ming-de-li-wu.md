@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   The Gift of Life (On Love, Death, and the Meaning of Existence) - Reading
   Notes

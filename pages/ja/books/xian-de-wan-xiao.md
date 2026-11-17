@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『塩辛い冗談』読書ノート
 slug: xian-de-wan-xiao
 type: book

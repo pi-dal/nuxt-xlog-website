@@ -16,17 +16,10 @@ describe('locale content surfaces', () => {
     expect(existsSync(join(process.cwd(), 'pages/zh/books/index.md'))).toBe(true)
   })
 
-  it('has zh route files for every legacy root post source', () => {
-    const rootPostFiles = fg.sync('pages/posts/*.{md,vue}', {
-      cwd: process.cwd(),
-      onlyFiles: true,
-    })
-
-    const missingLocalizedFiles = rootPostFiles
-      .map(file => file.replace(/^pages\/posts\//, 'pages/zh/posts/'))
-      .filter(file => !existsSync(join(process.cwd(), file)))
-
-    expect(missingLocalizedFiles).toEqual([])
+  it('keeps one canonical Chinese source directory', () => {
+    expect(fg.sync('pages/{posts,books}/*.{md,vue}')).toEqual([])
+    expect(fg.sync('pages/zh/posts/*.{md,vue}').length).toBeGreaterThan(5)
+    expect(fg.sync('pages/zh/books/*.md').length).toBeGreaterThan(80)
   })
 
   it('excludes legacy root collections from file-based routes', () => {
@@ -39,12 +32,8 @@ describe('locale content surfaces', () => {
   it('does not keep legacy zh redirects that bounce locale pages back to bare paths', () => {
     const redirects = read('_redirects')
 
-    expect(redirects).toContain('/posts /zh/posts 302')
-    expect(redirects).toContain('/posts/ /zh/posts 302')
-    expect(redirects).toContain('/posts/* /zh/posts/:splat 302')
-    expect(redirects).toContain('/books /zh/books 302')
-    expect(redirects).toContain('/books/ /zh/books 302')
-    expect(redirects).toContain('/books/* /zh/books/:splat 302')
+    expect(redirects).not.toMatch(/^\/(?:posts|books|zh|en|ja)(?:\/|\s)/m)
+    expect(redirects).toContain('/photos https://photography.pi-dal.com 301')
 
     expect(redirects).not.toContain('/zh/about /about 301')
     expect(redirects).not.toContain('/zh/about/ /about 301')

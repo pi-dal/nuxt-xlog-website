@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Valuable life advice - Reading Notes
 slug: bao-gui-de-ren-sheng-jian-yi
 type: book

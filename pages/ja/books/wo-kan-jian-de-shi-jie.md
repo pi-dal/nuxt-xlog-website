@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『私が見ている世界』読書ノート
 slug: wo-kan-jian-de-shi-jie
 type: book

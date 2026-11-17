@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: >-
   『The Book of Life: 365 Days of Meditation 【Doubanスコアはなんと8.8！
   20世紀の偉大な精神的教師クリシュナムルティ、彼の言葉と著作は、東洋でも西洋でも、どの宗教にも帰属させることはできず、全世界のものです。 】』読書ノート

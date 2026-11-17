@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: You and Your Research By Richard Hamming - Reading Notes
 slug: you-and-your-research-by-r
 type: book

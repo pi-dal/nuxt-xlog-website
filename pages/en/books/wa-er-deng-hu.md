@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: walden - Reading Notes
 slug: wa-er-deng-hu
 type: book

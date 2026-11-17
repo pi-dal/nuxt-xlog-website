@@ -2,17 +2,6 @@
 import type { Fn } from '@vueuse/core'
 import { usePreferredReducedMotion } from '@vueuse/core'
 
-const r180 = Math.PI
-const r90 = Math.PI / 2
-const r15 = Math.PI / 12
-
-const el = ref<HTMLCanvasElement | null>(null)
-const { random } = Math
-const size = reactive(useWindowSize())
-const start = ref<Fn>(() => {})
-const stopped = ref(false)
-const startTime = ref(0)
-
 // Props for mode-based control
 const props = withDefaults(defineProps<{
   mode?: 'ambient' | 'subtle' | 'static'
@@ -27,6 +16,16 @@ const props = withDefaults(defineProps<{
   strokeOpacity: 0.15,
   dotOpacity: 0.3,
 })
+const r180 = Math.PI
+const r90 = Math.PI / 2
+const r15 = Math.PI / 12
+
+const el = ref<HTMLCanvasElement | null>(null)
+const { random } = Math
+const size = reactive(useWindowSize())
+const start = ref<Fn>(() => {})
+const stopped = ref(false)
+const startTime = ref(0)
 
 const reducedMotion = usePreferredReducedMotion()
 const isReduced = computed(() => reducedMotion.value === 'reduce')
@@ -72,7 +71,6 @@ function polar2cart(x = 0, y = 0, r = 0, theta = 0) {
 // Watch for resize — debounce, reinit + restart
 const resizeTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 let controls: ReturnType<typeof useRafFn> | null = null
-let ctxRef: CanvasRenderingContext2D | null = null
 let canvasRef: HTMLCanvasElement | null = null
 
 watch(
@@ -92,7 +90,7 @@ watch(
   { flush: 'post' },
 )
 
-const drawBackgroundDots = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+function drawBackgroundDots(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = dotColor.value
   const spacing = 20
   const dotSize = 1
@@ -110,7 +108,6 @@ function initAnimation(canvas: HTMLCanvasElement, w: number, h: number) {
   controls?.pause()
 
   const { ctx } = initCanvas(canvas, w, h)
-  ctxRef = ctx
 
   // Static mode: draw background dots only, no RAF, no branching
   if (isStatic.value) {

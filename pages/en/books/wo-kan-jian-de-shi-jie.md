@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The world I see - Reading Notes
 slug: wo-kan-jian-de-shi-jie
 type: book

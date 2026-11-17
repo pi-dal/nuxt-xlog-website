@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Refresh: Rediscovering business and the future - Reading Notes'
 slug: shua-xin
 type: book

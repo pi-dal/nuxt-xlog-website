@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ナバラの書』読書ノート
 slug: na-wa-er-bao-dian
 type: book

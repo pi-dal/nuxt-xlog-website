@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Only the Paranoid Survive: A Training Manual for Specialty Managers (New
   Edition) - Reading Notes

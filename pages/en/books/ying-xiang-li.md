@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Influence (Classic Edition) - Reading Notes
 slug: ying-xiang-li
 type: book

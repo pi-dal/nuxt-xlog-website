@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: High sensitivity is a gift - Reading Notes
 slug: gao-min-gan-shi-zhong-tian-fu
 type: book

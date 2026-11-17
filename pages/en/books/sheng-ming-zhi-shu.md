@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   The Book of Life: 365 Days of Meditation [Douban score is as high as 8.8! The
   great spiritual teacher Krishnamurti of the 20th century, his words and

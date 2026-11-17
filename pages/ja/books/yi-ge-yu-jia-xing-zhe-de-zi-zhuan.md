@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『あるヨギの自伝』読書ノート
 slug: yi-ge-yu-jia-xing-zhe-de-zi-zhuan
 type: book

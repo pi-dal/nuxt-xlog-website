@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: wisdom of life - Reading Notes
 slug: ren-sheng-de-zhi-hui
 type: book

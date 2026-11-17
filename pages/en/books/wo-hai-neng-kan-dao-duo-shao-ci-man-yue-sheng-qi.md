@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: How many more times can I see the full moon rise - Reading Notes
 slug: wo-hai-neng-kan-dao-duo-shao-ci-man-yue-sheng-qi
 type: book

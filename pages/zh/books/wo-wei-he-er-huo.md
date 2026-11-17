@@ -4,7 +4,7 @@ title: 《我为何而活：罗素自传（果麦经典）》读书笔记
 slug: wo-wei-he-er-huo
 type: book
 date: 2025-07-08T00:00:00.000Z
-summary: >-
+summary: 罗素自传中关于人生、思想与社会活动的阅读摘录。
 ---
 
 # 元数据

@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import { useHead } from '@unhead/vue'
+import { useAnchorNavigation } from '~/composables/useAnchorNavigation'
+import { useLocale } from '~/composables/useLocale'
+
+const { locale } = useLocale()
+useHead(() => ({ htmlAttrs: { lang: locale.value } }))
+useAnchorNavigation({ contentSelector: 'main' })
+
+function onPageRendered() {
+  window.dispatchEvent(new Event('page-rendered'))
+}
+
 const route = useRoute()
 const size = reactive(useWindowSize())
 const isDesktop = computed(() => size.width >= 768)
@@ -94,8 +106,8 @@ onKeyStroke('Escape', (e) => {
   <NavBar />
   <main class="px-7 py-10">
     <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in">
-        <component :is="Component" :key="route.fullPath" />
+      <Transition name="page" mode="out-in" @after-enter="onPageRendered">
+        <component :is="Component" :key="route.path" />
       </Transition>
     </RouterView>
     <Footer :key="route.path" />

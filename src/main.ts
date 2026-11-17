@@ -3,15 +3,16 @@ import LocalizedFormat from 'dayjs/plugin/localizedFormat.js'
 import NProgress from 'nprogress'
 import { createPinia } from 'pinia'
 import { ViteSSG } from 'vite-ssg'
-import { setupRouterScroller } from 'vue-router-better-scroller'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
 import {
   buildLocaleCookie,
   getLocaleFromCookie,
   getLocaleFromPath,
-  localizeBareEntryPath,
+  getPreferredLocale,
+  resolveLocaleRedirect,
 } from './logics/locale-routing'
+import { scrollToRoute } from './logics/router-scroll'
 import { registerWebMcpTools } from './logics/webmcp'
 import '@unocss/reset/tailwind.css'
 
@@ -28,6 +29,7 @@ export const createApp = ViteSSG(
   App,
   {
     routes,
+    scrollBehavior: scrollToRoute,
   },
   ({ router, app, isClient }) => {
     dayjs.extend(LocalizedFormat)
@@ -36,46 +38,28 @@ export const createApp = ViteSSG(
 
     if (isClient) {
       const cleanupWebMcp = registerWebMcpTools()
-      const html = document.querySelector('html')!
-      setupRouterScroller(router, {
-        selectors: {
-          html(ctx) {
-            // only do the sliding transition when the scroll position is not 0
-            // Disable sliding transition on Dev Mode
-            if (ctx.savedPosition?.top || import.meta.hot)
-              html.classList.add('no-sliding')
-            else
-              html.classList.remove('no-sliding')
-            return true
-          },
-        },
-        behavior: 'auto',
-      })
 
       router.beforeEach((to, from) => {
         NProgress.start()
 
         const preferredLocale = getLocaleFromPath(from.path)
           ?? getLocaleFromCookie(document.cookie)
-          ?? 'zh'
-        const localizedPath = localizeBareEntryPath(to.path, preferredLocale)
+          ?? getPreferredLocale(navigator.languages.join(','))
+        const target = resolveLocaleRedirect(to.fullPath, preferredLocale)
 
-        if (localizedPath) {
-          return {
-            hash: to.hash,
-            path: localizedPath,
-            query: to.query,
-            replace: true,
-          }
+        if (target) {
+          const { path, query, hash } = router.resolve(target)
+          return { path, query, hash, replace: from.matched.length === 0 }
         }
       })
-      router.afterEach((to) => {
+      router.afterEach((to, _from, failure) => {
         NProgress.done()
-        const localeCookie = buildLocaleCookie(to.path)
+        const localeCookie = !failure && buildLocaleCookie(to.path)
         if (localeCookie)
           document.cookie = localeCookie
       })
 
+      router.onError(() => NProgress.done())
       window.addEventListener('beforeunload', cleanupWebMcp, { once: true })
     }
   },

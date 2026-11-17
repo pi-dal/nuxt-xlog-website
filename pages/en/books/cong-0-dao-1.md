@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'From 0 to 1: Unlock the secrets of business and the future - Reading Notes'
 slug: cong-0-dao-1
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『完全な自由：クリシュナムルティの本質』読書ノート
 slug: total-freedom
 type: book

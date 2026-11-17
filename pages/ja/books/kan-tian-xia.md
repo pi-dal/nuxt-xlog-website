@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『See the World (2025年16号)』読書ノート
 slug: kan-tian-xia
 type: book

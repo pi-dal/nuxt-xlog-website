@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『See the World (2024年24号)』読書ノート
 slug: kan-shi-jie-2024-nian-di-24-qi
 type: book

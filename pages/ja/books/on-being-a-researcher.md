@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『研究者であることについて』読書ノート
 slug: on-being-a-researcher
 type: book

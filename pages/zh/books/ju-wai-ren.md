@@ -4,7 +4,7 @@ title: 《局外人》读书笔记
 slug: ju-wai-ren
 type: book
 date: 2026-03-22T00:00:00.000Z
-summary: >-
+summary: 关于默而索、荒诞处境与人与世界关系的阅读笔记。
 ---
 
 # 元数据

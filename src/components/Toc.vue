@@ -2,12 +2,15 @@
 import type { TocItem as TocItemType } from '~/types'
 import { ref } from 'vue'
 import { useFocusTrap } from '~/composables/useFocusTrap'
+import { useLocale } from '~/composables/useLocale'
 import { useTocObserver } from '~/composables/useTocObserver'
 import TocItem from './TocItem.vue'
 
 defineProps<{
   items: TocItemType[]
 }>()
+
+const { labels } = useLocale()
 
 // Use composables for separation of concerns
 const { activeId } = useTocObserver('article h1, article h2, article h3, article h4')
@@ -48,7 +51,7 @@ function toggleMobileToc() {
     <!-- Desktop TOC (floating hover-based design - original design) -->
     <nav v-if="items.length > 0" class="desktop-toc">
       <!-- TOC trigger -->
-      <div class="toc-trigger" title="Table of Contents">
+      <div class="toc-trigger" :title="labels.toc">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor" />
         </svg>
@@ -75,8 +78,8 @@ function toggleMobileToc() {
         ref="mobileToggleButton"
         class="mobile-toc-button"
         :class="{ active: isMobileOpen }"
-        title="Table of Contents"
-        aria-label="Toggle table of contents"
+        :title="labels.toc"
+        :aria-label="labels.toggleToc"
         @click="toggleMobileToc"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -91,9 +94,9 @@ function toggleMobileToc() {
           <div class="mobile-toc-handle" />
           <div class="mobile-toc-header">
             <h3 id="mobile-toc-title">
-              Table of Contents
+              {{ labels.toc }}
             </h3>
-            <button ref="firstFocusElement" class="mobile-toc-close" aria-label="Close table of contents" @click="closeMobileToc">
+            <button ref="firstFocusElement" class="mobile-toc-close" :aria-label="labels.closeToc" @click="closeMobileToc">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>

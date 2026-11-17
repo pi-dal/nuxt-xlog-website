@@ -39,7 +39,7 @@ describe('locale book metadata quality', () => {
   })
 
   it('keeps japanese book metadata distinct from zh source and free of placeholder corruption', () => {
-    const zhFiles = fg.sync('pages/books/*.md', { cwd: process.cwd() })
+    const zhFiles = fg.sync('pages/zh/books/*.md', { cwd: process.cwd() })
       .filter(file => !file.endsWith('/index.md'))
     const zhBySlug = new Map<string, { title: string, summary: string }>()
 

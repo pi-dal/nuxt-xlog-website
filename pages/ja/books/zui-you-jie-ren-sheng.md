@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『人生の最善の解決策』読書ノート
 slug: zui-you-jie-ren-sheng
 type: book

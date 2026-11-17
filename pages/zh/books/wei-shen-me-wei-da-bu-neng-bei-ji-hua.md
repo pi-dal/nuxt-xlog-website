@@ -4,7 +4,7 @@ title: 《为什么伟大不能被计划》读书笔记
 slug: wei-shen-me-wei-da-bu-neng-bei-ji-hua
 type: book
 date: 2026-05-23T00:00:00.000Z
-summary: >-
+summary: 关于目标、探索与创新之间关系的阅读笔记。
 ---
 
 # 元数据

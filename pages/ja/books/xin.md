@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『『心』 稲盛和夫の人生の遺言（「稲盛哲学」の集大成）』読書ノート
 slug: xin
 type: book

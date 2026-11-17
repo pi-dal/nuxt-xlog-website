@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『感度の高さは賜物』読書ノート"
 slug: gao-min-gan-shi-zhong-tian-fu
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『仏教の視点と実践』読書ノート
 slug: fo-jiao-de-jian-di-yu-xiu-dao
 type: book

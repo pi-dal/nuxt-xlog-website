@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『AIの帝国』読書ノート
 slug: empire-of-ai
 type: book

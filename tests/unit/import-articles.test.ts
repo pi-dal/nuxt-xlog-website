@@ -30,9 +30,9 @@ describe('importArticles', () => {
     expect(result.skippedDrafts).toEqual([])
     expect(result.skippedUntitled).toHaveLength(1)
 
-    const postPath = join(outputDir, 'pages/posts/2022-Hunan-Travelling.md')
+    const postPath = join(outputDir, 'pages/zh/posts/2022-Hunan-Travelling.md')
     const draftPath = join(outputDir, 'drafts/posts/如何使用.md')
-    const pagePath = join(outputDir, 'pages/about.md')
+    const pagePath = join(outputDir, 'pages/zh/about.md')
     const assetPath = join(outputDir, 'public/article-assets/2022-Hunan-Travelling/photo.jpeg')
 
     await expect(stat(postPath)).resolves.toBeTruthy()
@@ -54,9 +54,9 @@ describe('importArticles', () => {
     expect(draftContent).toContain('title: iPod现代使用指北')
     expect(draftContent).toContain('slug: 如何使用')
     expect(draftContent).toContain('draft: true')
-    await expect(stat(join(outputDir, 'pages/posts/如何使用.md'))).rejects.toThrow()
+    await expect(stat(join(outputDir, 'pages/zh/posts/如何使用.md'))).rejects.toThrow()
 
-    await expect(stat(join(outputDir, 'pages/posts/Untitled.md'))).rejects.toThrow()
+    await expect(stat(join(outputDir, 'pages/zh/posts/Untitled.md'))).rejects.toThrow()
   })
 
   it('skips recreating the legacy about page when the homepage markdown already exists', async () => {
@@ -74,6 +74,6 @@ describe('importArticles', () => {
     })
 
     expect(result.importedPages).toEqual([])
-    await expect(stat(join(outputDir, 'pages/about.md'))).rejects.toThrow()
+    await expect(stat(join(outputDir, 'pages/zh/about.md'))).rejects.toThrow()
   })
 })

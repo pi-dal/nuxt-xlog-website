@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: On Being a Researcher - Reading Notes
 slug: on-being-a-researcher
 type: book

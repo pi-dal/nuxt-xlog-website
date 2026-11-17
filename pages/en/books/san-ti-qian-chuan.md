@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Prequel to the Three-Body Problem: Ball Lightning - Reading Notes'
 slug: san-ti-qian-chuan
 type: book

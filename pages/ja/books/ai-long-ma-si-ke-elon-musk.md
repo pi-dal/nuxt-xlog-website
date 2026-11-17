@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『イーロン・マスク - イーロン・マスク』読書ノート
 slug: ai-long-ma-si-ke-elon-musk
 type: book

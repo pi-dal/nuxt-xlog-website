@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: "Tao Te Ching: The Fully-Annotated Classic Collection Loved by Millions - Reading Notes"
 slug: dao-de-jing
 type: book

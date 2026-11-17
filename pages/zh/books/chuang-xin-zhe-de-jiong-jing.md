@@ -4,7 +4,7 @@ title: 《创新者的窘境》读书笔记
 slug: chuang-xin-zhe-de-jiong-jing
 type: book
 date: "2025-07-07T14:17:27.524Z"
-summary: >-
+summary: 关于破坏性创新，以及优秀企业为何会错失新市场的阅读笔记。
 ---
 
 # 元数据

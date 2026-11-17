@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『何か素晴らしいものを作る』読書ノート
 slug: make-something-wonderful
 type: book

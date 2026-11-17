@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Thus spake Zarathustra (Gomai Classic) - Reading Notes
 slug: cha-la-tu-si-te-la-ru-shi-shuo
 type: book

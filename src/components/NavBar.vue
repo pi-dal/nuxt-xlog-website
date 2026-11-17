@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useLocale } from '~/composables/useLocale'
 import { getLocaleFromPath } from '~/logics/locale-routing'
 
 const route = useRoute()
+const { labels } = useLocale()
 
 const LOCALE_LABELS = {
   default: {
@@ -39,13 +41,13 @@ const LOCALE_LABELS = {
 } as const
 
 const currentLocale = computed(() => {
-  return getLocaleFromPath(route.path) ?? 'default'
+  return getLocaleFromPath(route.path) ?? 'zh'
 })
 
 const currentLabels = computed(() => LOCALE_LABELS[currentLocale.value])
 
 function toLocalePath(path: string) {
-  const prefix = currentLocale.value === 'default' ? '' : `/${currentLocale.value}`
+  const prefix = `/${currentLocale.value}`
   return `${prefix}${path}` || '/'
 }
 
@@ -69,7 +71,7 @@ const { y: scroll } = useWindowScroll()
       <Logo />
     </RouterLink>
     <button
-      title="Scroll to top"
+      :title="labels.top"
       fixed right-3 bottom-3 w-10 h-10 hover:op100 rounded-full
       hover-bg-hex-8883 transition duration-300 z-100 print:hidden
       :class="scroll > 300 ? 'op30' : 'op0! pointer-events-none'"

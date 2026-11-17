@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『革新者のジレンマ』読書ノート
 slug: chuang-xin-zhe-de-jiong-jing
 type: book

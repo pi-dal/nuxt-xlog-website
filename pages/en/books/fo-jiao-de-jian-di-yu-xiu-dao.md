@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Buddhist perspective and practice - Reading Notes
 slug: fo-jiao-de-jian-di-yu-xiu-dao
 type: book

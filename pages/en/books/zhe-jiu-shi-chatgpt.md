@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: This is ChatGPT - Reading Notes
 slug: zhe-jiu-shi-chatgpt
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『リフレッシュ: ビジネスと未来の再発見』読書ノート'
 slug: shua-xin
 type: book

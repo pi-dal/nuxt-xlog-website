@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『You and Your Research By Richard Hamming』読書ノート
 slug: you-and-your-research-by-r
 type: book

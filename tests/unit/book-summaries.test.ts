@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 describe('book summaries', () => {
   it('ensures every book page has a summary for the books index', async () => {
-    const files = await fg('pages/books/*.md', { cwd: process.cwd(), absolute: true })
+    const files = await fg('pages/zh/books/*.md', { cwd: process.cwd(), absolute: true })
     const missing = files
       .filter(file => basename(file) !== 'index.md')
       .map((file) => {

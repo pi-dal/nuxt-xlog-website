@@ -1,6 +1,7 @@
 import type { SocialLink, XLogSite } from '~/types'
 import type { ContentType } from '~/types/content'
 import { siteConfig } from '~/site/config'
+import { getLocaleAlternates, getLocaleFromPath } from './locale-routing'
 
 interface CollectionPageHeadOptions {
   collection: 'books' | 'posts'
@@ -107,6 +108,14 @@ function buildCanonicalUrl(path: string): string {
   return buildAbsoluteUrl(resolveSiteUrl(), normalizePagePath(path))
 }
 
+function buildLanguageLinks(path: string) {
+  return getLocaleAlternates(path).map(alternate => ({
+    rel: 'alternate',
+    hreflang: alternate.lang,
+    href: buildCanonicalUrl(alternate.path),
+  }))
+}
+
 function buildPageTitle(title: string) {
   return title === siteConfig.title ? title : `${title} - ${siteConfig.title}`
 }
@@ -127,6 +136,7 @@ export function buildCollectionPageHead(options: CollectionPageHeadOptions) {
     title,
     link: [
       { rel: 'canonical', href: url },
+      ...buildLanguageLinks(options.path),
     ],
     meta: [
       { name: 'description', content: options.description },
@@ -161,6 +171,7 @@ export function buildContentPageHead(options: ContentPageHeadOptions) {
     title,
     link: [
       { rel: 'canonical', href: url },
+      ...buildLanguageLinks(options.path),
     ],
     meta: [
       { name: 'description', content: options.description },
@@ -183,7 +194,7 @@ export function buildContentPageHead(options: ContentPageHeadOptions) {
         'url': url,
         'image': [options.image],
         'datePublished': options.date,
-        'inLanguage': options.lang,
+        'inLanguage': options.lang || getLocaleFromPath(options.path) || 'zh',
         'author': {
           '@type': 'Person',
           'name': siteConfig.author.name,

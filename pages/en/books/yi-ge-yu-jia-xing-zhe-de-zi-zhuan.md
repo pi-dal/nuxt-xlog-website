@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: autobiography of a yogi - Reading Notes
 slug: yi-ge-yu-jia-xing-zhe-de-zi-zhuan
 type: book

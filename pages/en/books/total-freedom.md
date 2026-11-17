@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Total Freedom: The Essential Krishnamurti - Reading Notes'
 slug: total-freedom
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Make Something Wonderful - Reading Notes
 slug: make-something-wonderful
 type: book

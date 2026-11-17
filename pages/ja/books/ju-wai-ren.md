@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『アウトサイダー』読書ノート
 slug: ju-wai-ren
 type: book

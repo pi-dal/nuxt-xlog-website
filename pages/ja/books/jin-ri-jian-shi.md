@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『今日の簡単な歴史: 人類の運命に関する大きな問題』読書ノート'
 slug: jin-ri-jian-shi
 type: book

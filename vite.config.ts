@@ -14,10 +14,15 @@ import { defineConfig } from 'vite'
 import Inspect from 'vite-plugin-inspect'
 import Exclude from 'vite-plugin-optimize-exclude'
 import SVG from 'vite-svg-loader'
+import { generateContentEntries } from './scripts/generate-content-entries'
 import { generateOGImage } from './scripts/og'
+import { isPublishedContent } from './src/content/publication'
+import { parseContentSource } from './src/content/scan'
 import { resolveRoutePathOverride } from './src/logics/content-route-path'
 import { applyMarkdownPipeline } from './src/logics/markdown-pipeline'
 import { resolveMarkdownWrapperClasses, resolveMarkdownWrapperComponent } from './src/logics/markdown-wrapper'
+
+await generateContentEntries()
 
 const promises: Promise<any>[] = []
 const SITE_URL = (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || 'https://pi-dal.com').replace(/\/+$/, '')
@@ -62,6 +67,22 @@ export default defineConfig({
   },
   plugins: [
     UnoCSS(),
+    {
+      name: 'content-manifest',
+      configureServer(server) {
+        let refresh = Promise.resolve()
+        server.watcher.on('all', (event, file) => {
+          if (!['add', 'change', 'unlink'].includes(event) || !/\.(?:md|vue)$/.test(file)
+            || !/\/(?:pages|src\/content\/chunked-posts)\//.test(file.replaceAll('\\', '/'))) {
+            return
+          }
+          refresh = refresh.then(async () => {
+            await generateContentEntries()
+          })
+            .catch(error => server.config.logger.error(String(error)))
+        })
+      },
+    },
 
     VueRouter({
       extensions: ['.vue', '.md'],
@@ -69,6 +90,8 @@ export default defineConfig({
       exclude: [
         'pages/posts/**',
         'pages/books/**',
+        'pages/chat.md',
+        'pages/projects.md',
       ],
       // logs: true,
       extendRoute(route) {
@@ -76,16 +99,12 @@ export default defineConfig({
         if (!path)
           return
 
-        if (/\/pages\/(?:posts|books)\//.test(path.replace(/\\/g, '/'))) {
-          const localizedPath = path.replace(/\/pages\/(posts|books)\//, '/pages/zh/$1/')
-          if (fs.existsSync(localizedPath)) {
-            route.delete()
-            return
-          }
+        const raw = fs.readFileSync(path, 'utf-8')
+        if (!isPublishedContent(parseContentSource(raw).frontmatter)) {
+          route.delete()
+          return
         }
-
-        if (!path.includes('projects.md') && path.endsWith('.md')) {
-          const raw = fs.readFileSync(path, 'utf-8')
+        if (path.endsWith('.md')) {
           // Skip Vue-enhanced .md files without frontmatter
           if (raw.startsWith('<script') || raw.startsWith('<template'))
             return

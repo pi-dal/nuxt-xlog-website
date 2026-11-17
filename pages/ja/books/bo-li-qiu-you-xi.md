@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ガラスビーズゲーム』読書ノート
 slug: bo-li-qiu-you-xi
 type: book

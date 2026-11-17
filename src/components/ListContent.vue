@@ -2,9 +2,9 @@
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import { useContentRoutes } from '~/composables/useContentRoutes'
+import { useLocale } from '~/composables/useLocale'
 import { formatDate } from '~/logics'
 import { getYearHeadingClassNames, groupContentEntriesByYear } from '~/logics/content-list'
-import { buildLocaleNavigation, hasConcreteRoute } from '~/logics/locale-routing'
 import { buildCollectionPageHead } from '~/logics/site-meta'
 
 interface Props {
@@ -17,28 +17,18 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  emptyMessage: 'Nothing here yet.',
+  emptyMessage: undefined,
   lang: undefined,
   path: undefined,
 })
 
-const entries = useContentRoutes({ collection: props.collection, lang: props.lang })
+const { locale, labels } = useLocale()
+const entries = useContentRoutes(() => ({ collection: props.collection, lang: props.lang || locale.value }))
 const route = useRoute()
-const router = useRouter()
-
-const localeLabels = { zh: 'ZH', en: 'EN', ja: 'JA' } as const
-
-const localeSwitcherItems = computed(() => {
-  return buildLocaleNavigation({
-    currentFullPath: route.fullPath,
-    labels: localeLabels,
-    routeExists: path => hasConcreteRoute(router.resolve(path)),
-  })
-})
 const groups = computed(() => groupContentEntriesByYear(entries.value))
 const yearHeadingClassNames = getYearHeadingClassNames()
 
-const collectionPath = computed(() => props.path || `/${props.collection}`)
+const collectionPath = computed(() => props.path || route.path)
 
 useHead(() => buildCollectionPageHead({
   collection: props.collection,
@@ -58,18 +48,7 @@ useHead(() => buildCollectionPageHead({
         {{ description }}
       </p>
 
-      <!-- Language switcher -->
-      <div v-if="localeSwitcherItems.length > 1" class="locale-switcher">
-        <RouterLink
-          v-for="loc in localeSwitcherItems"
-          :key="loc.locale"
-          :to="loc.to"
-          class="locale-link"
-          :class="{ active: loc.active }"
-        >
-          {{ loc.label }}
-        </RouterLink>
-      </div>
+      <LocaleSwitcher />
     </div>
 
     <div v-if="entries.length">
@@ -114,7 +93,7 @@ useHead(() => buildCollectionPageHead({
 
                 <div class="mt-1 md:mt-0 flex flex-wrap items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 md:justify-end">
                   <time v-if="entry.date" :datetime="entry.date" class="whitespace-nowrap">
-                    {{ formatDate(entry.date, true) }}
+                    {{ formatDate(entry.date, true, locale) }}
                   </time>
                   <span v-if="entry.tags.length" class="op70">
                     · {{ entry.tags.join(', ') }}
@@ -129,8 +108,11 @@ useHead(() => buildCollectionPageHead({
 
     <div v-else class="py-12">
       <p class="text-zinc-500 dark:text-zinc-400">
-        {{ emptyMessage }}
+        {{ emptyMessage || (locale !== 'zh' ? labels.untranslated : labels.empty) }}
       </p>
+      <RouterLink v-if="locale !== 'zh'" :to="`/zh/${collection}`">
+        {{ labels.original }}
+      </RouterLink>
     </div>
   </div>
 </template>

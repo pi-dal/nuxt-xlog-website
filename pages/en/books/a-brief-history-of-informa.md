@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   A Brief History of Information Networks from the Stone Age to AI - Reading
   Notes

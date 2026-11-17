@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   A Brief History of Humanity: From Animals to God (Episode 2) (Open History
   Series) - Reading Notes

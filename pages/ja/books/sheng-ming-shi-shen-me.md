@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『人生とは何ですか』読書ノート
 slug: sheng-ming-shi-shen-me
 type: book

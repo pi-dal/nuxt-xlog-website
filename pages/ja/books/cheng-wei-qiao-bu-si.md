@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『スティーブ・ジョブズになる』読書ノート
 slug: cheng-wei-qiao-bu-si
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『バイオグラフィー』読書ノート
 slug: chuan-xi-lu
 type: book

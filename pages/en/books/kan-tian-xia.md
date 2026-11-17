@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'See the World (Issue 16, 2025) - Reading Notes'
 slug: kan-tian-xia
 type: book

@@ -4,7 +4,7 @@ title: 《从0到1：开启商业与未来的秘密》读书笔记
 slug: cong-0-dao-1
 type: book
 date: 2026-05-18T00:00:00.000Z
-summary: >-
+summary: 关于创业、创新与创造独特价值的阅读摘录。
 ---
 
 # 元数据

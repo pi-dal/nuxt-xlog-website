@@ -34,14 +34,14 @@ const LOCALE_LABELS = {
 } as const
 
 const currentLocale = computed(() => {
-  return getLocaleFromPath(route.path) ?? 'default'
+  return getLocaleFromPath(route.path) ?? 'zh'
 })
 
 const currentLabels = computed(() => LOCALE_LABELS[currentLocale.value])
-const currentFeedPrefix = computed(() => currentLocale.value === 'default' ? '' : `/${currentLocale.value}`)
+const currentFeedPrefix = computed(() => `/${currentLocale.value}`)
 const currentAllContentFeed = computed(() => `${currentFeedPrefix.value}/feed.xml`)
-const currentPostsFeed = computed(() => `${currentFeedPrefix.value}${currentLocale.value === 'default' ? '/blog-feed.xml' : '/blog-feed.xml'}`)
-const currentBooksFeed = computed(() => `${currentFeedPrefix.value}${currentLocale.value === 'default' ? '/books-feed.xml' : '/books-feed.xml'}`)
+const currentPostsFeed = computed(() => `${currentFeedPrefix.value}/blog-feed.xml`)
+const currentBooksFeed = computed(() => `${currentFeedPrefix.value}/books-feed.xml`)
 
 function toggleMenu() {
   isOpen.value = !isOpen.value

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The world is a theater - Reading Notes
 slug: ren-jian-shi-ju-chang
 type: book

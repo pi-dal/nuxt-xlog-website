@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『人生の知恵』読書ノート
 slug: ren-sheng-de-zhi-hui
 type: book

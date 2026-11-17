@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『哲学者のように生きる: ストイックな生き方』読書ノート'
 slug: xiang-zhe-xue-jia-yi-yang-sheng-huo
 type: book

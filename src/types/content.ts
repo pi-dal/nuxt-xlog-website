@@ -18,6 +18,7 @@ export interface SiteConfig {
 }
 
 export interface ContentFrontmatter {
+  translationStatus?: 'pending' | 'complete'
   title: string
   date?: string
   draft?: boolean

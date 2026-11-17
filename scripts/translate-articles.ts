@@ -1,7 +1,7 @@
 /**
  * Auto-translation pipeline for articles
  *
- * Scans source articles in `pages/posts/*.md` and checks which have
+ * Scans source articles in `pages/zh/posts/*.md` and checks which have
  * missing translations in `pages/en/posts/`, `pages/ja/posts/`.
  *
  * Usage: pnpm exec tsx scripts/translate-articles.ts
@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { globSync } from 'fast-glob'
 import matter from 'gray-matter'
 
-const SOURCE_DIR = 'pages/posts'
+const SOURCE_DIR = 'pages/zh/posts'
 const TARGET_LOCALES = ['en', 'ja']
 
 interface MissingTranslation {

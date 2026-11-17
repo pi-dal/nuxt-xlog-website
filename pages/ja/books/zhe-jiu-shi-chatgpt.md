@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ChatGPTです』読書ノート
 slug: zhe-jiu-shi-chatgpt
 type: book

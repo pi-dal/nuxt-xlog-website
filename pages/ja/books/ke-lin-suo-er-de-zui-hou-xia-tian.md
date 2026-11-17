@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『クリングゾールの最後の夏 (ジャーマニークラシック)』読書ノート
 slug: ke-lin-suo-er-de-zui-hou-xia-tian
 type: book

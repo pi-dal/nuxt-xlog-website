@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: manual - Reading Notes
 slug: manual
 type: book

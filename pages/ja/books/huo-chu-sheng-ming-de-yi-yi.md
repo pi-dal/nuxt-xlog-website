@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『人生の意味を生きる』読書ノート
 slug: huo-chu-sheng-ming-de-yi-yi
 type: book

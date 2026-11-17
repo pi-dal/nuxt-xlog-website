@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: under the wheel - Reading Notes
 slug: zai-lun-xia
 type: book

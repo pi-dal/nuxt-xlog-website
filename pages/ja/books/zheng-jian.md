@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『右図』読書ノート
 slug: zheng-jian
 type: book

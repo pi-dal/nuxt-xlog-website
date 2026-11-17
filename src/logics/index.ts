@@ -1,5 +1,7 @@
 import dayjs from 'dayjs'
 import { logger } from './logger'
+import 'dayjs/locale/ja.js'
+import 'dayjs/locale/zh-cn.js'
 
 // Theme management
 export const isDark = useDark()
@@ -110,7 +112,7 @@ export function toggleDark(event: MouseEvent) {
 }
 
 // Date utilities
-export function formatDate(d: string | Date, onlyDate = true): string {
+export function formatDate(d: string | Date, onlyDate = true, locale = 'en'): string {
   if (!d)
     return ''
 
@@ -120,9 +122,12 @@ export function formatDate(d: string | Date, onlyDate = true): string {
     return ''
   }
 
+  const localized = date.locale(locale === 'zh' ? 'zh-cn' : locale)
+  const shortFormat = locale === 'en' ? 'MMM D' : 'M月D日'
+  const fullFormat = locale === 'en' ? 'MMM D, YYYY' : 'YYYY年M月D日'
   if (onlyDate || date.year() === dayjs().year())
-    return date.format('MMM D')
-  return date.format('MMM D, YYYY')
+    return localized.format(shortFormat)
+  return localized.format(fullFormat)
 }
 
 export function formatDateRelative(d: string | Date): string {

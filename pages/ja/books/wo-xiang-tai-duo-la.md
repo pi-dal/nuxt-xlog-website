@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『考えすぎる：感受性の強い人は成功する可能性が高い』読書ノート
 slug: wo-xiang-tai-duo-la
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『三体問題の前編: ボールライトニング』読書ノート'
 slug: san-ti-qian-chuan
 type: book

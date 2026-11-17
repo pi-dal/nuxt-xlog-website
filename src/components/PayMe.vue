@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import { useLocale } from '~/composables/useLocale'
+
 interface Props {
   buttonText?: string
   descriptionText?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  buttonText: 'Support me',
-  descriptionText: 'Pay with PayPal (Thank you for your support)',
+  buttonText: undefined,
+  descriptionText: undefined,
 })
+
+const { labels } = useLocale()
 
 function createPayment() {
   window.open('https://www.paypal.com/paypalme/pidal200', '_blank')
@@ -22,12 +26,12 @@ function createPayment() {
     >
       <div class="flex items-center gap-2">
         <div class="icon i-ri-heart-line" />
-        <span>{{ props.buttonText }}</span>
+        <span>{{ props.buttonText || labels.support }}</span>
       </div>
     </button>
 
     <p class="pay-me-description">
-      {{ props.descriptionText }}
+      {{ props.descriptionText || labels.supportDescription }}
     </p>
   </div>
 </template>

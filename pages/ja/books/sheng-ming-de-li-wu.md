@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『命の贈り物（愛、死、そして存在の意味について）』読書ノート
 slug: sheng-ming-de-li-wu
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: All water in the world will meet again - Reading Notes
 slug: quan-shi-jie-de-shui-du-hui-chong-feng
 type: book

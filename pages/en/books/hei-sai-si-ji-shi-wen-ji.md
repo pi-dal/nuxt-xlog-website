@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Hesse's Four Seasons Poems and Essays - Reading Notes
 slug: hei-sai-si-ji-shi-wen-ji
 type: book

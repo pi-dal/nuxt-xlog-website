@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: right view - Reading Notes
 slug: zheng-jian
 type: book

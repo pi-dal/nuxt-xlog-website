@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『アイデアメーカー: 著名な人々の人生とアイデアに関する個人的な視点』読書ノート'
 slug: idea-makers
 type: book

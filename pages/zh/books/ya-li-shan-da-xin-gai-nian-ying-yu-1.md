@@ -4,7 +4,7 @@ title: 《亚历山大《新概念英语（1）：英语初阶（新版）》学
 slug: ya-li-shan-da-xin-gai-nian-ying-yu-1
 type: book
 date: 2022-07-15T00:00:00.000Z
-summary: >-
+summary: 《新概念英语》第一册配套学习指南的词汇、语法与课文学习笔记。
 ---
 
 # 元数据

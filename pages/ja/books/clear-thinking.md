@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『明確な思考: 平凡な瞬間を素晴らしい結果に変える』読書ノート'
 slug: clear-thinking
 type: book

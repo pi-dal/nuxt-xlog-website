@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『QED: 光と物質の驚くべき理論』読書ノート'
 slug: qed
 type: book

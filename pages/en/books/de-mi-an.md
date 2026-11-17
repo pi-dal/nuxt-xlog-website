@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Demian (Gomai Classic) - Reading Notes
 slug: de-mi-an
 type: book

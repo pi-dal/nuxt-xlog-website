@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Brave New World (Translation Classic) - Reading Notes
 slug: mei-li-xin-shi-jie
 type: book

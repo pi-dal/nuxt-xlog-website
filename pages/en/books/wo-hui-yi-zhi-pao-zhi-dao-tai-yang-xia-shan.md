@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   I will keep running until the sun goes down (Notes on Healing Depression |
   Produced by WeChat Reading) - Reading Notes

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The Power of Now (Platinum Edition) - Reading Notes
 slug: dang-xia-de-li-liang
 type: book

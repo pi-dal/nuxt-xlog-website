@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『すばらしい新世界 (翻訳クラシック)』読書ノート
 slug: mei-li-xin-shi-jie
 type: book

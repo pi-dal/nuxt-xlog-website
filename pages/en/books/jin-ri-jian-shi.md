@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'A brief history of today: the big issue of human destiny - Reading Notes'
 slug: jin-ri-jian-shi
 type: book

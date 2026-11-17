@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Poor Charlie's Book of Wisdom: Charlie Munger's Wisdom and Proverbs (New and
   Updated Edition) (Value Investment Bible, Life Wisdom Book. New and upgraded

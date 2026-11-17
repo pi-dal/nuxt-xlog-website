@@ -16,7 +16,7 @@ describe('content regressions', () => {
   })
 
   it('does not leave raw spaces in local article asset image urls', () => {
-    const source = read('pages/posts/ArozOS-RPI-Tutorial.md')
+    const source = read('pages/zh/posts/ArozOS-RPI-Tutorial.md')
 
     expect(source).not.toMatch(/!\[[^\]]*\]\(\/article-assets\/ArozOS-RPI-Tutorial\/[^\n )]* [^\n)]*\)/)
     expect(source).not.toMatch(/src="\/article-assets\/ArozOS-RPI-Tutorial\/[^\n "]* [^\n"]*"/)

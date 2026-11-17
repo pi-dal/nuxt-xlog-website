@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Biography - Reading Notes
 slug: chuan-xi-lu
 type: book

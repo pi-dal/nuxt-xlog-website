@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   Idea Makers: Personal Perspectives on the Lives & Ideas of Some Notable People
   - Reading Notes

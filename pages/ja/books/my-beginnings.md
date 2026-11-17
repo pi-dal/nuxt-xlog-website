@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『私の始まり』読書ノート
 slug: my-beginnings
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『あと何回満月が昇るのが見れるだろうか』読書ノート
 slug: wo-hai-neng-kan-dao-duo-shao-ci-man-yue-sheng-qi
 type: book

@@ -85,8 +85,10 @@ async function translateBook(source: BookSource, locale: Locale) {
   parsed.data.date = source.date
   parsed.data.summary = translatedSummary
 
-  // Keep locale body placeholder minimal and locale-pure until full note translation exists.
-  const body = locale === 'en' ? 'Reading notes.' : '読書ノート。'
+  // Updating metadata must never overwrite an existing translated body.
+  const body = parsed.content.trim() || (locale === 'en' ? 'Reading notes.' : '読書ノート。')
+  if (['Reading notes.', '読書ノート。'].includes(body))
+    parsed.data.translationStatus = 'pending'
   const next = matter.stringify(body, parsed.data)
   writeFileSync(outPath, next, 'utf8')
 }
@@ -94,7 +96,7 @@ async function translateBook(source: BookSource, locale: Locale) {
 async function main() {
   const locales = process.argv.slice(2) as Locale[]
   const targetLocales = locales.length > 0 ? locales : ALL_LOCALES
-  const sourceFiles = fg.sync('pages/books/*.md', { cwd: process.cwd() })
+  const sourceFiles = fg.sync('pages/zh/books/*.md', { cwd: process.cwd() })
   const sources = sourceFiles.map((file) => {
     const raw = readFileSync(resolve(process.cwd(), file), 'utf8')
     const parsed = matter(raw)

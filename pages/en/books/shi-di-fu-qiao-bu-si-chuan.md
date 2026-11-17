@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Biography of Steve Jobs (Revised Edition) - Reading Notes
 slug: shi-di-fu-qiao-bu-si-chuan
 type: book

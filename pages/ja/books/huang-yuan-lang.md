@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ステッペンウルフ (フルーツクラシック)』読書ノート
 slug: huang-yuan-lang
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 1984 (translation classic) - Reading Notes
 slug: yi-jiu-ba-si
 type: book

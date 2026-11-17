@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Bliss Checklist for Highly Sensitive People - Reading Notes
 slug: gao-min-gan-ren-shi-de-xing-fu-qing-dan
 type: book

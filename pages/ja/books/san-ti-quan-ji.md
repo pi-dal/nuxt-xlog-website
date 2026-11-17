@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『三体問題全集（全3巻）』読書ノート
 slug: san-ti-quan-ji
 type: book

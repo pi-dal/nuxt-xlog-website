@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Siddharth (Gomai Classic) - Reading Notes
 slug: xi-da-duo
 type: book

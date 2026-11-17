@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『日が暮れるまで走り続けます (うつ病を治すためのメモ | WeChat Reading 制作)』読書ノート
 slug: wo-hui-yi-zhi-pao-zhi-dao-tai-yang-xia-shan
 type: book

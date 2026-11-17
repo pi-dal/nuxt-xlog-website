@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『車輪の下に』読書ノート
 slug: zai-lun-xia
 type: book

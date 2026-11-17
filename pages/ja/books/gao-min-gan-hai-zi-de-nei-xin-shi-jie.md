@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『感受性の高い子どもたちの内なる世界』読書ノート"
 slug: gao-min-gan-hai-zi-de-nei-xin-shi-jie
 type: book

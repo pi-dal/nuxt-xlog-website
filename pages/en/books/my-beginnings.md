@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: My Beginnings - Reading Notes
 slug: my-beginnings
 type: book

@@ -7,11 +7,7 @@ description: 笔记、实验与生活记录。
 lang: zh
 ---
 
-<div class="locale-switcher" style="margin-bottom: 12px">
-  <a href="/zh" class="locale-link active">ZH</a>
-  <a href="/en" class="locale-link">EN</a>
-  <a href="/ja" class="locale-link">JA</a>
-</div>
+<LocaleSwitcher style="margin-bottom: 12px" />
 
 我是 pi-dal，一个来自广东的学生，在代码、数学、物理和日常生活之间来回穿行。
 

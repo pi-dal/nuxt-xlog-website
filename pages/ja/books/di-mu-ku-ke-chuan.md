@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ティム・クック伝記：Apple とビジネスの未来についての考察』読書ノート
 slug: di-mu-ku-ke-chuan
 type: book

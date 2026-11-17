@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The Complete Works of Three-Body Problem (all three volumes) - Reading Notes
 slug: san-ti-quan-ji
 type: book

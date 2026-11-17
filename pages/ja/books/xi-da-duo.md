@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『シッダールタ (ゴーマイ クラシック)』読書ノート
 slug: xi-da-duo
 type: book

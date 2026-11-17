@@ -1,25 +1,5 @@
-/posts /zh/posts 302
-/posts/ /zh/posts 302
-/posts/* /zh/posts/:splat 302
-/books /zh/books 302
-/books/ /zh/books 302
-/books/* /zh/books/:splat 302
-
-/zh/search /zh/posts 301
-/zh/search/ /zh/posts 301
-/zh/links /zh/friends 301
-/zh/links/ /zh/friends 301
-/zh/category/* /zh/posts 301
-/zh/tags/* /zh/posts 301
-
-/de /zh/posts 301
-/de/* /zh/:splat 301
-
+# Locale selection and legacy content URLs share functions/_middleware.js
+# with the client router. Keep only external redirects here.
 /photos https://photography.pi-dal.com 301
-
-/blog/* /zh/posts/:splat 301
-
-
-
 /github https://github.com/pi-dal 301
 /gh https://github.com/pi-dal 301

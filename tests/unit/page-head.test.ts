@@ -6,6 +6,22 @@ import {
 } from '~/logics/site-meta'
 
 describe('page head helpers', () => {
+  it('advertises only published language variants', () => {
+    const head = buildContentPageHead({
+      path: '/zh/books/na-wa-er-bao-dian',
+      title: '纳瓦尔宝典',
+      description: '读书笔记',
+      image: '/og/na-wa-er-bao-dian.png',
+      type: 'book',
+      lang: 'zh',
+    })
+    expect(head.link.filter(link => link.rel === 'alternate')).toEqual([
+      { rel: 'alternate', hreflang: 'zh', href: 'https://pi-dal.com/zh/books/na-wa-er-bao-dian' },
+    ])
+    const collection = buildCollectionPageHead({ path: '/en/posts', title: 'Blog Posts', description: '', collection: 'posts' })
+    expect(collection.link.filter(link => link.rel === 'alternate')).toHaveLength(3)
+  })
+
   it('builds canonical and collection JSON-LD for list pages', () => {
     const head = buildCollectionPageHead({
       collection: 'posts',

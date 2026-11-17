@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『Jen-Hsun Huang: NVIDIA の中核』読書ノート"
 slug: huang-ren-xun
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: "『ヘッセの四季の詩とエッセイ』読書ノート"
 slug: hei-sai-si-ji-shi-wen-ji
 type: book

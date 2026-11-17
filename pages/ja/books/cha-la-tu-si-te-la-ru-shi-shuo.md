@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ツァラトゥストラはこう言った (ゴーマイ クラシック)』読書ノート
 slug: cha-la-tu-si-te-la-ru-shi-shuo
 type: book

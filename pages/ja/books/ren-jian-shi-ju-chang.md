@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『世界は劇場だ』読書ノート
 slug: ren-jian-shi-ju-chang
 type: book

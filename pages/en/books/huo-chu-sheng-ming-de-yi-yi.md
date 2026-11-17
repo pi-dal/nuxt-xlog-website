@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Live the meaning of life - Reading Notes
 slug: huo-chu-sheng-ming-de-yi-yi
 type: book

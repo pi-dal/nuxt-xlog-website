@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: outsider - Reading Notes
 slug: ju-wai-ren
 type: book

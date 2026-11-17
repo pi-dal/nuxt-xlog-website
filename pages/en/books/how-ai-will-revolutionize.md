@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   How AI Will Revolutionize Education (and Why That's a Good Thing) - Reading
   Notes

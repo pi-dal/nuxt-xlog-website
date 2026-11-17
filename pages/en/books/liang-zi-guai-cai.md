@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Quantum Genius: A Biography of Paul Dirac - Reading Notes'
 slug: liang-zi-guai-cai
 type: book

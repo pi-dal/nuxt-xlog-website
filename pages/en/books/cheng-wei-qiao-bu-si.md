@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Become Steve Jobs - Reading Notes
 slug: cheng-wei-qiao-bu-si
 type: book

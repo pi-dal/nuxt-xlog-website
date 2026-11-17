@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: 'Live Like a Philosopher: The Stoic Art of Living - Reading Notes'
 slug: xiang-zhe-xue-jia-yi-yang-sheng-huo
 type: book

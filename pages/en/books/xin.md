@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: "The Heart: Inamori Kazuo’s Life Testament (The Culmination of “Inamori Philosophy”) - Reading Notes"
 slug: xin
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: what is life - Reading Notes
 slug: sheng-ming-shi-shen-me
 type: book

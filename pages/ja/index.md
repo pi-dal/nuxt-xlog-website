@@ -7,11 +7,7 @@ description: ノート、実験、そして生活の断片。
 lang: ja
 ---
 
-<div class="locale-switcher" style="margin-bottom: 12px">
-  <a href="/zh" class="locale-link">ZH</a>
-  <a href="/en" class="locale-link">EN</a>
-  <a href="/ja" class="locale-link active">JA</a>
-</div>
+<LocaleSwitcher style="margin-bottom: 12px" />
 
 私は pi-dal。広東出身の学生で、コード、数学、物理、そして日々の生活のあいだを行き来しています。
 

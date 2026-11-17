@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: The world is in your heart - Reading Notes
 slug: shi-jie-zai-ni-xin-zhong
 type: book

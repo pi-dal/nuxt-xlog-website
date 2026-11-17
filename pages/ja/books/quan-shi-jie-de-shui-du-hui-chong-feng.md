@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『世界中の水は再び出会うだろう』読書ノート
 slug: quan-shi-jie-de-shui-du-hui-chong-feng
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『人類の簡単な歴史: 動物から神まで』読書ノート'
 slug: ren-lei-jian-shi-cong-dong-wu-dao-shang-di
 type: book

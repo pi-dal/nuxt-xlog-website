@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『UNIX Legend: History and Memories (UNIXの誕生と発展の歴史、ベル研究所の舞台裏!)』読書ノート'
 slug: unix-chuan-qi
 type: book

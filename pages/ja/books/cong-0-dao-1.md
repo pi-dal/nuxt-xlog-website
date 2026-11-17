@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『0 から 1: ビジネスと未来の秘密を解き明かす』読書ノート'
 slug: cong-0-dao-1
 type: book

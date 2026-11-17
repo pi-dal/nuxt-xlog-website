@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『AI は教育にどのような変革をもたらすのか (そしてそれがなぜ良いことなのか)』読書ノート
 slug: how-ai-will-revolutionize
 type: book

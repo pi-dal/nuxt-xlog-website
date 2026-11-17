@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: >-
   『Poor Charlie's Book of Wisdom: Charlie Munger's Wisdom and Proverbs (New and
   Updated Edition) (バリュー投資のバイブル、人生の知恵の本。新しくアップグレードされたバージョンがリリースされました! 97 歳のチャーリー

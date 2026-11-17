@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Steppenwolf (Fruit Classic) - Reading Notes
 slug: huang-yuan-lang
 type: book

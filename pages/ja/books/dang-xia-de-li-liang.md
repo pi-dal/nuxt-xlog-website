@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『ザ・パワー・オブ・ナウ (プラチナ・エディション)』読書ノート
 slug: dang-xia-de-li-liang
 type: book

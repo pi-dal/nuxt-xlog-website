@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『嫌われる勇気：「自己啓発の父」アドラーからの哲学的教訓』読書ノート
 slug: bei-tao-yan-de-yong-qi
 type: book

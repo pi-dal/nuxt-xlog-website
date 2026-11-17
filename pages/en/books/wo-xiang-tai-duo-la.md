@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: >-
   I think too much: Highly sensitive people are more likely to succeed - Reading
   Notes

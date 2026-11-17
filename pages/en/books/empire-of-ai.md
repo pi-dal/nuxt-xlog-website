@@ -1,5 +1,6 @@
 ---
 lang: en
+translationStatus: pending
 title: Empire of AI - Reading Notes
 slug: empire-of-ai
 type: book

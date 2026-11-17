@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: '『人類略歴: 動物から神まで (エピソード 2) (オープンヒストリーシリーズ)』読書ノート'
 slug: ren-lei-jian-shi-cong-dong-wu-dao-shang-di-tu-wen-jing-bian-ban-kai-fa
 type: book

@@ -1,5 +1,6 @@
 ---
 lang: ja
+translationStatus: pending
 title: 『悲観主義者からのポジティブ思考』読書ノート
 slug: yi-ge-bei-guan-zhu-yi-zhe-de-ji-ji-si-kao
 type: book

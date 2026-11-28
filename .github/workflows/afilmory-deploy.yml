@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  AFILMORY_REF: 6e54714681b1588aa3980ada030683941dfcd2bf
+  AFILMORY_REF: b013458f2232ee3dbfddc66f1f3cc2aa92b1fa85
   NODE_VERSION: '24'
   PNPM_VERSION: 11.1.2
 

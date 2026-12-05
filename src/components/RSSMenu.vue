@@ -1,263 +1,238 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getLocaleFromPath } from '~/logics/locale-routing'
+import type { SupportedLocale } from '~/logics/locale-routing'
+import { feedHref, feedKinds } from '~/logics/feeds'
+import { getLocaleFromPath, supportedLocales } from '~/logics/locale-routing'
 
-const route = useRoute()
-
-const isOpen = ref(false)
-
-const LOCALE_LABELS = {
-  default: {
-    allContent: 'All Content',
-    books: 'Reading Notes',
-    posts: 'Blog Posts',
-    title: 'RSS Feeds',
-  },
-  en: {
-    allContent: 'All Content',
-    books: 'Reading Notes',
-    posts: 'Blog Posts',
-    title: 'RSS Feeds',
-  },
-  ja: {
-    allContent: 'すべての内容',
-    books: '読書ノート',
-    posts: '記事',
-    title: 'RSSフィード',
-  },
-  zh: {
-    allContent: '全部内容',
-    books: '读书笔记',
-    posts: '博客文章',
-    title: 'RSS 订阅',
-  },
+/**
+ * Every feed is one choice of content × language, so they sit in a small planner grid:
+ * rows say what to follow, columns say in which language. A click copies the address,
+ * which is what a feed reader needs; modified clicks still open the feed itself.
+ */
+const LABELS = {
+  zh: { title: 'RSS 订阅', all: '全部', posts: '文章', books: '读书', hint: '点按复制订阅地址', copied: '已复制，粘贴到阅读器即可' },
+  en: { title: 'RSS feeds', all: 'All', posts: 'Posts', books: 'Books', hint: 'Click to copy a feed address', copied: 'Copied. Paste it into your reader' },
+  ja: { title: 'RSSフィード', all: 'すべて', posts: '記事', books: '読書', hint: 'クリックでフィードのURLをコピー', copied: 'コピーしました。リーダーに貼り付けてください' },
+} as const
+const LANGUAGE = {
+  zh: { code: 'ZH', name: '中文' },
+  en: { code: 'EN', name: 'English' },
+  ja: { code: 'JA', name: '日本語' },
 } as const
 
-const currentLocale = computed(() => {
-  return getLocaleFromPath(route.path) ?? 'zh'
-})
+const route = useRoute()
+const locale = computed<SupportedLocale>(() => getLocaleFromPath(route.path) ?? 'zh')
+const labels = computed(() => LABELS[locale.value])
 
-const currentLabels = computed(() => LOCALE_LABELS[currentLocale.value])
-const currentFeedPrefix = computed(() => `/${currentLocale.value}`)
-const currentAllContentFeed = computed(() => `${currentFeedPrefix.value}/feed.xml`)
-const currentPostsFeed = computed(() => `${currentFeedPrefix.value}/blog-feed.xml`)
-const currentBooksFeed = computed(() => `${currentFeedPrefix.value}/books-feed.xml`)
+const root = ref<HTMLElement>()
+const trigger = ref<HTMLButtonElement>()
+const isOpen = ref(false)
+const copied = ref<string | null>(null)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
-function toggleMenu() {
-  isOpen.value = !isOpen.value
-}
-
-function closeMenu() {
+function close(returnFocus = false) {
   isOpen.value = false
+  if (returnFocus)
+    trigger.value?.focus()
 }
 
-function handleClickOutside(event: MouseEvent) {
-  const target = event.target as HTMLElement
-  const container = document.querySelector('.rss-menu-container')
+onClickOutside(root, () => close())
+onKeyStroke('Escape', () => isOpen.value && close(true))
+watch(() => route.path, () => close())
 
-  if (container && !container.contains(target)) {
-    closeMenu()
+async function copy(event: MouseEvent, href: string) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    return
+  event.preventDefault()
+  try {
+    await navigator.clipboard.writeText(new URL(href, location.origin).href)
+    copied.value = href
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => copied.value = null, 2400)
+  }
+  catch {
+    window.open(href, '_blank', 'noopener')
   }
 }
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
 </script>
 
 <template>
-  <div class="rss-menu-container" @click.stop>
+  <div ref="root" class="rss">
     <button
+      ref="trigger"
+      type="button"
       class="rss-trigger"
-      :class="{ active: isOpen }"
-      :title="currentLabels.title"
-      @click="toggleMenu"
+      :title="labels.title"
+      :aria-label="labels.title"
+      :aria-expanded="isOpen"
+      aria-controls="rss-panel"
+      @click="isOpen = !isOpen"
     >
-      <div i-la-rss-square style="font-size:1.25rem; margin: 0 -0.125rem;" />
+      <div i-ri-rss-line aria-hidden="true" />
     </button>
 
-    <Transition name="fade">
-      <div v-if="isOpen" class="rss-menu">
-        <div class="rss-menu-content">
-          <a
-            :href="currentAllContentFeed"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-global-line class="rss-menu-icon" />
-            <span>{{ currentLabels.allContent }}</span>
-          </a>
-
-          <a
-            :href="currentPostsFeed"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-article-line class="rss-menu-icon" />
-            <span>{{ currentLabels.posts }}</span>
-          </a>
-
-          <!-- Language-specific feeds -->
-          <a
-            href="/zh/blog-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-article-line class="rss-menu-icon" />
-            <span>中文文章</span>
-          </a>
-
-          <a
-            href="/en/blog-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-article-line class="rss-menu-icon" />
-            <span>English Posts</span>
-          </a>
-
-          <a
-            href="/ja/blog-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-article-line class="rss-menu-icon" />
-            <span>日本語記事</span>
-          </a>
-
-          <a
-            href="/zh/books-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-book-line class="rss-menu-icon" />
-            <span>中文读书笔记</span>
-          </a>
-
-          <a
-            href="/en/books-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-book-line class="rss-menu-icon" />
-            <span>English Reading Notes</span>
-          </a>
-
-          <a
-            href="/ja/books-feed.xml"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-book-line class="rss-menu-icon" />
-            <span>日本語読書ノート</span>
-          </a>
-
-          <a
-            :href="currentBooksFeed"
-            target="_blank"
-            class="rss-menu-item"
-            @click="closeMenu"
-          >
-            <div i-ri-book-line class="rss-menu-icon" />
-            <span>{{ currentLabels.books }}</span>
-          </a>
-        </div>
+    <Transition name="rss">
+      <div v-if="isOpen" id="rss-panel" class="rss-panel" role="group" :aria-label="labels.title">
+        <p class="rss-title">
+          {{ labels.title }}
+        </p>
+        <table class="rss-grid">
+          <tbody>
+            <tr v-for="feed in feedKinds" :key="feed.key">
+              <th scope="row">
+                {{ labels[feed.key] }}
+              </th>
+              <td v-for="lang in supportedLocales" :key="lang">
+                <a
+                  :href="feedHref(lang, feed.key)"
+                  class="rss-code"
+                  :class="{ current: lang === locale }"
+                  :lang="lang"
+                  :hreflang="lang"
+                  type="application/rss+xml"
+                  target="_blank"
+                  :aria-label="`${labels[feed.key]} · ${LANGUAGE[lang].name}`"
+                  @click="copy($event, feedHref(lang, feed.key))"
+                >
+                  <span :class="{ invisible: copied === feedHref(lang, feed.key) }">{{ LANGUAGE[lang].code }}</span>
+                  <span v-if="copied === feedHref(lang, feed.key)" class="rss-check" i-ri-check-line aria-hidden="true" />
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="rss-hint" aria-live="polite">
+          {{ copied ? labels.copied : labels.hint }}
+        </p>
       </div>
     </Transition>
   </div>
 </template>
 
 <style scoped>
-.rss-menu-container {
+.rss {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
 }
 
 .rss-trigger {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: inherit;
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
-  outline: none;
-  padding: 0;
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--c-fg-muted);
+  border-radius: 4px;
+  transition: color 0.15s ease;
 }
 
 .rss-trigger:hover,
-.rss-trigger.active {
-  opacity: 1;
+.rss-trigger[aria-expanded='true'] {
+  color: var(--c-fg-deep);
 }
 
-.rss-menu {
+.rss-panel {
   position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 0.5rem;
+  top: calc(100% + 0.375rem);
+  right: -0.25rem;
   z-index: 1000;
-}
-
-.rss-menu-content {
+  width: max-content;
+  padding: 0.875rem 1rem 0.75rem;
   background: var(--c-bg);
-  border: 1px solid rgba(125, 125, 125, 0.3);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  padding: 0.5rem 0;
-  min-width: 160px;
-  backdrop-filter: blur(10px);
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px -12px oklch(25% 0.03 160 / 0.22);
+  transform-origin: top right;
 }
 
-.dark .rss-menu-content {
-  background: rgba(32, 32, 32, 0.9);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.rss-title {
+  margin: 0 0 0.375rem;
+  color: var(--c-fg-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
-.rss-menu-item {
-  display: flex;
+.rss-grid {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.rss-grid tr + tr {
+  border-top: 1px solid var(--c-rule);
+}
+
+.rss-grid th {
+  padding: 0 1.25rem 0 0;
+  color: var(--c-fg-deep);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rss-grid td {
+  padding: 0;
+}
+
+.rss-code {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  padding: 0.5rem 1rem;
-  color: inherit;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 36px;
+  color: var(--c-fg-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
   text-decoration: none;
-  transition: background-color 0.2s ease;
-  font-size: 0.9rem;
-  gap: 0.5rem;
+  border-radius: 4px;
+  transition: color 0.15s ease;
 }
 
-.rss-menu-item:hover {
-  background-color: rgba(125, 125, 125, 0.1);
+.rss-code:hover,
+.rss-code:focus-visible {
+  color: var(--c-fg-deep);
 }
 
-.dark .rss-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+.rss-code.current {
+  color: var(--c-fg-deep);
 }
 
-.rss-menu-icon {
+.rss-check {
+  position: absolute;
+  color: var(--c-accent);
   font-size: 1rem;
-  opacity: 0.8;
+  animation: rss-ink 0.35s var(--ease-out) both;
 }
 
-/* Fade transition */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.15s ease;
+.rss-hint {
+  margin: 0.375rem 0 0;
+  max-width: 16rem;
+  color: var(--c-fg-muted);
+  font-size: 0.75rem;
 }
 
-.fade-enter-from,
-.fade-leave-to {
+@keyframes rss-ink {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.rss-enter-active {
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.22s var(--ease-out);
+}
+
+.rss-leave-active {
+  transition: opacity 0.1s ease-in;
+}
+
+.rss-enter-from {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+
+.rss-leave-to {
   opacity: 0;
 }
 </style>

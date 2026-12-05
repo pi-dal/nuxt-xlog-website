@@ -36,6 +36,7 @@ A single person's honest notebook, written in Chinese and translated into Englis
 - Name: pi-dal. Avatar at `public/avatar.webp`.
 - Owner's binding brief (2026-12-05): "The entire design needs to be redone… consider the overall reading experience and design sensibility; it should embody the idea that the greatest truths are the simplest (大道至简)."
 - Owner's direction (2026-12-05, follow-up): "It could be similar to a Japanese planner/journal, but it should also have some animation, and yet remain plain and simple."
+- Owner's color direction (2026-12-05): no orange; prefers understated combinations such as green and white. Palette: white paper, green-black ink, one pine-green accent, a pale green marker.
 - License line: CC BY-NC-SA 4.0, 2020–present.
 
 ## Evidence on Hand

@@ -145,10 +145,10 @@ const copy = {
 } as const
 
 const style = {
-  title: 'font: 600 16px/1.6 Georgia, serif; color: #c2410c;',
+  title: 'font: 600 16px/1.6 Georgia, serif; color: #337250;',
   body: 'font: 13px/1.7 Georgia, serif;',
   muted: 'font: 12px/1.7 ui-monospace, monospace; color: #888;',
-  cmd: 'font: 600 12px/1.7 ui-monospace, monospace; color: #c2410c;',
+  cmd: 'font: 600 12px/1.7 ui-monospace, monospace; color: #337250;',
 }
 
 /** Draw the avatar as chunky pixel art and return a data URL (circle-masked, posterized). */

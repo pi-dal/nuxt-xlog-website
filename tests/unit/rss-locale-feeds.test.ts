@@ -125,14 +125,14 @@ summary: 日本語の読書ノート
     expect(jaBooksFeed).toContain('日本語の読書ノート本文')
   })
 
-  it('exposes locale-specific books feeds in the rss menu source', async () => {
-    const source = await readFile(join(process.cwd(), 'src/components/RSSMenu.vue'), 'utf-8')
+  it('offers every published feed, for every locale, in the rss menu', async () => {
+    const { feedHref, feedKinds } = await import('~/logics/feeds')
+    const { supportedLocales } = await import('~/logics/locale-routing')
+    const menu = await readFile(join(process.cwd(), 'src/components/RSSMenu.vue'), 'utf-8')
 
-    expect(source).toContain('const currentFeedPrefix = computed')
-    expect(source).toContain('const currentBooksFeed = computed')
-    expect(source).toContain(':href="currentBooksFeed"')
-    expect(source).toContain('href="/zh/books-feed.xml"')
-    expect(source).toContain('href="/en/books-feed.xml"')
-    expect(source).toContain('href="/ja/books-feed.xml"')
+    expect(feedKinds.map(feed => feed.file)).toEqual(['feed.xml', 'blog-feed.xml', 'books-feed.xml'])
+    expect(supportedLocales.map(locale => feedHref(locale, 'books'))).toEqual(['/zh/books-feed.xml', '/en/books-feed.xml', '/ja/books-feed.xml'])
+    expect(menu).toContain('v-for="feed in feedKinds"')
+    expect(menu).toContain('v-for="lang in supportedLocales"')
   })
 })

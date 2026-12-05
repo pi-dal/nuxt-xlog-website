@@ -2,28 +2,28 @@
 
 /*
  * Techo — a Japanese planner page.
- * Plain paper, faint ruled lines under the writing, one ink, a vermilion pen, a highlighter.
+ * White paper, faint ruled lines under the writing, green-black ink, one pine-green pen, a green marker.
  * One column, one text face. Everything else is removed.
  */
 
 :root {
-  /* Paper */
-  --c-bg: oklch(97.8% 0.007 88);
-  --c-surface: oklch(95.3% 0.009 88);
-  --c-line: oklch(88.5% 0.01 88);
-  --c-rule: oklch(90.5% 0.012 88);
-  --c-fg-muted: oklch(50% 0.01 60);
-  --c-fg: oklch(31% 0.01 60);
-  --c-fg-deep: oklch(21% 0.01 60);
-  /* Vermilion pen: Sundays and the few dates that matter */
-  --c-accent: oklch(55% 0.17 32);
-  /* Blue pen: Saturdays only */
-  --c-sat: oklch(52% 0.12 250);
-  /* Highlighter: translucent yellow, darker where the chisel tip lands and lifts */
-  --hl: oklch(92% 0.15 102 / 0.55);
-  --hl-ink: oklch(89% 0.17 98 / 0.8);
-  --c-scrollbar: oklch(86% 0.01 88);
-  --c-scrollbar-hover: oklch(74% 0.012 88);
+  /* Paper: white, with the faintest green cast */
+  --c-bg: oklch(99% 0.004 155);
+  --c-surface: oklch(96.8% 0.007 155);
+  --c-line: oklch(90% 0.01 155);
+  --c-rule: oklch(92.5% 0.012 155);
+  --c-fg-muted: oklch(50% 0.014 160);
+  --c-fg: oklch(30% 0.014 165);
+  --c-fg-deep: oklch(21% 0.014 165);
+  /* Pine-green pen: Sundays, links, the few dates that matter */
+  --c-accent: oklch(50% 0.085 158);
+  /* Slate pen: Saturdays only */
+  --c-sat: oklch(52% 0.05 215);
+  /* Marker: translucent green, darker where the chisel tip lands and lifts */
+  --hl: oklch(92% 0.05 152 / 0.6);
+  --hl-ink: oklch(87% 0.065 152 / 0.75);
+  --c-scrollbar: oklch(87% 0.01 155);
+  --c-scrollbar-hover: oklch(74% 0.012 155);
 
   --font-text:
     'Source Serif 4 Variable', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'STSong',
@@ -55,20 +55,20 @@
 }
 
 html.dark {
-  /* The same notebook under a desk lamp */
-  --c-bg: oklch(19% 0.008 70);
-  --c-surface: oklch(23% 0.009 70);
-  --c-line: oklch(31% 0.01 70);
-  --c-rule: oklch(26.5% 0.01 70);
-  --c-fg-muted: oklch(68% 0.012 75);
-  --c-fg: oklch(86% 0.012 85);
-  --c-fg-deep: oklch(95% 0.008 85);
-  --c-accent: oklch(70% 0.15 35);
-  --c-sat: oklch(72% 0.1 245);
-  --hl: oklch(72% 0.14 100 / 0.3);
-  --hl-ink: oklch(74% 0.15 98 / 0.45);
-  --c-scrollbar: oklch(30% 0.01 70);
-  --c-scrollbar-hover: oklch(40% 0.012 70);
+  /* The same notebook at night: green-black paper, pale ink */
+  --c-bg: oklch(18.5% 0.01 165);
+  --c-surface: oklch(22.5% 0.012 165);
+  --c-line: oklch(30.5% 0.013 165);
+  --c-rule: oklch(26% 0.012 165);
+  --c-fg-muted: oklch(69% 0.014 160);
+  --c-fg: oklch(87% 0.012 155);
+  --c-fg-deep: oklch(95% 0.008 155);
+  --c-accent: oklch(74% 0.08 158);
+  --c-sat: oklch(74% 0.05 215);
+  --hl: oklch(58% 0.08 155 / 0.3);
+  --hl-ink: oklch(60% 0.09 155 / 0.42);
+  --c-scrollbar: oklch(31% 0.012 165);
+  --c-scrollbar-hover: oklch(42% 0.014 165);
   color-scheme: dark;
 }
 

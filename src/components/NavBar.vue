@@ -66,7 +66,7 @@ const { y: scroll } = useWindowScroll()
         {{ link.label }}
       </RouterLink>
       <span class="nav-tools">
-        <span class="lt-md:hidden"><RSSMenu /></span>
+        <RSSMenu />
         <ToggleTheme class="nav-icon" />
       </span>
     </nav>

@@ -1,23 +1,9 @@
 <script setup lang="ts">
 import type { ContentFrontmatter } from '~/types/content'
-import { defineAsyncComponent, hydrateOnIdle, hydrateOnVisible } from 'vue'
-
-type ChunkHydrationMode = 'idle' | 'visible'
+import { createChunkedSection } from '~/logics/chunked-section'
 
 const route = useRoute()
 const frontmatter = route.meta.frontmatter as ContentFrontmatter
-
-function createChunkedSection(
-  loader: () => Promise<unknown>,
-  hydration: ChunkHydrationMode = 'visible',
-) {
-  return defineAsyncComponent({
-    loader: loader as never,
-    hydrate: hydration === 'idle'
-      ? hydrateOnIdle()
-      : hydrateOnVisible({ rootMargin: '1200px 0px' }),
-  })
-}
 
 const SectionIntro = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/00-intro.md'), 'idle')
 const SectionBasics = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/01-basics.md'))

@@ -35,11 +35,25 @@ useHead(() => buildContentPageHead({
 }))
 
 function syncTocItems() {
-  tocItems.value = extractTocItems(content.value?.querySelectorAll('h1, h2, h3, h4') || [])
+  const next = extractTocItems(content.value?.querySelectorAll('h1, h2, h3, h4') || [])
+  if (JSON.stringify(next) !== JSON.stringify(tocItems.value))
+    tocItems.value = next
+}
+
+// Long articles mutate often (lazy sections, animated code); rescan at most once per frame.
+let tocSyncQueued = false
+function queueTocSync() {
+  if (tocSyncQueued)
+    return
+  tocSyncQueued = true
+  requestAnimationFrame(() => {
+    tocSyncQueued = false
+    syncTocItems()
+  })
 }
 
 onMounted(() => nextTick(syncTocItems))
-useMutationObserver(content, syncTocItems, { childList: true, subtree: true })
+useMutationObserver(content, queueTocSync, { childList: true, subtree: true })
 
 watch(() => route.fullPath, async () => {
   await nextTick()

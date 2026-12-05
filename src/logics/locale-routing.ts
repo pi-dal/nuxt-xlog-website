@@ -1,4 +1,4 @@
-import { pendingTranslationPaths, publishedPagePaths } from '../content/content-entries'
+import { pendingTranslationPaths, publishedPagePaths } from '../content/content-paths'
 import legacyBookSlugs from '../content/legacy-book-slugs.json'
 
 export const supportedLocales = ['zh', 'en', 'ja'] as const

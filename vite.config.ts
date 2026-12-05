@@ -114,11 +114,10 @@ export default defineConfig({
             frontmatter: data,
             rootDir: __dirname,
           })
+          // Markdown pages get frontmatter from their compiled module; copying it into route
+          // meta would ship every page's frontmatter in the entry bundle.
           if (routePathOverride)
             route.path = routePathOverride
-          route.addToMeta({
-            frontmatter: data,
-          })
         }
       },
     }),
@@ -216,7 +215,9 @@ export default defineConfig({
   },
 
   ssgOptions: {
-    formatting: 'minify',
+    // No HTML minification: collapsing whitespace or rewriting inline styles makes the
+    // prerendered DOM differ from what Vue hydrates (gzip/brotli absorbs the size).
+    formatting: 'none',
   },
 })
 

@@ -5,7 +5,6 @@ import { createPinia } from 'pinia'
 import { ViteSSG } from 'vite-ssg'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
-import { installConsoleShell } from './logics/console-shell'
 import {
   buildLocaleCookie,
   getLocaleFromCookie,
@@ -13,6 +12,7 @@ import {
   getPreferredLocale,
   resolveLocaleRedirect,
 } from './logics/locale-routing'
+import { installRoutePrefetch } from './logics/route-prefetch'
 import { scrollToRoute } from './logics/router-scroll'
 import { registerWebMcpTools } from './logics/webmcp'
 import '@unocss/reset/tailwind.css'
@@ -41,7 +41,10 @@ export const createApp = ViteSSG(
 
     if (isClient) {
       const cleanupWebMcp = registerWebMcpTools()
-      installConsoleShell(router)
+      installRoutePrefetch(router)
+      // DevTools-only easter egg (it pulls in the full content manifest): load it once the page is idle.
+      const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
+      idle(() => void import('./logics/console-shell').then(m => m.installConsoleShell(router)))
 
       router.beforeEach((to, from) => {
         NProgress.start()
@@ -52,8 +55,15 @@ export const createApp = ViteSSG(
         const target = resolveLocaleRedirect(to.fullPath, preferredLocale)
 
         if (target) {
-          const { path, query, hash } = router.resolve(target)
-          return { path, query, hash, replace: from.matched.length === 0 }
+          const resolved = router.resolve(target)
+          // On first load the prerendered HTML belongs to the requested URL; fetch the target's own
+          // page rather than hydrating one route's markup as another. (The edge usually redirects first.)
+          if (from.matched.length === 0) {
+            location.replace(resolved.href)
+            // Stay pending while the browser leaves: aborting would reject vite-ssg's isReady().
+            return new Promise<never>(() => {})
+          }
+          return { path: resolved.path, query: resolved.query, hash: resolved.hash }
         }
       })
       router.afterEach((to, _from, failure) => {
@@ -67,4 +77,6 @@ export const createApp = ViteSSG(
       window.addEventListener('beforeunload', cleanupWebMcp, { once: true })
     }
   },
+  // Hydrate the prerendered HTML instead of discarding and re-rendering it on load.
+  { hydration: true },
 )

@@ -19,7 +19,8 @@ src/
 ├── content/
 │   ├── scan.ts              # Shared parser and canonical content loader
 │   ├── publication.ts       # Publication and translation-status policy
-│   ├── content-entries.ts   # Generated navigation/list manifest
+│   ├── content-paths.ts     # Generated published/pending paths (router + edge)
+│   ├── content-entries.ts   # Generated list manifest (loaded with listings only)
 │   ├── legacy-book-slugs.json # Historical book slug mappings
 │   └── chunked-posts/       # Markdown sections imported by Vue articles
 ├── logics/locale-routing.ts # Shared browser/edge URL policy

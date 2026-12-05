@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getYearHeadingClassNames, groupContentEntriesByYear } from '~/logics/content-list'
+import { getYearHeadingClassNames, groupContentEntriesByYear, toPlannerDate } from '~/logics/content-list'
 
 describe('groupContentEntriesByYear', () => {
   it('groups dated entries by descending year and keeps undated entries separate', () => {
@@ -51,11 +51,18 @@ describe('groupContentEntriesByYear', () => {
     expect(groups[2].entries.map(entry => entry.slug)).toEqual(['undated'])
   })
 
+  it('formats planner dates with localized weekdays and calendar tones', () => {
+    expect(toPlannerDate('2026-11-17', 'ja')).toEqual({ day: '11.17', full: '2026.11.17', weekday: '火', tone: 'weekday' })
+    expect(toPlannerDate('2026-11-15', 'zh')?.tone).toBe('sun')
+    expect(toPlannerDate('2026-11-14', 'en')).toMatchObject({ weekday: 'Sat', tone: 'sat' })
+    expect(toPlannerDate('not a date')).toBeNull()
+    expect(toPlannerDate(undefined)).toBeNull()
+  })
+
   it('uses visible year heading styles instead of transparent outline-only text', () => {
     const classNames = getYearHeadingClassNames()
 
-    expect(classNames).toContain('text-zinc-300')
-    expect(classNames).toContain('dark:text-zinc-700')
+    expect(classNames).toContain('year-heading')
     expect(classNames).not.toContain('text-transparent')
   })
 })

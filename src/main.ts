@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { ViteSSG } from 'vite-ssg'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
+import { installConsoleShell } from './logics/console-shell'
 import {
   buildLocaleCookie,
   getLocaleFromCookie,
@@ -15,6 +16,8 @@ import {
 import { scrollToRoute } from './logics/router-scroll'
 import { registerWebMcpTools } from './logics/webmcp'
 import '@unocss/reset/tailwind.css'
+import '@fontsource-variable/source-serif-4/opsz.css'
+import '@fontsource-variable/source-serif-4/opsz-italic.css'
 
 import 'markdown-it-github-alerts/styles/github-colors-light.css'
 import 'markdown-it-github-alerts/styles/github-colors-dark-class.css'
@@ -38,6 +41,7 @@ export const createApp = ViteSSG(
 
     if (isClient) {
       const cleanupWebMcp = registerWebMcpTools()
+      installConsoleShell(router)
 
       router.beforeEach((to, from) => {
         NProgress.start()

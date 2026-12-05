@@ -20,15 +20,9 @@ describe('global performance guards', () => {
     expect(viteConfig).toContain('await applyMarkdownPipeline(md)')
   })
 
-  it('mounts ArtPlum background with viewport-aware gating', () => {
+  it('keeps decorative canvas animation out of the app shell', () => {
     const appShell = readFileSync(resolve(rootDir, 'src/App.vue'), 'utf-8')
 
-    // Desktop: all pages show ambient; Mobile: only home page shows
-    expect(appShell).toContain('v-if="isDesktop ? true : route.path === \'/\'"')
-    expect(appShell).toContain(':mode="isDesktop ? \'ambient\' : \'static\'"')
-    expect(appShell).toContain(':duration-ms=')
-    expect(appShell).toContain(':seed-count=')
-    expect(appShell).toContain(':stroke-opacity=')
-    expect(appShell).toContain(':dot-opacity=')
+    expect(appShell).not.toContain('ArtPlum')
   })
 })

@@ -1,5 +1,6 @@
 packages: []
 catalog:
+  '@fontsource-variable/source-serif-4': ^5.3.1
   '@vitest/coverage-v8': ^3.2.4
   katex: ^0.16.22
   msw: ^2.11.2

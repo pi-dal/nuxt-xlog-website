@@ -76,6 +76,9 @@ catalogs:
       specifier: ^5.1.0
       version: 5.1.0
   default:
+    '@fontsource-variable/source-serif-4':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@vitest/coverage-v8':
       specifier: ^3.2.4
       version: 3.2.4
@@ -228,6 +231,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/source-serif-4':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@unhead/vue':
         specifier: catalog:frontend
         version: 1.11.20(vue@3.5.18(typescript@5.8.3))
@@ -810,6 +816,9 @@ packages:
 
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@fontsource-variable/source-serif-4@5.3.1':
+    resolution: {integrity: sha512-4Rtay22SC4lMvw11r/+9kxANB6P3M0X8s1NudBC2v0J1KU2y3DcMoNcT3lBoZ/CqLirzf+StlO6UlJilyrvaUg==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -4428,6 +4437,8 @@ snapshots:
       '@floating-ui/core': 1.7.2
 
   '@floating-ui/utils@0.2.10': {}
+
+  '@fontsource-variable/source-serif-4@5.3.1': {}
 
   '@humanfs/core@0.19.1': {}
 

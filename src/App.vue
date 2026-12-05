@@ -12,14 +12,9 @@ function onPageRendered() {
 }
 
 const route = useRoute()
-const size = reactive(useWindowSize())
-const isDesktop = computed(() => size.width >= 768)
 
 const imageModel = ref<HTMLImageElement>()
 const imageAlt = ref<string>()
-
-// Add the tree branch background animation component
-const ArtPlum = defineAsyncComponent(() => import('./components/ArtPlum.vue'))
 
 function setImageModel(img: HTMLImageElement) {
   imageModel.value = img
@@ -91,34 +86,39 @@ onKeyStroke('Escape', (e) => {
 </script>
 
 <template>
-  <!-- Animated tree branch background — desktop: ambient on all pages, mobile: subtle on home only -->
-  <ClientOnly>
-    <ArtPlum
-      v-if="isDesktop ? true : route.path === '/'"
-      :mode="isDesktop ? 'ambient' : 'static'"
-      :duration-ms="isDesktop ? 30000 : 5000"
-      :seed-count="isDesktop ? 4 : 2"
-      :stroke-opacity="isDesktop ? 0.15 : 0.08"
-      :dot-opacity="isDesktop ? 0.3 : 0.15"
-    />
-  </ClientOnly>
-
-  <NavBar />
-  <main class="px-7 py-10">
-    <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in" @after-enter="onPageRendered">
-        <component :is="Component" :key="route.path" />
-      </Transition>
-    </RouterView>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <div class="site-frame">
+    <NavBar />
+    <main id="main-content" tabindex="-1" class="site-main outline-none">
+      <RouterView v-slot="{ Component, route: viewRoute }">
+        <Transition name="page" mode="out-in" @after-enter="onPageRendered">
+          <component :is="Component" :key="viewRoute.path" />
+        </Transition>
+      </RouterView>
+    </main>
     <Footer :key="route.path" />
-  </main>
+  </div>
   <Transition name="modal">
-    <div v-if="imageModel" fixed top-0 left-0 right-0 bottom-0 z-500 backdrop-blur-7 @click="imageModel = undefined">
+    <div v-if="imageModel" role="dialog" aria-modal="true" :aria-label="imageAlt || imageModel.alt || undefined" fixed top-0 left-0 right-0 bottom-0 z-500 backdrop-blur-7 cursor-zoom-out @click="imageModel = undefined">
       <div absolute top-0 left-0 right-0 bottom-0 bg-black:50 z--1 />
       <img :src="imageModel.src" :alt="imageModel.alt" :class="imageModel.className" max-w-screen max-h-screen w-full h-full object-contain>
-      <div v-if="imageAlt" text-white bg-black:50 absolute right-5 bottom-5 px2 py1 flex justify-center items-center>
+      <div v-if="imageAlt" text-white text-sm bg-black:60 absolute left-4 right-4 sm:left-auto bottom-4 px3 py1.5 rounded-md flex justify-center items-center style="margin-bottom: env(safe-area-inset-bottom, 0px)">
         {{ imageAlt }}
       </div>
     </div>
   </Transition>
 </template>
+
+<style scoped>
+.site-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+.site-main {
+  flex: 1;
+  padding-block: clamp(2.5rem, 7vw, 4.5rem) 1rem;
+}
+</style>

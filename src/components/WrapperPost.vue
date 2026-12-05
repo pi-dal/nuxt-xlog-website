@@ -3,7 +3,7 @@ import type { TocItem as TocItemType } from '~/types'
 import { useHead } from '@unhead/vue'
 import { useMutationObserver } from '@vueuse/core'
 import { useLocale } from '~/composables/useLocale'
-import { formatDate } from '~/logics'
+import { toPlannerDate } from '~/logics/content-list'
 import { getParentPath } from '~/logics/locale-routing'
 import { buildAbsoluteUrl, buildContentPageHead, resolveSiteUrl } from '~/logics/site-meta'
 import { extractTocItems } from '~/logics/toc'
@@ -47,30 +47,47 @@ watch(() => route.fullPath, async () => {
 })
 
 const parentRoute = computed(() => getParentPath(route.path))
+const entryDate = computed(() => toPlannerDate(frontmatter.date, frontmatter.lang || locale.value))
+
+/** Comments live on X: open a new post that quotes this article and mentions the author. */
+const discussUrl = computed(() => {
+  if (!frontmatter.date || frontmatter.type === 'page')
+    return null
+  const params = new URLSearchParams({
+    text: `“${frontmatter.title}”`,
+    url: buildAbsoluteUrl(siteUrl, route.path),
+    via: 'pidal20',
+  })
+  return `https://x.com/intent/post?${params}`
+})
 </script>
 
 <template>
   <div>
     <div
       v-if="frontmatter.display ?? frontmatter.title"
-      class="prose m-auto mb-8"
+      class="prose m-auto mb-10 post-head slide-enter"
       :lang="frontmatter.lang"
       :class="[frontmatter.wrapperClass]"
     >
-      <h1 class="mb-0 slide-enter-50">
+      <p v-if="entryDate" class="post-date">
+        <time :datetime="String(frontmatter.date)">{{ entryDate.full }}</time>
+        <span :class="`tone-${entryDate.tone}`">{{ entryDate.weekday }}</span>
+        <span v-if="frontmatter.duration" class="post-duration">{{ frontmatter.duration }}</span>
+      </p>
+      <h1 class="post-title">
         {{ frontmatter.display ?? frontmatter.title }}
       </h1>
       <p
-        v-if="frontmatter.date"
-        class="opacity-50 !-mt-6 slide-enter-50"
+        v-if="frontmatter.subtitle"
+        class="post-subtitle"
       >
-        {{ formatDate(frontmatter.date, false, locale) }} <span v-if="frontmatter.duration">· {{ frontmatter.duration }}</span>
+        {{ frontmatter.subtitle }}
       </p>
+      <LocaleSwitcher />
 
-      <LocaleSwitcher class="slide-enter" />
-
-      <p v-if="frontmatter.place" class="mt--4!">
-        <span op50>{{ labels.at }}</span>
+      <p v-if="frontmatter.place" class="post-meta">
+        <span>{{ labels.at }}</span>
         <a v-if="frontmatter.placeLink" :href="frontmatter.placeLink" target="_blank">
           {{ frontmatter.place }}
         </a>
@@ -79,14 +96,8 @@ const parentRoute = computed(() => getParentPath(route.path))
         </span>
       </p>
       <p
-        v-if="frontmatter.subtitle"
-        class="opacity-50 !-mt-6 italic slide-enter"
-      >
-        {{ frontmatter.subtitle }}
-      </p>
-      <p
         v-if="frontmatter.draft"
-        class="slide-enter" bg-orange-4:10 text-orange-4 border="l-3 orange-4" px4 py2
+        class="post-draft"
       >
         {{ labels.draft }}
       </p>
@@ -100,7 +111,103 @@ const parentRoute = computed(() => getParentPath(route.path))
       <slot />
     </article>
 
+    <div v-if="discussUrl" class="prose m-auto discuss print:hidden">
+      <a :href="discussUrl" target="_blank" rel="noopener" class="discuss-link">
+        <span i-ri-twitter-x-line aria-hidden="true" />
+        {{ labels.discuss }}
+        <span i-ri-arrow-right-up-line class="discuss-arrow" aria-hidden="true" />
+      </a>
+    </div>
+
     <!-- Navigation back -->
-    <PageBackLink v-if="parentRoute" :to="parentRoute" wrapper-class="prose m-auto mt-8 mb-8 slide-enter animate-delay-500 print:hidden" />
+    <PageBackLink v-if="parentRoute" :to="parentRoute" wrapper-class="prose m-auto mt-6 print:hidden" />
   </div>
 </template>
+
+<style scoped>
+.post-head {
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+/* Diary heading: the date comes first, then what happened */
+.post-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-fg-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.04em;
+}
+
+.post-duration {
+  margin-left: auto;
+}
+
+.post-title {
+  margin-bottom: 0;
+}
+
+.post-subtitle {
+  margin: 0.5rem 0 0;
+  color: var(--c-fg-muted);
+  font-size: 1.125em;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.post-meta {
+  margin: 0.875rem 0 0;
+  color: var(--c-fg-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+}
+
+.post-meta + .post-meta {
+  margin-top: 0.25rem;
+}
+
+.discuss {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.prose .discuss-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--c-fg-deep);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.discuss-link:hover {
+  color: var(--c-accent);
+}
+
+.discuss-arrow {
+  color: var(--c-fg-muted);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.discuss-link:hover .discuss-arrow {
+  color: inherit;
+  transform: translate(2px, -2px);
+}
+
+.post-draft {
+  margin: 1.25rem 0 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--c-accent) 10%, transparent);
+  color: var(--c-fg-deep);
+  font-size: 0.9375rem;
+}
+</style>

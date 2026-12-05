@@ -3,8 +3,7 @@ import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import { useContentRoutes } from '~/composables/useContentRoutes'
 import { useLocale } from '~/composables/useLocale'
-import { formatDate } from '~/logics'
-import { getYearHeadingClassNames, groupContentEntriesByYear } from '~/logics/content-list'
+import { getYearHeadingClassNames, groupContentEntriesByYear, toPlannerDate } from '~/logics/content-list'
 import { buildCollectionPageHead } from '~/logics/site-meta'
 
 interface Props {
@@ -30,6 +29,14 @@ const yearHeadingClassNames = getYearHeadingClassNames()
 
 const collectionPath = computed(() => props.path || route.path)
 
+const datedGroups = computed(() => {
+  const lang = props.lang || locale.value
+  return groups.value.map(group => ({
+    label: group.label,
+    items: group.entries.map(entry => ({ entry, date: toPlannerDate(entry.date, lang) })),
+  }))
+})
+
 useHead(() => buildCollectionPageHead({
   collection: props.collection,
   description: props.description,
@@ -39,80 +46,177 @@ useHead(() => buildCollectionPageHead({
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto">
-    <div class="mb-10 md:mb-14">
-      <h1 class="text-3xl lg:text-4xl font-bold mb-3 tracking-tight">
+  <div class="column">
+    <header class="page-head">
+      <h1 class="page-title">
         {{ title }}
       </h1>
-      <p class="max-w-2xl text-sm md:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      <p class="page-lede">
         {{ description }}
       </p>
-
       <LocaleSwitcher />
-    </div>
+    </header>
 
-    <div v-if="entries.length">
-      <div
-        v-for="(group, groupIndex) in groups"
+    <div v-if="entries.length" class="slide-enter">
+      <section
+        v-for="group in datedGroups"
         :key="group.label"
-        class="mb-10 md:mb-14"
+        class="year-group"
+        :aria-label="group.label"
       >
-        <div
-          class="mb-4 md:mb-5 flex items-center gap-4 slide-enter"
-          :style="{ '--enter-stage': groupIndex, '--enter-step': '80ms' }"
-        >
-          <span :class="yearHeadingClassNames">
-            {{ group.label }}
-          </span>
-          <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        </div>
+        <h2 :class="yearHeadingClassNames">
+          {{ group.label }}
+        </h2>
 
-        <div class="space-y-4">
-          <article
-            v-for="(entry, entryIndex) in group.entries"
-            :key="entry.path"
-            class="slide-enter"
-            :style="{ '--enter-stage': groupIndex + entryIndex + 1, '--enter-step': '80ms' }"
-          >
-            <RouterLink
-              :to="entry.path"
-              class="group block no-underline"
-            >
-              <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-                <div class="min-w-0">
-                  <h2 class="text-lg md:text-xl leading-tight font-normal text-zinc-800 dark:text-zinc-100 transition-colors group-hover:text-zinc-500 dark:group-hover:text-zinc-300">
-                    {{ entry.title }}
-                  </h2>
-                  <p
-                    v-if="entry.summary"
-                    class="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400"
-                  >
-                    {{ entry.summary }}
-                  </p>
-                </div>
-
-                <div class="mt-1 md:mt-0 flex flex-wrap items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 md:justify-end">
-                  <time v-if="entry.date" :datetime="entry.date" class="whitespace-nowrap">
-                    {{ formatDate(entry.date, true, locale) }}
-                  </time>
-                  <span v-if="entry.tags.length" class="op70">
-                    · {{ entry.tags.join(', ') }}
-                  </span>
-                </div>
-              </div>
+        <ol class="entries">
+          <li v-for="{ entry, date } in group.items" :key="entry.path">
+            <RouterLink :to="entry.path" class="entry">
+              <time v-if="date" :datetime="entry.date" class="entry-date">
+                <span class="entry-day">{{ date.day }}</span>
+                <span class="entry-weekday" :class="`tone-${date.tone}`">{{ date.weekday }}</span>
+              </time>
+              <span v-else class="entry-date" aria-hidden="true" />
+              <span class="entry-body">
+                <span class="entry-title">{{ entry.title }}</span>
+                <span v-if="entry.summary" class="entry-summary">{{ entry.summary }}</span>
+              </span>
             </RouterLink>
-          </article>
-        </div>
-      </div>
+          </li>
+        </ol>
+      </section>
     </div>
 
-    <div v-else class="py-12">
-      <p class="text-zinc-500 dark:text-zinc-400">
-        {{ emptyMessage || (locale !== 'zh' ? labels.untranslated : labels.empty) }}
-      </p>
+    <div v-else class="empty">
+      <p>{{ emptyMessage || (locale !== 'zh' ? labels.untranslated : labels.empty) }}</p>
       <RouterLink v-if="locale !== 'zh'" :to="`/zh/${collection}`">
         {{ labels.original }}
       </RouterLink>
     </div>
   </div>
 </template>
+
+<style scoped>
+.page-head {
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.page-title {
+  margin: 0;
+  color: var(--c-fg-deep);
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.page-lede {
+  margin: 0.75rem 0 0;
+  max-width: 34em;
+  color: var(--c-fg-muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.year-group + .year-group {
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
+}
+
+/* The year: an almanac running head, set in numerals only */
+.year-heading {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-fg-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries > li {
+  margin: 0;
+  padding: 0;
+}
+
+.entries > li::before {
+  content: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: var(--c-fg-muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+}
+
+.entry-weekday {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.entry-title {
+  color: var(--c-fg-deep);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  transition: color 0.15s ease;
+}
+
+.entry:hover .entry-title,
+.entry:focus-visible .entry-title {
+  color: var(--c-accent);
+}
+
+.entry-summary {
+  color: var(--c-fg-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty {
+  color: var(--c-fg-muted);
+}
+
+@media (max-width: 479px) {
+  .entry {
+    grid-template-columns: 3rem 1fr;
+    gap: 0.75rem;
+  }
+
+  .entry-title {
+    font-size: 1.0625rem;
+  }
+}
+</style>

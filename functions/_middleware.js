@@ -1,3 +1,4 @@
+import { primaryBodyFontHref } from '../src/content/early-hints.ts'
 import {
   estimateMarkdownTokens,
   getDiscoveryLinkHeaderValue,
@@ -11,6 +12,10 @@ import {
   getPreferredLocale,
   resolveLocaleRedirect,
 } from '../src/logics/locale-routing.ts'
+
+const FONT_EARLY_HINT = primaryBodyFontHref
+  ? `<${primaryBodyFontHref}>; rel=preload; as=font; type=font/woff2; crossorigin`
+  : ''
 
 function wantsMarkdown(request, response) {
   const accept = request.headers.get('Accept') || ''
@@ -36,22 +41,6 @@ export async function onRequest(context) {
     return Response.redirect(`${external}${url.search}`, 301)
 
   const cookieLocale = getLocaleFromCookie(request.headers.get('Cookie') || '')
-  const preferredLocale = cookieLocale
-    || getPreferredLocale(request.headers.get('Accept-Language') || '')
-  const target = resolveLocaleRedirect(`${url.pathname}${url.search}`, preferredLocale)
-  if (target) {
-    const destination = new URL(target, url)
-    const headers = new Headers({
-      'Location': `${destination.pathname}${destination.search}`,
-      'Cache-Control': 'private, no-store',
-      'Vary': 'Cookie, Accept-Language',
-    })
-    const localeCookie = buildLocaleCookie(target)
-    if (localeCookie)
-      headers.set('Set-Cookie', localeCookie)
-    return new Response(null, { status: 302, headers })
-  }
-
   const urlLocale = getLocaleFromPath(url.pathname)
   const localeCookie = urlLocale && cookieLocale !== urlLocale ? buildLocaleCookie(url.pathname) : null
   const accept = request.headers.get('Accept') || ''
@@ -65,6 +54,8 @@ export async function onRequest(context) {
   )
   const cacheKey = canUseEdgeCache ? new Request(`${url.origin}${url.pathname}`, { method: 'GET' }) : null
 
+  // Fast path: serve cached 200 HTML directly from Cloudflare edge before running redirect lookup.
+  // Redirects (302) are never written to edgeCache, so legacy slug redirects remain unaffected.
   if (canUseEdgeCache && cacheKey) {
     const cached = await edgeCache.match(cacheKey)
     if (cached) {
@@ -80,6 +71,22 @@ export async function onRequest(context) {
     }
   }
 
+  const preferredLocale = cookieLocale
+    || getPreferredLocale(request.headers.get('Accept-Language') || '')
+  const target = resolveLocaleRedirect(`${url.pathname}${url.search}`, preferredLocale)
+  if (target) {
+    const destination = new URL(target, url)
+    const headers = new Headers({
+      'Location': `${destination.pathname}${destination.search}`,
+      'Cache-Control': 'private, no-store',
+      'Vary': 'Cookie, Accept-Language',
+    })
+    const redirectCookie = buildLocaleCookie(target)
+    if (redirectCookie)
+      headers.set('Set-Cookie', redirectCookie)
+    return new Response(null, { status: 302, headers })
+  }
+
   const response = await context.next()
   const headers = new Headers(response.headers)
 
@@ -91,6 +98,8 @@ export async function onRequest(context) {
 
   if (isCacheableHtml) {
     headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400')
+    if (FONT_EARLY_HINT)
+      headers.append('Link', FONT_EARLY_HINT)
     if (canUseEdgeCache && cacheKey) {
       const toCache = new Response(response.clone().body, {
         headers: new Headers(headers),

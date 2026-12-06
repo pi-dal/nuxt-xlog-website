@@ -21,6 +21,21 @@
           document.documentElement.classList.toggle('dark', true)
       })()
     </script>
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": ["/api/*", "/photos", "/github", "/gh", "/*.xml", "/*.json", "/*.atom"] } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

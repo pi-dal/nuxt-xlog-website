@@ -24,6 +24,9 @@ catalogs:
     '@vitejs/plugin-vue':
       specifier: ^5.2.1
       version: 5.2.4
+    beasties:
+      specifier: ^0.2.0
+      version: 0.2.0
     gray-matter:
       specifier: ^4.0.3
       version: 4.0.3
@@ -42,9 +45,6 @@ catalogs:
     markdown-it-magic-link:
       specifier: ^0.1.4
       version: 0.1.4
-    markdown-it-table-of-contents:
-      specifier: ^0.9.0
-      version: 0.9.0
     unocss:
       specifier: ^66.0.0
       version: 66.3.3
@@ -328,6 +328,9 @@ importers:
       ansis:
         specifier: catalog:dev
         version: 3.17.0
+      beasties:
+        specifier: catalog:build
+        version: 0.2.0
       cross-env:
         specifier: catalog:dev
         version: 7.0.3
@@ -376,9 +379,6 @@ importers:
       markdown-it-magic-link:
         specifier: catalog:build
         version: 0.1.4
-      markdown-it-table-of-contents:
-        specifier: catalog:build
-        version: 0.9.0
       msw:
         specifier: 'catalog:'
         version: 2.11.2(@types/node@22.16.5)(typescript@5.8.3)
@@ -438,7 +438,7 @@ importers:
         version: 0.0.1(vite@6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0))
       vite-ssg:
         specifier: catalog:build
-        version: 25.2.0(prettier@3.6.2)(vite@6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0))(vue-router@4.5.1(vue@3.5.18(typescript@5.8.3)))(vue@3.5.18(typescript@5.8.3))
+        version: 25.2.0(beasties@0.2.0)(prettier@3.6.2)(vite@6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0))(vue-router@4.5.1(vue@3.5.18(typescript@5.8.3)))(vue@3.5.18(typescript@5.8.3))
       vite-svg-loader:
         specifier: catalog:build
         version: 5.1.0(vue@3.5.18(typescript@5.8.3))
@@ -1635,6 +1635,10 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
+  beasties@0.2.0:
+    resolution: {integrity: sha512-Ljqskqx/tbZagIglYoJIMzH5zgssyp+in9+9sAyh15N22AornBeIDnb8EZ6Rk+6ShfMxd92uO3gfpT0NtZbpow==}
+    engines: {node: '>=14.0.0'}
+
   binary-extensions@2.3.0:
     resolution: {integrity: sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==}
     engines: {node: '>=8'}
@@ -2466,6 +2470,9 @@ packages:
   html5parser@2.0.2:
     resolution: {integrity: sha512-L0y+IdTVxHsovmye8MBtFgBvWZnq1C9WnI/SmJszxoQjmUH1psX2uzDk21O5k5et6udxdGjwxkbmT9eVRoG05w==}
 
+  htmlparser2@9.1.0:
+    resolution: {integrity: sha512-5zfg6mHUoaer/97TxnGpxmbR7zJtPwIYFMZ/H5ucTlPZhKvtum05yiPK3Mgai3a0DyVxv7qYqoweaEd2nrYQzQ==}
+
   http-proxy-agent@7.0.2:
     resolution: {integrity: sha512-T1gkAiYYDWYx3V5Bmyu7HcfcvL7mUrTWiM6yOfa3PIphViJ/gFPbvidQ+veqSOHci/PxBcDabeUNCzpOODJZig==}
     engines: {node: '>= 14'}
@@ -2763,10 +2770,6 @@ packages:
 
   markdown-it-magic-link@0.1.4:
     resolution: {integrity: sha512-Y0CgJVtqdGGeWJ+8bN+eBEr2q2ugmf5AMJWSbxBpmGcqARbKBB62biB7LwkoxtbddlmVkACYBFyjlMP/SzYlzg==}
-
-  markdown-it-table-of-contents@0.9.0:
-    resolution: {integrity: sha512-PKtgvLweW/PXj8Pg2EfJM9qANbYqchxOiZy+70kLKFfCL4IkdlMzc53Z4Yj2ABw45MEzrXUSHh+4Cs2tDjwEig==}
-    engines: {node: '>6.4.0'}
 
   markdown-it@14.1.0:
     resolution: {integrity: sha512-a54IwgWPaeBCAAsv13YgmALOF1elABB08FxO9i+r4VFk5Vl4pKokRPeX8u5TCgSsPi6ec1otfLjdOpVcgbpshg==}
@@ -3186,6 +3189,9 @@ packages:
     resolution: {integrity: sha512-N+vxpcejDV+r4MXfRO6NpMllygxa89urKMOhaBtwolYhjQXIHJwNz3Z+9rhVHrW5YAQrntQwDFkkIzY3fgHPrQ==}
     engines: {node: '>=18.12'}
     hasBin: true
+
+  postcss-media-query-parser@0.2.3:
+    resolution: {integrity: sha512-3sOlxmbKcSHMjlUXQZKQ06jOswE7oVkXPxmZdoB1r5l0q6gTFTQSHxNxOrCccElbW7dxNytifNEo8qidX2Vsig==}
 
   postcss-selector-parser@6.1.2:
     resolution: {integrity: sha512-Q8qQfPiZ+THO/3ZrOrO0cJJKfpYCagtMUkXbnEfmgUjwXg6z/WBeOyS9APBBPCTSiDV+s4SwQGu8yFsiMRIudg==}
@@ -5397,6 +5403,17 @@ snapshots:
 
   base64-js@1.5.1: {}
 
+  beasties@0.2.0:
+    dependencies:
+      css-select: 5.2.2
+      css-what: 6.2.2
+      dom-serializer: 2.0.0
+      domhandler: 5.0.3
+      htmlparser2: 9.1.0
+      picocolors: 1.1.1
+      postcss: 8.5.6
+      postcss-media-query-parser: 0.2.3
+
   binary-extensions@2.3.0: {}
 
   birpc@2.5.0: {}
@@ -6283,6 +6300,13 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  htmlparser2@9.1.0:
+    dependencies:
+      domelementtype: 2.3.0
+      domhandler: 5.0.3
+      domutils: 3.2.2
+      entities: 4.5.0
+
   http-proxy-agent@7.0.2:
     dependencies:
       agent-base: 7.1.4
@@ -6584,8 +6608,6 @@ snapshots:
   markdown-it-magic-link@0.1.4:
     dependencies:
       markdown-it: 14.1.0
-
-  markdown-it-table-of-contents@0.9.0: {}
 
   markdown-it@14.1.0:
     dependencies:
@@ -7183,6 +7205,8 @@ snapshots:
       yaml: 2.8.0
 
   pnpm@10.13.1: {}
+
+  postcss-media-query-parser@0.2.3: {}
 
   postcss-selector-parser@6.1.2:
     dependencies:
@@ -7972,7 +7996,7 @@ snapshots:
     dependencies:
       vite: 6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0)
 
-  vite-ssg@25.2.0(prettier@3.6.2)(vite@6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0))(vue-router@4.5.1(vue@3.5.18(typescript@5.8.3)))(vue@3.5.18(typescript@5.8.3)):
+  vite-ssg@25.2.0(beasties@0.2.0)(prettier@3.6.2)(vite@6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0))(vue-router@4.5.1(vue@3.5.18(typescript@5.8.3)))(vue@3.5.18(typescript@5.8.3)):
     dependencies:
       '@unhead/dom': 1.11.20
       '@unhead/vue': 1.11.20(vue@3.5.18(typescript@5.8.3))
@@ -7984,6 +8008,7 @@ snapshots:
       vite: 6.3.5(@types/node@22.16.5)(jiti@2.4.2)(terser@5.43.1)(tsx@4.20.3)(yaml@2.8.0)
       vue: 3.5.18(typescript@5.8.3)
     optionalDependencies:
+      beasties: 0.2.0
       prettier: 3.6.2
       vue-router: 4.5.1(vue@3.5.18(typescript@5.8.3))
     transitivePeerDependencies:

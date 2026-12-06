@@ -19,9 +19,6 @@ import '@unocss/reset/tailwind.css'
 import '@fontsource-variable/source-serif-4/opsz.css'
 import '@fontsource-variable/source-serif-4/opsz-italic.css'
 
-import 'markdown-it-github-alerts/styles/github-colors-light.css'
-import 'markdown-it-github-alerts/styles/github-colors-dark-class.css'
-import 'markdown-it-github-alerts/styles/github-base.css'
 import '@shikijs/twoslash/style-rich.css'
 import 'shiki-magic-move/style.css'
 import './styles/main.css'
@@ -47,7 +44,10 @@ export const createApp = ViteSSG(
       idle(() => void import('./logics/console-shell').then(m => m.installConsoleShell(router)))
 
       router.beforeEach((to, from) => {
-        NProgress.start()
+        // The first navigation is hydration of a page that is already on screen: no progress bar
+        // (starting one forces a layout of the whole document).
+        if (from.matched.length > 0)
+          NProgress.start()
 
         const preferredLocale = getLocaleFromPath(from.path)
           ?? getLocaleFromCookie(document.cookie)

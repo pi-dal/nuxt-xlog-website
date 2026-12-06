@@ -7,8 +7,6 @@ import anchor from 'markdown-it-anchor'
 import GitHubAlerts from 'markdown-it-github-alerts'
 import LinkAttributes from 'markdown-it-link-attributes'
 import MarkdownItMagicLink from 'markdown-it-magic-link'
-// @ts-expect-error missing types
-import TOC from 'markdown-it-table-of-contents'
 import { slugify } from '../../scripts/slugify'
 
 export interface MarkdownPipelineOptions {
@@ -144,11 +142,6 @@ export function buildMarkdownPipelineConfig(options: MarkdownPipelineOptions = {
       },
       transformers,
     },
-    toc: {
-      containerHeaderHtml: '<div class="table-of-contents-anchor"><div class="i-ri-menu-2-fill" /></div>',
-      includeLevel: [1, 2, 3, 4],
-      slugify,
-    },
   }
 }
 
@@ -183,7 +176,6 @@ export async function applyMarkdownPipeline(md: MarkdownPipelineTarget, options:
   md.use(await MarkdownItShiki(config.shiki))
   md.use(anchor, config.anchor)
   md.use(LinkAttributes, config.linkAttributes)
-  md.use(TOC, config.toc)
   md.use(MarkdownItMagicLink, config.magicLink)
   md.use(GitHubAlerts)
 

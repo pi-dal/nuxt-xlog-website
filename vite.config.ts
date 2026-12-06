@@ -218,6 +218,16 @@ export default defineConfig({
     // No HTML minification: collapsing whitespace or rewriting inline styles makes the
     // prerendered DOM differ from what Vue hydrates (gzip/brotli absorbs the size).
     formatting: 'none',
+    // Inline each page's critical CSS (beasties) and load the full sheets without blocking render.
+    beastiesOptions: {
+      preload: 'media',
+      // The default preloads every @font-face (all KaTeX fonts, every subset); inlining the used
+      // faces is enough for the browser to discover them early.
+      preloadFonts: false,
+      // The prerender is light-themed; keep dark rules so dark readers see no flash. The TOC is
+      // built after hydration, so its rules (and icons) are not in the prerendered HTML either.
+      allowRules: [/\.dark\b/, /\.toc-/, /i-ri-(list-unordered|close-line)/],
+    } as Record<string, unknown>,
   },
 })
 

@@ -4,7 +4,19 @@ import 'dayjs/locale/ja.js'
 import 'dayjs/locale/zh-cn.js'
 
 // Theme management
-export const isDark = useDark()
+// disableTransition forces a full-page style recalc on every load (the inline script in index.html
+// already set the class); transitions are suppressed only while the reader toggles (see toggleDark).
+export const isDark = useDark({ disableTransition: false })
+
+function setDarkWithoutTransitions(value: boolean) {
+  const style = document.createElement('style')
+  style.textContent = '*,*::before,*::after{transition:none!important}'
+  document.head.appendChild(style)
+  isDark.value = value
+  // Apply the new colors before transitions come back.
+  void window.getComputedStyle(document.body).color
+  requestAnimationFrame(() => style.remove())
+}
 export const englishOnly = useStorage('antfu-english-only', false)
 
 // Analytics and monitoring
@@ -74,7 +86,7 @@ export function toggleDark(event: MouseEvent) {
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   if (!isAppearanceTransition) {
-    isDark.value = !isDark.value
+    setDarkWithoutTransitions(!isDark.value)
     return
   }
 
@@ -85,7 +97,7 @@ export function toggleDark(event: MouseEvent) {
     Math.max(y, innerHeight - y),
   )
   const transition = document.startViewTransition(async () => {
-    isDark.value = !isDark.value
+    setDarkWithoutTransitions(!isDark.value)
     await nextTick()
   })
   transition.ready

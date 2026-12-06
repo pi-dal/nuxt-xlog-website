@@ -1,444 +1,268 @@
 <script setup lang="ts">
-import type { TocItem as TocItemType } from '~/types'
-import { nextTick, ref } from 'vue'
-import { useFocusTrap } from '~/composables/useFocusTrap'
+import type { TocItem } from '~/types'
 import { useLocale } from '~/composables/useLocale'
 import { useTocObserver } from '~/composables/useTocObserver'
-import TocItem from './TocItem.vue'
+import TocList from './TocList.vue'
 
-defineProps<{
-  items: TocItemType[]
+const props = defineProps<{
+  items: TocItem[]
 }>()
 
 const { labels } = useLocale()
+// A single heading needs no index.
+const entries = computed(() => props.items.length > 1 ? props.items : [])
+const { activeId } = useTocObserver(() => entries.value)
 
-// Use composables for separation of concerns
-const { activeId } = useTocObserver('article h1, article h2, article h3, article h4')
+// Native modal dialog: focus containment, Escape, an inert page, and focus returning to the button.
+const sheet = ref<HTMLDialogElement>()
+const open = ref(false)
 
-// Mobile TOC state and handlers
-const isMobileOpen = ref(false)
-const mobileToggleButton = ref<HTMLButtonElement>()
+function openSheet() {
+  open.value = true
+  document.documentElement.style.overflow = 'hidden'
+  sheet.value?.showModal()
+}
 
-// Focus trap for mobile modal
-const {
-  firstFocusElement,
-  focusFirstElement,
-} = useFocusTrap({
-  isOpen: isMobileOpen,
-  containerSelector: '.mobile-toc-content',
-  onClose: closeMobileToc,
+function closeSheet() {
+  sheet.value?.close()
+}
+
+function onSheetClose() {
+  open.value = false
+  document.documentElement.style.overflow = ''
+}
+
+// Clicks on the dialog element itself land on its backdrop.
+function onSheetClick(event: MouseEvent) {
+  if (event.target === sheet.value)
+    closeSheet()
+}
+
+onBeforeUnmount(() => {
+  if (open.value)
+    document.documentElement.style.overflow = ''
 })
-
-function closeMobileToc() {
-  isMobileOpen.value = false
-  nextTick(() => mobileToggleButton.value?.focus({ preventScroll: true }))
-}
-
-function toggleMobileToc() {
-  isMobileOpen.value = !isMobileOpen.value
-  if (isMobileOpen.value) {
-    focusFirstElement()
-  }
-}
 </script>
 
 <template>
-  <div>
-    <!-- Desktop TOC (floating hover-based design - original design) -->
-    <nav v-if="items.length > 0" class="desktop-toc">
-      <!-- TOC trigger -->
-      <div class="toc-trigger" :title="labels.toc">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor" />
-        </svg>
-      </div>
-
-      <!-- TOC content -->
-      <div class="toc-content">
-        <ul>
-          <TocItem
-            v-for="item in items"
-            :key="item.id"
-            :item="item"
-            :active-id="activeId"
-            variant="desktop"
-          />
-        </ul>
+  <template v-if="entries.length > 0">
+    <nav class="toc-margin" :aria-label="labels.toc">
+      <p class="toc-title" aria-hidden="true">
+        {{ labels.toc }}
+      </p>
+      <div class="toc-scroll">
+        <TocList :items="entries" :active-id="activeId" />
       </div>
     </nav>
 
-    <!-- Mobile TOC (collapsible button design) -->
-    <div v-if="items.length > 0" class="mobile-toc">
-      <!-- Mobile TOC toggle button -->
-      <button
-        ref="mobileToggleButton"
-        class="mobile-toc-button"
-        :class="{ active: isMobileOpen }"
-        :title="labels.toc"
-        :aria-label="labels.toggleToc"
-        :aria-expanded="isMobileOpen"
-        aria-controls="mobile-toc-dialog"
-        aria-haspopup="dialog"
-        @click="toggleMobileToc"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" fill="currentColor" />
-        </svg>
-      </button>
+    <button
+      type="button"
+      class="toc-open"
+      :aria-label="labels.toggleToc"
+      :title="labels.toc"
+      aria-haspopup="dialog"
+      :aria-expanded="open"
+      @click="openSheet"
+    >
+      <span i-ri-list-unordered aria-hidden="true" />
+    </button>
 
-      <!-- Mobile TOC content (collapsible) -->
-      <div v-if="isMobileOpen" class="mobile-toc-overlay" @click="closeMobileToc">
-        <div id="mobile-toc-dialog" class="mobile-toc-content" role="dialog" aria-modal="true" aria-labelledby="mobile-toc-title" @click.stop>
-          <div class="mobile-toc-handle" aria-hidden="true" />
-          <div class="mobile-toc-header">
-            <h3 id="mobile-toc-title">
-              {{ labels.toc }}
-            </h3>
-            <button ref="firstFocusElement" class="mobile-toc-close" :aria-label="labels.closeToc" @click="closeMobileToc">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-          </div>
-          <ul class="mobile-toc-list">
-            <TocItem
-              v-for="item in items"
-              :key="item.id"
-              :item="item"
-              :active-id="activeId"
-              variant="mobile"
-              @link-click="closeMobileToc"
-            />
-          </ul>
+    <dialog ref="sheet" class="toc-sheet" aria-labelledby="toc-sheet-title" @close="onSheetClose" @click="onSheetClick">
+      <div class="toc-sheet-panel">
+        <div class="toc-sheet-head">
+          <h2 id="toc-sheet-title" class="toc-title">
+            {{ labels.toc }}
+          </h2>
+          <button type="button" class="toc-close" :aria-label="labels.closeToc" @click="closeSheet">
+            <span i-ri-close-line aria-hidden="true" />
+          </button>
         </div>
+        <nav class="toc-sheet-scroll" :aria-label="labels.toc">
+          <TocList v-if="open" :items="entries" :active-id="activeId" @navigate="closeSheet" />
+        </nav>
       </div>
-    </div>
-  </div>
+    </dialog>
+  </template>
 </template>
 
 <style scoped>
-/* Desktop TOC Styles (Original Floating Design) */
-.desktop-toc {
-  position: fixed;
-  top: 50%;
-  left: 20px;
-  transform: translateY(-50%);
-  z-index: var(--toc-z-index);
-  width: var(--toc-width);
-  max-height: 60vh;
-  font-size: 0.8em;
-  overflow: hidden;
-  flex-direction: column;
-  display: none; /* Hidden by default */
+.toc-title {
+  margin: 0;
+  color: var(--c-fg-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 
-/* Only show desktop TOC on large screens */
-@media (min-width: 1024px) {
-  .desktop-toc {
+/* Wide screens: the index lives in the left margin of the page, beside the column. */
+.toc-margin {
+  display: none;
+}
+
+@media (min-width: 72rem) {
+  .toc-margin {
+    position: fixed;
+    top: 9rem;
+    right: calc(50% + var(--column) / 2 + 3rem);
+    z-index: 10;
     display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: min(14rem, 50vw - var(--column) / 2 - 5rem);
+    max-height: calc(100vh - 13rem);
+    animation: toc-arrive 0.8s var(--ease-out) both;
+  }
+
+  .toc-margin .toc-title {
+    padding-left: 1.125rem;
+  }
+
+  .toc-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.5rem), transparent);
+    padding-block: 0.75rem;
+  }
+
+  .toc-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toc-scroll :deep(.toc-link) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }
 
-@media (max-width: 1023px) {
-  .desktop-toc {
-    display: none !important;
-  }
-}
-
-.toc-trigger {
-  width: var(--toc-trigger-size);
-  height: var(--toc-trigger-size);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--toc-bg-light);
-  border-radius: 6px;
-  border: 1px solid var(--toc-border-light);
-  cursor: pointer;
-  transition: all 0.4s ease;
-  color: var(--toc-text-muted);
-  font-size: 14px;
-  flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.dark .toc-trigger {
-  background: var(--toc-bg-dark);
-  border-color: var(--toc-border-dark);
-  color: var(--toc-text-muted);
-}
-
-.toc-content {
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  margin-top: 4px;
-  max-height: calc(60vh - 40px);
-  overflow-y: auto;
-  padding-bottom: 20px;
-  border-radius: 8px;
-}
-
-.toc-content h3 {
-  display: none;
-}
-
-.toc-content ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  text-overflow: ellipsis;
-  height: 100%;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
-}
-
-.toc-content::-webkit-scrollbar {
-  width: 4px;
-}
-
-.toc-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.toc-content::-webkit-scrollbar-thumb {
-  background: var(--toc-scrollbar-color);
-  border-radius: 2px;
-}
-
-.toc-content::-webkit-scrollbar-thumb:hover {
-  background: var(--toc-scrollbar-hover);
-}
-
-.toc-content ul > li {
-  padding-left: 0.8rem;
-  line-height: 1.5em;
-  margin-top: 0.5em;
-}
-
-.toc-content ul > li::before {
-  display: none;
-}
-
-/* Show on hover */
-.desktop-toc:hover .toc-trigger {
-  color: inherit;
-}
-
-.desktop-toc:hover .toc-content {
-  opacity: 0.75;
-}
-
-/* Always on mode */
-.desktop-toc.toc-always-on .toc-content {
-  opacity: 0.6;
-}
-
-/* Mobile TOC Styles */
-.mobile-toc {
-  z-index: var(--toc-z-index);
-  display: none; /* Hidden by default */
-}
-
-/* Only show mobile TOC on screens smaller than large */
-@media (min-width: 1024px) {
-  .mobile-toc {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1023px) {
-  .mobile-toc {
-    display: block;
-  }
-}
-
-.mobile-toc-button {
-  position: fixed;
-  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  right: max(20px, env(safe-area-inset-right, 0px));
-  width: var(--toc-mobile-button-size);
-  height: var(--toc-mobile-button-size);
-  background: var(--toc-bg-light);
-  border: 1px solid var(--toc-border-light);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  color: var(--toc-text-muted);
-  z-index: var(--toc-z-index-mobile);
-}
-
-.mobile-toc-button.active {
-  color: inherit;
-  border-color: currentColor;
-}
-
-.dark .mobile-toc-button {
-  background: var(--toc-bg-dark);
-  border-color: var(--toc-border-dark);
-}
-
-@media (hover: hover) {
-  .mobile-toc-button:hover {
-    color: inherit;
-  }
-}
-
-.mobile-toc-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: var(--toc-z-index-overlay);
-  display: flex;
-  align-items: flex-end;
-  animation: fadeIn 0.2s ease;
-}
-
-.mobile-toc-content {
-  background: var(--c-bg);
-  color: inherit;
-  width: 100%;
-  max-height: 70vh;
-  max-height: 70dvh;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  border: 1px solid var(--toc-border-light);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-  overflow: hidden;
-  animation: slideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-  display: flex;
-  flex-direction: column;
-}
-
-.dark .mobile-toc-content {
-  border-color: var(--toc-border-dark);
-}
-
-/* Visual cue for the bottom sheet */
-.mobile-toc-handle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.2;
-  margin: 8px auto 0;
-  flex-shrink: 0;
-}
-
-.mobile-toc-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(24px, env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid var(--toc-border-light);
-}
-
-.dark .mobile-toc-header {
-  border-bottom-color: var(--toc-border-dark);
-}
-
-.mobile-toc-header h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: inherit;
-}
-
-.mobile-toc-close {
-  background: none;
-  border: none;
-  cursor: pointer;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  color: inherit;
-  opacity: 0.65;
-  transition: opacity 0.2s ease;
-}
-
-.mobile-toc-close:hover,
-.mobile-toc-close:focus-visible {
-  opacity: 1;
-}
-
-.mobile-toc-button:focus-visible,
-.mobile-toc-close:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.mobile-toc-list {
-  list-style: none;
-  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 16px max(12px, env(safe-area-inset-left, 0px));
-  margin: 0;
-  min-height: 0;
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--toc-scrollbar-color) transparent;
-}
-
-.mobile-toc-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.mobile-toc-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.mobile-toc-list::-webkit-scrollbar-thumb {
-  background: var(--toc-scrollbar-color);
-  border-radius: 2px;
-}
-
-.mobile-toc-list::-webkit-scrollbar-thumb:hover {
-  background: var(--toc-scrollbar-hover);
-}
-
-.mobile-toc-list li {
-  margin: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mobile-toc-overlay,
-  .mobile-toc-content {
-    animation: none;
-  }
-
-  .mobile-toc-button,
-  .mobile-toc-close {
-    transition: none;
-  }
-}
-
-@keyframes fadeIn {
+@keyframes toc-arrive {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateX(-6px);
   }
 }
 
-@keyframes slideUp {
+/* Narrow screens: a twin of the back-to-top button, stacked just above it, opens the index as a sheet. */
+.toc-open {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + 44px + 0.625rem);
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-bg);
+  color: var(--c-fg-muted);
+  cursor: pointer;
+  animation: toc-arrive-up 0.6s var(--ease-out) both;
+  transition: color 0.15s ease;
+}
+
+.toc-open:hover {
+  color: var(--c-fg-deep);
+}
+
+@keyframes toc-arrive-up {
   from {
-    transform: translateY(80%);
+    opacity: 0;
+    transform: translateY(8px);
   }
-  to {
-    transform: translateY(0);
+}
+
+.toc-sheet {
+  width: 100%;
+  max-width: 34rem;
+  max-height: min(72dvh, 40rem);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  box-shadow: 0 -8px 32px -12px rgb(20 40 30 / 0.25);
+}
+
+.toc-sheet[open] {
+  animation: sheet-rise 0.45s var(--ease-out);
+}
+
+.toc-sheet::backdrop {
+  background: color-mix(in oklch, var(--c-fg-deep) 24%, transparent);
+  animation: backdrop-in 0.3s var(--ease-out);
+}
+
+.toc-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.toc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 1.25rem;
+  padding: 0.75rem 0 0.625rem;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.toc-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--c-fg-muted);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.toc-close:hover {
+  color: var(--c-fg);
+}
+
+.toc-sheet-scroll {
+  min-height: 0;
+  padding: 1rem 1.25rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.toc-sheet-scroll :deep(.toc-link) {
+  padding-block: 0.55rem;
+  font-size: 0.9375rem;
+}
+
+.toc-sheet-scroll :deep(.toc-depth-2 .toc-link) {
+  font-size: 0.875rem;
+}
+
+@media (min-width: 72rem) {
+  .toc-open,
+  .toc-sheet {
+    display: none;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }
 </style>

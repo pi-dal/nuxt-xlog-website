@@ -36,22 +36,6 @@
   --column: 40rem;
   --gutter: clamp(1.25rem, 5vw, 2rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* TOC (consumed by Toc.vue and prose.css) */
-  --toc-primary-color: var(--c-accent);
-  --toc-width: 240px;
-  --toc-trigger-size: 28px;
-  --toc-mobile-button-size: 44px;
-  --toc-z-index: 200;
-  --toc-z-index-mobile: 250;
-  --toc-z-index-overlay: 300;
-  --toc-bg-light: color-mix(in oklch, var(--c-bg) 92%, transparent);
-  --toc-bg-dark: color-mix(in oklch, var(--c-bg) 88%, transparent);
-  --toc-border-light: var(--c-line);
-  --toc-border-dark: var(--c-line);
-  --toc-text-muted: var(--c-fg-muted);
-  --toc-scrollbar-color: var(--c-scrollbar);
-  --toc-scrollbar-hover: var(--c-scrollbar-hover);
 }
 
 html.dark {

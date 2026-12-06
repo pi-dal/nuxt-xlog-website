@@ -7,8 +7,7 @@ description: コード、学習、ツール、生活についてのメモ。
 lang: ja
 ---
 
-<ListContent
-  collection="posts"
+<ListPosts
   lang="ja"
   path="/ja/posts"
   title="ブログ記事"

@@ -7,7 +7,6 @@ import { toPlannerDate } from '~/logics/content-list'
 import { getParentPath } from '~/logics/locale-routing'
 import { buildAbsoluteUrl, buildContentPageHead, resolveSiteUrl } from '~/logics/site-meta'
 import { extractTocItems } from '~/logics/toc'
-import Toc from './Toc.vue'
 
 const { frontmatter } = defineProps({
   frontmatter: {
@@ -15,6 +14,8 @@ const { frontmatter } = defineProps({
     required: true,
   },
 })
+
+const Toc = defineAsyncComponent(() => import('./Toc.vue'))
 
 const { locale, labels } = useLocale()
 const route = useRoute()
@@ -52,12 +53,21 @@ function queueTocSync() {
   })
 }
 
-onMounted(() => nextTick(syncTocItems))
+function ensureKatexStyles() {
+  if (content.value?.querySelector('.katex'))
+    void import('katex/dist/katex.min.css')
+}
+
+onMounted(() => nextTick(() => {
+  syncTocItems()
+  ensureKatexStyles()
+}))
 useMutationObserver(content, queueTocSync, { childList: true, subtree: true })
 
 watch(() => route.fullPath, async () => {
   await nextTick()
   syncTocItems()
+  ensureKatexStyles()
 })
 
 const parentRoute = computed(() => getParentPath(route.path))
@@ -116,7 +126,7 @@ const discussUrl = computed(() => {
         {{ labels.draft }}
       </p>
     </div>
-    <Toc :items="tocItems" />
+    <Toc v-if="tocItems.length > 1" :items="tocItems" />
     <article
       ref="content"
       :lang="frontmatter.lang"

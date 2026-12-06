@@ -27,7 +27,7 @@ await generateContentEntries()
 const promises: Promise<any>[] = []
 const SITE_URL = (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || 'https://pi-dal.com').replace(/\/+$/, '')
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   assetsInclude: ['**/*.heic', '**/*.HEIC'],
   resolve: {
     alias: [
@@ -56,8 +56,6 @@ export default defineConfig({
       'vue',
       'vue-router',
       '@vueuse/core',
-      'dayjs',
-      'dayjs/plugin/localizedFormat',
     ],
     exclude: [
     ],
@@ -183,7 +181,20 @@ export default defineConfig({
       ],
     }),
 
-    Inspect(),
+    {
+      name: 'katex-woff2-only',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.endsWith('katex/dist/katex.min.css'))
+          return
+        return {
+          code: code.replace(/,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, ''),
+          map: null,
+        }
+      },
+    },
+
+    ...(command === 'serve' ? [Inspect(), Exclude()] : []),
 
     Icons({
       defaultClass: 'inline',
@@ -195,8 +206,6 @@ export default defineConfig({
       defaultImport: 'url',
     }),
 
-    Exclude(),
-
     {
       name: 'await',
       async closeBundle() {
@@ -206,6 +215,7 @@ export default defineConfig({
   ],
 
   build: {
+    target: ['es2022', 'safari15.4'],
     rollupOptions: {
       onwarn(warning, next) {
         if (warning.code !== 'UNUSED_EXTERNAL_IMPORT')
@@ -225,25 +235,39 @@ export default defineConfig({
       // The default preloads every @font-face (all KaTeX fonts, every subset); inlining the used
       // faces is enough for the browser to discover them early.
       preloadFonts: false,
-      // The prerender is light-themed; keep dark rules so dark readers see no flash. The TOC is
-      // built after hydration, so its rules (and icons) are not in the prerendered HTML either.
-      allowRules: [/\.dark\b/, /\.toc-/, /i-ri-(list-unordered|close-line)/],
+      // The prerender is light-themed; keep dark rules so dark readers see no flash.
+      allowRules: [/\.dark\b/],
     } as Record<string, unknown>,
   },
-})
+}))
 
 let lazySectionChunks: Set<string> | undefined
+let primaryBodyFontHref: string | null | undefined
 
 /**
  * The prerendered page is complete before any script runs, so text and fonts download first:
+ * - preload the primary latin body font so it fetches in parallel with HTML parsing;
  * - scripts and module preloads drop to low priority (hydration follows the content);
  * - chunks of lazily hydrated article sections are not preloaded at all (they load near the viewport).
  */
 function prioritizeContent(html: string) {
-  lazySectionChunks ??= new Set(Object.entries(JSON.parse(fs.readFileSync(resolve(__dirname, 'dist/.vite/ssr-manifest.json'), 'utf-8')) as Record<string, string[]>)
-    .filter(([id]) => id.includes('src/content/chunked-posts/'))
-    .flatMap(([, files]) => files.filter(file => file.endsWith('.js'))))
-  return html
+  if (!lazySectionChunks) {
+    const manifest = JSON.parse(fs.readFileSync(resolve(__dirname, 'dist/.vite/ssr-manifest.json'), 'utf-8')) as Record<string, string[]>
+    lazySectionChunks = new Set(Object.entries(manifest)
+      .filter(([id]) => id.includes('src/content/chunked-posts/'))
+      .flatMap(([, files]) => files.filter(file => file.endsWith('.js'))))
+    const allAssets = Object.values(manifest).flat()
+    primaryBodyFontHref = allAssets.find(file => /source-serif-4-latin-normal[^/]*\.woff2$/.test(file)) ?? null
+  }
+  const fontPreload = primaryBodyFontHref
+    ? `<link rel="preload" as="font" type="font/woff2" href="${primaryBodyFontHref}" crossorigin>`
+    : ''
+  const withFontPreload = fontPreload && !html.includes(fontPreload)
+    ? (html.includes('<meta charset="UTF-8">')
+        ? html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">${fontPreload}`)
+        : html.replace('</head>', `${fontPreload}</head>`))
+    : html
+  return withFontPreload
     .replace(/<link rel="modulepreload"[^>]*href="([^"]+)"[^>]*>/g, (tag, href) =>
       lazySectionChunks!.has(href) ? '' : tag.replace('<link ', '<link fetchpriority="low" '))
     .replace(/<script type="module"(?![^>]*fetchpriority)/g, '<script type="module" fetchpriority="low"')

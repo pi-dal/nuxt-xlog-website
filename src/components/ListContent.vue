@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { StaticContentEntry } from '~/content/content-entries'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
-import { useContentRoutes } from '~/composables/useContentRoutes'
+import { useFilteredContentRoutes } from '~/composables/useFilteredContentRoutes'
 import { useLocale } from '~/composables/useLocale'
 import { getYearHeadingClassNames, groupContentEntriesByYear, toPlannerDate } from '~/logics/content-list'
 import { buildCollectionPageHead } from '~/logics/site-meta'
@@ -12,6 +13,7 @@ interface Props {
   emptyMessage?: string
   lang?: string
   path?: string
+  sourceEntries?: StaticContentEntry[]
   title: string
 }
 
@@ -19,10 +21,11 @@ const props = withDefaults(defineProps<Props>(), {
   emptyMessage: undefined,
   lang: undefined,
   path: undefined,
+  sourceEntries: () => [],
 })
 
 const { locale, labels } = useLocale()
-const entries = useContentRoutes(() => ({ collection: props.collection, lang: props.lang || locale.value }))
+const entries = useFilteredContentRoutes(props.sourceEntries, () => ({ collection: props.collection, lang: props.lang || locale.value }))
 const route = useRoute()
 const groups = computed(() => groupContentEntriesByYear(entries.value))
 const yearHeadingClassNames = getYearHeadingClassNames()
@@ -143,6 +146,8 @@ useHead(() => buildCollectionPageHead({
 .entries > li {
   margin: 0;
   padding: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4.5rem;
 }
 
 .entries > li::before {

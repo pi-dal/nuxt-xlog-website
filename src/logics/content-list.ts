@@ -1,5 +1,4 @@
 import type { ContentRouteEntry } from '~/composables/useContentRoutes'
-import dayjs from 'dayjs'
 
 export type WeekdayTone = 'sun' | 'sat' | 'weekday'
 
@@ -20,16 +19,31 @@ const WEEKDAYS: Record<string, string[]> = {
   zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
 }
 
+const DATE_ONLY_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})$/
+
+export function parseLocalDate(input: string | Date): Date | null {
+  if (input instanceof Date)
+    return Number.isNaN(input.getTime()) ? null : input
+  const match = DATE_ONLY_RE.exec(input.trim())
+  const date = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(input)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 export function toPlannerDate(input: string | Date | undefined, locale = 'zh'): PlannerDate | null {
   if (!input)
     return null
-  const date = dayjs(input)
-  if (!date.isValid())
+  const date = parseLocalDate(input)
+  if (!date)
     return null
-  const index = date.day()
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const index = date.getDay()
   return {
-    day: date.format('MM.DD'),
-    full: date.format('YYYY.MM.DD'),
+    day: `${month}.${day}`,
+    full: `${year}.${month}.${day}`,
     weekday: (WEEKDAYS[locale] ?? WEEKDAYS.zh)[index],
     tone: index === 0 ? 'sun' : index === 6 ? 'sat' : 'weekday',
   }

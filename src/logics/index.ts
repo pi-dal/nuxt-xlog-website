@@ -1,7 +1,5 @@
-import dayjs from 'dayjs'
+import { parseLocalDate } from './content-list'
 import { logger } from './logger'
-import 'dayjs/locale/ja.js'
-import 'dayjs/locale/zh-cn.js'
 
 // Theme management
 // disableTransition forces a full-page style recalc on every load (the inline script in index.html
@@ -123,37 +121,39 @@ export function toggleDark(event: MouseEvent) {
     })
 }
 
+const EN_SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
 // Date utilities
 export function formatDate(d: string | Date, onlyDate = true, locale = 'en'): string {
   if (!d)
     return ''
 
-  const date = dayjs(d)
-  if (!date.isValid()) {
+  const date = parseLocalDate(d)
+  if (!date) {
     logger.warn('Invalid date provided to formatDate:', { date: d }, 'DATE_FORMAT')
     return ''
   }
 
-  const localized = date.locale(locale === 'zh' ? 'zh-cn' : locale)
-  const shortFormat = locale === 'en' ? 'MMM D' : 'M月D日'
-  const fullFormat = locale === 'en' ? 'MMM D, YYYY' : 'YYYY年M月D日'
-  if (onlyDate || date.year() === dayjs().year())
-    return localized.format(shortFormat)
-  return localized.format(fullFormat)
+  const year = date.getFullYear()
+  const month = date.getMonth()
+  const day = date.getDate()
+  const showShort = onlyDate || year === new Date().getFullYear()
+  if (locale === 'en')
+    return showShort ? `${EN_SHORT_MONTHS[month]} ${day}` : `${EN_SHORT_MONTHS[month]} ${day}, ${year}`
+  return showShort ? `${month + 1}月${day}日` : `${year}年${month + 1}月${day}日`
 }
 
 export function formatDateRelative(d: string | Date): string {
   if (!d)
     return ''
 
-  const date = dayjs(d)
-  if (!date.isValid()) {
+  const date = parseLocalDate(d)
+  if (!date) {
     logger.warn('Invalid date provided to formatDateRelative:', { date: d }, 'DATE_FORMAT')
     return ''
   }
 
-  const now = dayjs()
-  const diffDays = now.diff(date, 'day')
+  const diffDays = Math.trunc((Date.now() - date.getTime()) / 86_400_000)
 
   if (diffDays === 0)
     return 'Today'

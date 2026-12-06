@@ -7,8 +7,7 @@ description: Thoughts on code, study, tools, and whatever I am trying to underst
 lang: en
 ---
 
-<ListContent
-  collection="posts"
+<ListPosts
   lang="en"
   path="/en/posts"
   title="Blog Posts"

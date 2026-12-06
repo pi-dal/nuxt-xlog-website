@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ContentFrontmatter } from '~/types/content'
 import { createChunkedSection } from '~/logics/chunked-section'
+import 'katex/dist/katex.min.css'
 
 const route = useRoute()
 const frontmatter = route.meta.frontmatter as ContentFrontmatter

@@ -8,6 +8,7 @@ import GitHubAlerts from 'markdown-it-github-alerts'
 import LinkAttributes from 'markdown-it-link-attributes'
 import MarkdownItMagicLink from 'markdown-it-magic-link'
 import { slugify } from '../../scripts/slugify'
+import { readPublicImageDimensions, resolvePublicWebpVariant } from './image-dimensions'
 
 export interface MarkdownPipelineOptions {
   enableTwoslash?: boolean
@@ -145,6 +146,52 @@ export function buildMarkdownPipelineConfig(options: MarkdownPipelineOptions = {
   }
 }
 
+const HTML_IMG_TAG_RE = /<img\b([^>]*?)(\/?)>/gi
+const ATTR_SRC_RE = /\bsrc=(["'])([^"']+)\1/i
+
+function wrapWithPictureIfWebp(imgTag: string, src: string): string {
+  const webpSrc = resolvePublicWebpVariant(src)
+  if (!webpSrc)
+    return imgTag
+  // Vue's template asset transform fails to match public/ files with percent-encoded spaces
+  // in static `srcset`; binding `:srcset` bypasses asset import resolution while rendering
+  // identical SSR HTML (`srcset="..."`).
+  const srcsetAttr = webpSrc.includes('%')
+    ? `:srcset="'${webpSrc.replace(/'/g, '\\\'')}'"`
+    : `srcset="${webpSrc}"`
+  return `<picture><source ${srcsetAttr} type="image/webp">${imgTag}</picture>`
+}
+
+export function enhanceHtmlImageTags(html: string): string {
+  if (!html.includes('<img'))
+    return html
+
+  const alreadyPicture = /<picture\b/i.test(html)
+
+  return html.replace(HTML_IMG_TAG_RE, (full, rawAttrs: string, selfClose: string) => {
+    const srcMatch = ATTR_SRC_RE.exec(rawAttrs)
+    if (!srcMatch)
+      return full
+
+    const additions: string[] = []
+    if (!/\bwidth=/i.test(rawAttrs) && !/\bheight=/i.test(rawAttrs)) {
+      const dims = readPublicImageDimensions(srcMatch[2])
+      if (dims && dims.width > 0 && dims.height > 0)
+        additions.push(`width="${dims.width}"`, `height="${dims.height}"`)
+    }
+    if (!/\bloading=/i.test(rawAttrs))
+      additions.push('loading="lazy"')
+    if (!/\bdecoding=/i.test(rawAttrs))
+      additions.push('decoding="async"')
+
+    const imgTag = additions.length === 0
+      ? full
+      : `<img${rawAttrs} ${additions.join(' ')}${selfClose}>`
+
+    return alreadyPicture ? imgTag : wrapWithPictureIfWebp(imgTag, srcMatch[2])
+  })
+}
+
 export function applyMarkdownImagePlugin(md: any) {
   const defaultRender = md.renderer.rules.image || ((tokens: any[], idx: number, options: any, env: any, self: any) => {
     return self.renderToken(tokens, idx, options)
@@ -152,17 +199,38 @@ export function applyMarkdownImagePlugin(md: any) {
 
   md.renderer.rules.image = (tokens: any[], idx: number, options: any, env: any, self: any) => {
     const token = tokens[idx]
+    const rawAttrs: [string, string][] = token.attrs || []
+    const srcEntry = rawAttrs.find(([k]) => k === 'src')
 
-    // Preserve all existing attrs then add loading/decoding
-    const attrs = (token.attrs || []).map(([k, v]: [string, string]) => `${k}="${v}"`)
-    const hasSrc = token.attrs?.some((a: [string, string]) => a[0] === 'src')
-
-    if (!hasSrc)
+    if (!srcEntry)
       return defaultRender(tokens, idx, options, env, self)
 
+    const hasWidth = rawAttrs.some(([k]) => k === 'width')
+    const hasHeight = rawAttrs.some(([k]) => k === 'height')
+    const attrs = rawAttrs.map(([k, v]) => `${k}="${v}"`)
+
+    if (!hasWidth && !hasHeight) {
+      const dims = readPublicImageDimensions(srcEntry[1])
+      if (dims && dims.width > 0 && dims.height > 0)
+        attrs.push(`width="${dims.width}"`, `height="${dims.height}"`)
+    }
+
     attrs.push('loading="lazy"', 'decoding="async"')
-    return `<img ${attrs.join(' ')}>`
+    return wrapWithPictureIfWebp(`<img ${attrs.join(' ')}>`, srcEntry[1])
   }
+
+  md.core?.ruler.after('inline', 'html-image-dimensions', (state: any) => {
+    for (const token of state.tokens) {
+      if (token.type === 'html_block' && token.content)
+        token.content = enhanceHtmlImageTags(token.content)
+      if (token.children) {
+        for (const child of token.children) {
+          if (child.type === 'html_inline' && child.content)
+            child.content = enhanceHtmlImageTags(child.content)
+        }
+      }
+    }
+  })
 }
 
 const HIGHLIGHT_LINE = /^[📌⏱]/u

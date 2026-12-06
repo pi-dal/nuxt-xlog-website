@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/assets/*",
+    "/article-assets/*",
+    "/og/*",
+    "/favicon*",
+    "/android-chrome-*",
+    "/apple-touch-icon.png",
+    "/avatar.webp",
+    "/logo.png",
+    "/icon.png",
+    "/og.png",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/site.webmanifest"
+  ]
+}

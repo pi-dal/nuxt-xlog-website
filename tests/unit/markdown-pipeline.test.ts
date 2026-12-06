@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
-import { applyHighlightParagraphs, applyMarkdownPipeline, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
+import { applyHighlightParagraphs, applyMarkdownImagePlugin, applyMarkdownPipeline, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
 
 describe('markdown pipeline', () => {
   it('normalizes ipfs urls to the crossbell gateway', () => {
@@ -44,6 +44,32 @@ describe('markdown pipeline', () => {
     expect(html).toContain('markdown-alert')
     expect(html).toContain('markdown-alert-note')
     expect(html).not.toContain('[!abstract]')
+  })
+
+  it('adds intrinsic dimensions to local public images and lazy-loading attributes to all images', () => {
+    const md = new MarkdownIt({ html: true })
+    applyMarkdownImagePlugin(md)
+
+    const localHtml = md.render('![avatar](/avatar.webp)')
+    expect(localHtml).toMatch(/width="\d+"/)
+    expect(localHtml).toMatch(/height="\d+"/)
+    expect(localHtml).toContain('loading="lazy"')
+    expect(localHtml).toContain('decoding="async"')
+
+    const rawHtml = md.render('<img src="/avatar.webp" alt="avatar">')
+    expect(rawHtml).toMatch(/width="\d+"/)
+    expect(rawHtml).toMatch(/height="\d+"/)
+    expect(rawHtml).toContain('loading="lazy"')
+    expect(rawHtml).toContain('decoding="async"')
+
+    const webpUpgradedHtml = md.render('<img src="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.gif" alt="compton">')
+    expect(webpUpgradedHtml).toContain('<picture><source srcset="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.webp" type="image/webp">')
+    expect(webpUpgradedHtml).toMatch(/width="\d+"/)
+    expect(webpUpgradedHtml).toMatch(/height="\d+"/)
+
+    const remoteHtml = md.render('![remote](https://example.com/photo.jpg)')
+    expect(remoteHtml).not.toContain('width=')
+    expect(remoteHtml).toContain('loading="lazy"')
   })
 })
 

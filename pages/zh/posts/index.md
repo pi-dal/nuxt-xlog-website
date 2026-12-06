@@ -7,8 +7,7 @@ description: 代码、学习、工具和生活的笔记。
 lang: zh
 ---
 
-<ListContent
-  collection="posts"
+<ListPosts
   lang="zh"
   path="/zh/posts"
   title="博客文章"

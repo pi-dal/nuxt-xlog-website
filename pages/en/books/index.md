@@ -7,8 +7,7 @@ description: Book reading notes and summaries.
 lang: en
 ---
 
-<ListContent
-  collection="books"
+<ListBooks
   lang="en"
   path="/en/books"
   title="Reading Notes"

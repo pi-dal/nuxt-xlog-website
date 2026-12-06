@@ -7,8 +7,7 @@ description: 読書ノートと要約。
 lang: ja
 ---
 
-<ListContent
-  collection="books"
+<ListBooks
   lang="ja"
   path="/ja/books"
   title="読書ノート"

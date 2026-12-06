@@ -15,6 +15,14 @@ function isValidArbitraryProperty(candidate: string) {
 }
 
 export default defineConfig({
+  content: {
+    pipeline: {
+      exclude: [
+        /src\/components\/(?:slides|shiki|qrcode|quansync|photos|icons)\//,
+        /src\/components\/ArtPlum\.vue$/,
+      ],
+    },
+  },
   blocklist: [
     candidate => candidate.startsWith('[') && candidate.endsWith(']') && !isValidArbitraryProperty(candidate),
   ],

@@ -69,6 +69,10 @@ describe('markdown pipeline', () => {
     expect(multiHtml).toMatch(/\/avatar\.webp"[^>]*loading="lazy"[^>]*decoding="async"/)
     expect(multiHtml).toMatch(/https:\/\/example\.com\/photo\.jpg"[^>]*loading="lazy"/)
 
+    // Images with explicit width but missing height get proportional height
+    const widthOnlyHtml = md.render('<img src="/assets/knowledge-flow/alma-memory.webp" width="900" alt="alma">')
+    expect(widthOnlyHtml).toMatch(/width="900"[^>]*height="\d+"/)
+
     // Physics GIFs with sibling MP4 upgrade to viewport-lazy hardware-decoded video
     const videoHtml = md.render('<img src="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.gif" alt="compton">')
     expect(videoHtml).toContain('<video loop muted playsinline preload="none" data-autoplay-video')

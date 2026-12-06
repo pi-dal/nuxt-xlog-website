@@ -137,25 +137,6 @@ article .prose :is(p, li, blockquote, td) :is(strong, mark) {
   box-decoration-break: clone;
 }
 
-/* Each highlight is drawn once, left to right, as it scrolls into view */
-@keyframes hl-sweep {
-  from {
-    background-size:
-      0 66%,
-      0 16%;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    article .prose :is(p, li, blockquote, td) :is(strong, mark) {
-      animation: hl-sweep linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 30%;
-    }
-  }
-}
-
 /* Faint ruled lines under body text; each block's rules follow its own lines */
 article .prose > p:not(:has(img, video, iframe, .katex-display)),
 article .prose > :is(ul, ol) > li:not(:has(> p, > ul, > ol)),
@@ -295,7 +276,7 @@ html:not(.dark) [img-dark] {
 @keyframes slide-enter {
   from {
     transform: translateY(6px);
-    opacity: 0;
+    opacity: 0.01;
   }
   to {
     transform: none;
@@ -307,7 +288,7 @@ html:not(.dark) [img-dark] {
   html:not(.no-sliding) [slide-enter],
   html:not(.no-sliding) .slide-enter,
   html:not(.no-sliding) .slide-enter-content {
-    animation: slide-enter 0.5s var(--ease-out) both;
+    animation: slide-enter 0.3s var(--ease-out) both;
   }
 }
 

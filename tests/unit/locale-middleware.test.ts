@@ -44,4 +44,25 @@ describe('edge locale redirects', () => {
       expect(response.headers.get('Location')).toBeNull()
     }
   })
+
+  it('skips redundant Set-Cookie when locale cookie already matches and sets edge Cache-Control on HTML', async () => {
+    const htmlNext = async () => new Response('<html>ok</html>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    })
+
+    const repeatVisit = await onRequest({
+      request: new Request('https://pi-dal.com/zh/posts/knowledge-flow', { headers: { Cookie: 'locale=zh' } }),
+      next: htmlNext,
+    }) as Response
+    expect(repeatVisit.headers.get('Set-Cookie')).toBeNull()
+    expect(repeatVisit.headers.get('Cache-Control')).toContain('s-maxage=3600')
+
+    const firstVisit = await onRequest({
+      request: new Request('https://pi-dal.com/zh/posts/knowledge-flow'),
+      next: htmlNext,
+    }) as Response
+    expect(firstVisit.headers.get('Set-Cookie')).toContain('locale=zh')
+    expect(firstVisit.headers.get('Cache-Control')).toContain('s-maxage=3600')
+  })
 })

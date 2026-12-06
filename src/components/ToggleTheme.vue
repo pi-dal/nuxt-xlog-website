@@ -1,6 +1,6 @@
 <script setup lang='ts'>
 import { useLocale } from '~/composables/useLocale'
-import { toggleDark } from '~/logics'
+import { toggleDark } from '~/logics/theme'
 
 const { labels } = useLocale()
 </script>

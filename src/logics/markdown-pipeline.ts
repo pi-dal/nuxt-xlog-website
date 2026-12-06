@@ -149,7 +149,25 @@ export function buildMarkdownPipelineConfig(options: MarkdownPipelineOptions = {
 const HTML_IMG_TAG_RE = /<img\b([^>]*?)(\/?)>/gi
 const ATTR_SRC_RE = /\bsrc=(["'])([^"']+)\1/i
 const ATTR_ALT_RE = /\balt=(["'])([^"']*)\1/i
+const ATTR_WIDTH_RE = /\bwidth=(["'])(\d+)\1/i
+const ATTR_HEIGHT_RE = /\bheight=(["'])(\d+)\1/i
 const RESPONSIVE_IMAGE_SIZES = '(min-width: 48rem) 672px, 92vw'
+
+function computeMissingDimensionAttrs(
+  existingWidth: number | null,
+  existingHeight: number | null,
+  dims: { width: number, height: number } | null,
+): string[] {
+  if (!dims || dims.width <= 0 || dims.height <= 0)
+    return []
+  if (existingWidth && existingHeight)
+    return []
+  if (existingWidth && !existingHeight)
+    return [`height="${Math.round(existingWidth * dims.height / dims.width)}"`]
+  if (!existingWidth && existingHeight)
+    return [`width="${Math.round(existingHeight * dims.width / dims.height)}"`]
+  return [`width="${dims.width}"`, `height="${dims.height}"`]
+}
 
 function formatSourceTag(srcset: string, type: string, sizes?: string): string {
   // Vue's template asset transform fails to match public/ files with percent-encoded spaces
@@ -216,8 +234,13 @@ export function enhanceHtmlImageTags(html: string, counter?: { count: number }):
       cleanedAttrs = cleanedAttrs.replace(/\s*\bloading=(["'])lazy\1/gi, '')
 
     const additions: string[] = []
-    if (!/\bwidth=/i.test(cleanedAttrs) && !/\bheight=/i.test(cleanedAttrs) && dims && dims.width > 0 && dims.height > 0)
-      additions.push(`width="${dims.width}"`, `height="${dims.height}"`)
+    const existingW = ATTR_WIDTH_RE.exec(cleanedAttrs)
+    const existingH = ATTR_HEIGHT_RE.exec(cleanedAttrs)
+    additions.push(...computeMissingDimensionAttrs(
+      existingW ? Number(existingW[2]) : null,
+      existingH ? Number(existingH[2]) : null,
+      dims,
+    ))
 
     if (isHero) {
       if (!/\bfetchpriority=/i.test(cleanedAttrs))
@@ -257,13 +280,16 @@ export function applyMarkdownImagePlugin(md: any) {
 
     const src = srcEntry[1]
     const alt = token.content || rawAttrs.find(([k]) => k === 'alt')?.[1] || ''
-    const hasWidth = rawAttrs.some(([k]) => k === 'width')
-    const hasHeight = rawAttrs.some(([k]) => k === 'height')
+    const existingW = rawAttrs.find(([k]) => k === 'width')?.[1]
+    const existingH = rawAttrs.find(([k]) => k === 'height')?.[1]
     const dims = readPublicImageDimensions(src)
     const attrs = rawAttrs.map(([k, v]) => `${k}="${v}"`)
 
-    if (!hasWidth && !hasHeight && dims && dims.width > 0 && dims.height > 0)
-      attrs.push(`width="${dims.width}"`, `height="${dims.height}"`)
+    attrs.push(...computeMissingDimensionAttrs(
+      existingW ? Number(existingW) : null,
+      existingH ? Number(existingH) : null,
+      dims,
+    ))
 
     if (isHero)
       attrs.push('fetchpriority="high"', 'decoding="async"')

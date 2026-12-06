@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] How AI Will Revolutionize Education (and Why That's a Good Thing)
 
-> - ![ How AI Will Revolutionize Education (and Why That's a Good Thing)](https://res.weread.qq.com/wrepub/CB_BYHFoXFn19y06pw6pDAgb7tu_parsecover)
+> - ![ How AI Will Revolutionize Education (and Why That's a Good Thing)](/book-covers/how-ai-will-revolutionize.webp)
 > - 书名： How AI Will Revolutionize Education (and Why That's a Good Thing)
 > - 作者： Salman Khan
 > - 简介：

@@ -11,7 +11,7 @@ tags:
   - Summary
 ---
 
-<img src="https://images.unsplash.com/photo-1585637071663-799845ad5212?ixlib=rb-1.2.1&amp;q=80&amp;cs=tinysrgb&amp;fm=jpg&amp;crop=entropy" alt="初中生活总结：今天是2022年6月28日，是我中考结束的日子，也是代表我初中生活落下帷幕的日子。" title="今天是2022年6月28日，是我中考结束的日子，也是代表我初中生活落下帷幕的日子。" loading="lazy" decoding="async">
+<img src="/article-assets/Summary-Of-Junior-High-School-Life/unsplash-cover.jpeg" alt="初中生活总结：今天是2022年6月28日，是我中考结束的日子，也是代表我初中生活落下帷幕的日子。" title="今天是2022年6月28日，是我中考结束的日子，也是代表我初中生活落下帷幕的日子。" loading="lazy" decoding="async">
 
 今天是2022年6月28日，是我中考结束的日子，也是代表我初中生活落下帷幕的日子。
 

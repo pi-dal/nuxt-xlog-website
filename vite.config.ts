@@ -188,7 +188,9 @@ export default defineConfig(({ command }) => ({
         if (!id.endsWith('katex/dist/katex.min.css'))
           return
         return {
-          code: code.replace(/,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, ''),
+          code: code
+            .replace(/,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, '')
+            .replace(/@font-face\{/g, '@font-face{font-display:swap;'),
           map: null,
         }
       },
@@ -262,15 +264,53 @@ function prioritizeContent(html: string) {
   const fontPreload = primaryBodyFontHref
     ? `<link rel="preload" as="font" type="font/woff2" href="${primaryBodyFontHref}" crossorigin>`
     : ''
-  const withFontPreload = fontPreload && !html.includes(fontPreload)
-    ? (html.includes('<meta charset="UTF-8">')
-        ? html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">${fontPreload}`)
-        : html.replace('</head>', `${fontPreload}</head>`))
-    : html
-  return withFontPreload
+  const heroPreload = buildHeroImagePreload(html)
+  let withPreloads = html
+  if (fontPreload && !withPreloads.includes(fontPreload)) {
+    withPreloads = withPreloads.includes('<meta charset="UTF-8">')
+      ? withPreloads.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">${fontPreload}`)
+      : withPreloads.replace('</head>', `${fontPreload}</head>`)
+  }
+  // Responsive image preloads MUST appear after <meta name="viewport"> so the browser's
+  // preload scanner evaluates media queries / `vw` against the actual mobile viewport
+  // instead of the 980px fallback (which causes a double download of both 720w and 1440w).
+  if (heroPreload && !withPreloads.includes(heroPreload)) {
+    const viewportRe = /<meta name="viewport"[^>]*>/i
+    withPreloads = viewportRe.test(withPreloads)
+      ? withPreloads.replace(viewportRe, match => `${match}${heroPreload}`)
+      : withPreloads.replace('</head>', `${heroPreload}</head>`)
+  }
+  return withPreloads
     .replace(/<link rel="modulepreload"[^>]*href="([^"]+)"[^>]*>/g, (tag, href) =>
       lazySectionChunks!.has(href) ? '' : tag.replace('<link ', '<link fetchpriority="low" '))
     .replace(/<script type="module"(?![^>]*fetchpriority)/g, '<script type="module" fetchpriority="low"')
+}
+
+function buildHeroImagePreload(html: string): string {
+  const pictureMatch = html.match(/<picture>(?:<source\b[^>]*>)+<img\b[^>]+fetchpriority="high"[^>]*><\/picture>/i)
+  if (pictureMatch) {
+    const firstSource = pictureMatch[0].match(/<source\b[^>]*>/i)?.[0] ?? ''
+    const srcset = firstSource.match(/\bsrcset="([^"]+)"/i)?.[1]
+    const sizes = firstSource.match(/\bsizes="([^"]+)"/i)?.[1]
+    const type = firstSource.match(/\btype="([^"]+)"/i)?.[1]
+    if (srcset) {
+      const sizesAttr = sizes ? ` imagesizes="${sizes}"` : ''
+      const typeAttr = type ? ` type="${type}"` : ''
+      return `<link rel="preload" as="image" imagesrcset="${srcset}"${sizesAttr}${typeAttr} fetchpriority="high">`
+    }
+  }
+  const imgMatch = html.match(/<img\b[^>]+fetchpriority="high"[^>]*>/i)
+  const href = imgMatch?.[0].match(/\bsrc="([^"]+)"/i)?.[1]
+  if (!href)
+    return ''
+  let preconnect = ''
+  if (/^https?:\/\//.test(href)) {
+    try {
+      preconnect = `<link rel="preconnect" href="${new URL(href).origin}">`
+    }
+    catch {}
+  }
+  return `${preconnect}<link rel="preload" as="image" href="${href}" fetchpriority="high">`
 }
 
 async function generateOg(title: string, output: string) {

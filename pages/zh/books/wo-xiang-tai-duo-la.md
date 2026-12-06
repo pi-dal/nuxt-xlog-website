@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 我想太多啦：高敏感人更容易成功
 
-> - ![ 我想太多啦：高敏感人更容易成功](https://cdn.weread.qq.com/weread/cover/84/cpplatform_1zvt94nzygbjgsfmuw3oyq/t6_cpplatform_1zvt94nzygbjgsfmuw3oyq1715681609.jpg)
+> - ![ 我想太多啦：高敏感人更容易成功](/book-covers/wo-xiang-tai-duo-la.webp)
 > - 书名： 我想太多啦：高敏感人更容易成功
 > - 作者： [法]克莉司德·布提可南
 > - 简介： 你是不是内心戏超多的那一种人？

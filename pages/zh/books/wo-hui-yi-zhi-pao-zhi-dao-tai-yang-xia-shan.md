@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 我会一直跑，直到太阳下山（抑郁症疗愈手记｜微信读书出品）
 
-> - ![ 我会一直跑，直到太阳下山（抑郁症疗愈手记｜微信读书出品）](https://cdn.weread.qq.com/weread/cover/91/cpplatform_mxirvasnfntmhbq2oc7spz/t6_cpplatform_mxirvasnfntmhbq2oc7spz1706512705.jpg)
+> - ![ 我会一直跑，直到太阳下山（抑郁症疗愈手记｜微信读书出品）](/book-covers/wo-hui-yi-zhi-pao-zhi-dao-tai-yang-xia-shan.webp)
 > - 书名： 我会一直跑，直到太阳下山（抑郁症疗愈手记｜微信读书出品）
 > - 作者： [瑞典]大卫·桑杜姆
 > - 简介： 我会一直跑，直到太阳下山，这句话是对大卫努力克服严重抑郁症的真实描述。经过数年的挣扎、绝望、凄凉的住院和破碎的梦想，他最终被艺术拯救了。从此，画笔成了他的生命线。

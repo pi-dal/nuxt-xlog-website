@@ -11,7 +11,7 @@ summary: 图文精编版《人类简史》延续赫拉利的宏大叙事，从�
 
 > [!abstract] 人类简史：从动物到上帝（图文精编版） (开放历史系列)
 
-> - ![ 人类简史：从动物到上帝（图文精编版） (开放历史系列)](https://res.weread.qq.com/wrepub/CB_7t40d00bU0nQ6iu6gW3Gv5Tx_parsecover)
+> - ![ 人类简史：从动物到上帝（图文精编版） (开放历史系列)](/book-covers/ren-lei-jian-shi-cong-dong-wu-dao-shang-di-tu-wen-jing-bian-ban-kai-fa.webp)
 > - 书名： 人类简史：从动物到上帝（图文精编版） (开放历史系列)
 > - 作者： Yuval Noah Harari
 > - 简介：

@@ -11,7 +11,7 @@ summary: ---
 
 > [!abstract] You and Your Research By Richard Hamming
 
-> - ![ You and Your Research By Richard Hamming](https://res.weread.qq.com/wrepub/CB_5tc6MW6Mz1Tb74R75X9Nr77v_parsecover)
+> - ![ You and Your Research By Richard Hamming](/book-covers/you-and-your-research-by-r.webp)
 > - 书名： You and Your Research By Richard Hamming
 > - 作者：
 > - 简介：

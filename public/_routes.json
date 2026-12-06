@@ -6,6 +6,7 @@
   "exclude": [
     "/assets/*",
     "/article-assets/*",
+    "/book-covers/*",
     "/og/*",
     "/favicon*",
     "/android-chrome-*",

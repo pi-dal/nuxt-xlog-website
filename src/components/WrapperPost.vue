@@ -58,16 +58,61 @@ function ensureKatexStyles() {
     void import('katex/dist/katex.min.css')
 }
 
+let videoObserver: IntersectionObserver | undefined
+const observedVideos = new WeakSet<HTMLVideoElement>()
+
+function observeLazyVideos() {
+  if (typeof IntersectionObserver === 'undefined')
+    return
+  const videos = content.value?.querySelectorAll<HTMLVideoElement>('video[data-autoplay-video]')
+  if (!videos?.length)
+    return
+  videoObserver ??= new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement
+      if (entry.isIntersecting) {
+        const source = video.querySelector<HTMLSourceElement>('source[data-src]')
+        if (source?.dataset.src) {
+          source.src = source.dataset.src
+          delete source.dataset.src
+          video.load()
+        }
+        void video.play().catch(() => {})
+      }
+      else if (!video.paused) {
+        video.pause()
+      }
+    }
+  }, { rootMargin: '300px 0px' })
+
+  for (const video of Array.from(videos)) {
+    if (!observedVideos.has(video)) {
+      observedVideos.add(video)
+      videoObserver.observe(video)
+    }
+  }
+}
+
 onMounted(() => nextTick(() => {
   syncTocItems()
   ensureKatexStyles()
+  observeLazyVideos()
 }))
-useMutationObserver(content, queueTocSync, { childList: true, subtree: true })
+useMutationObserver(content, () => {
+  queueTocSync()
+  observeLazyVideos()
+}, { childList: true, subtree: true })
+
+onBeforeUnmount(() => {
+  videoObserver?.disconnect()
+  videoObserver = undefined
+})
 
 watch(() => route.fullPath, async () => {
   await nextTick()
   syncTocItems()
   ensureKatexStyles()
+  observeLazyVideos()
 })
 
 const parentRoute = computed(() => getParentPath(route.path))

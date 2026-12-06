@@ -8,7 +8,7 @@ import GitHubAlerts from 'markdown-it-github-alerts'
 import LinkAttributes from 'markdown-it-link-attributes'
 import MarkdownItMagicLink from 'markdown-it-magic-link'
 import { slugify } from '../../scripts/slugify'
-import { readPublicImageDimensions, resolvePublicWebpVariant } from './image-dimensions'
+import { readPublicImageDimensions, resolvePublicImageVariants } from './image-dimensions'
 
 export interface MarkdownPipelineOptions {
   enableTwoslash?: boolean
@@ -148,21 +148,52 @@ export function buildMarkdownPipelineConfig(options: MarkdownPipelineOptions = {
 
 const HTML_IMG_TAG_RE = /<img\b([^>]*?)(\/?)>/gi
 const ATTR_SRC_RE = /\bsrc=(["'])([^"']+)\1/i
+const ATTR_ALT_RE = /\balt=(["'])([^"']*)\1/i
+const RESPONSIVE_IMAGE_SIZES = '(min-width: 48rem) 672px, 92vw'
 
-function wrapWithPictureIfWebp(imgTag: string, src: string): string {
-  const webpSrc = resolvePublicWebpVariant(src)
-  if (!webpSrc)
-    return imgTag
+function formatSourceTag(srcset: string, type: string, sizes?: string): string {
   // Vue's template asset transform fails to match public/ files with percent-encoded spaces
   // in static `srcset`; binding `:srcset` bypasses asset import resolution while rendering
   // identical SSR HTML (`srcset="..."`).
-  const srcsetAttr = webpSrc.includes('%')
-    ? `:srcset="'${webpSrc.replace(/'/g, '\\\'')}'"`
-    : `srcset="${webpSrc}"`
-  return `<picture><source ${srcsetAttr} type="image/webp">${imgTag}</picture>`
+  const srcsetAttr = srcset.includes('%')
+    ? `:srcset="'${srcset.replace(/'/g, '\\\'')}'"`
+    : `srcset="${srcset}"`
+  const sizesAttr = sizes ? ` sizes="${sizes}"` : ''
+  return `<source ${srcsetAttr}${sizesAttr} type="${type}">`
 }
 
-export function enhanceHtmlImageTags(html: string): string {
+function renderEnhancedMediaTag(imgTag: string, src: string, alt: string, dims: { width: number, height: number } | null): string {
+  const variants = resolvePublicImageVariants(src)
+  if (!variants)
+    return imgTag
+
+  if (variants.mp4) {
+    const videoAttrs = [
+      'loop',
+      'muted',
+      'playsinline',
+      'preload="none"',
+      'data-autoplay-video',
+      ...(dims ? [`width="${dims.width}"`, `height="${dims.height}"`] : []),
+      ...(variants.poster ? [`poster="${variants.poster}"`] : []),
+      ...(alt ? [`aria-label="${alt}"`] : []),
+    ]
+    return `<video ${videoAttrs.join(' ')}><source data-src="${variants.mp4}" type="video/mp4"></video>`
+  }
+
+  const sources: string[] = []
+  if (variants.avifSrcset)
+    sources.push(formatSourceTag(variants.avifSrcset, 'image/avif', variants.avifSrcset.includes(' 720w,') ? RESPONSIVE_IMAGE_SIZES : undefined))
+  if (variants.webpSrcset)
+    sources.push(formatSourceTag(variants.webpSrcset, 'image/webp', variants.webpSrcset.includes(' 720w,') ? RESPONSIVE_IMAGE_SIZES : undefined))
+
+  if (sources.length === 0)
+    return imgTag
+
+  return `<picture>${sources.join('')}${imgTag}</picture>`
+}
+
+export function enhanceHtmlImageTags(html: string, counter?: { count: number }): string {
   if (!html.includes('<img'))
     return html
 
@@ -173,22 +204,37 @@ export function enhanceHtmlImageTags(html: string): string {
     if (!srcMatch)
       return full
 
+    const src = srcMatch[2]
+    const alt = ATTR_ALT_RE.exec(rawAttrs)?.[2] ?? ''
+    const isHero = counter ? counter.count === 0 : false
+    if (counter)
+      counter.count++
+
+    const dims = readPublicImageDimensions(src)
+    let cleanedAttrs = rawAttrs
+    if (isHero)
+      cleanedAttrs = cleanedAttrs.replace(/\s*\bloading=(["'])lazy\1/gi, '')
+
     const additions: string[] = []
-    if (!/\bwidth=/i.test(rawAttrs) && !/\bheight=/i.test(rawAttrs)) {
-      const dims = readPublicImageDimensions(srcMatch[2])
-      if (dims && dims.width > 0 && dims.height > 0)
-        additions.push(`width="${dims.width}"`, `height="${dims.height}"`)
+    if (!/\bwidth=/i.test(cleanedAttrs) && !/\bheight=/i.test(cleanedAttrs) && dims && dims.width > 0 && dims.height > 0)
+      additions.push(`width="${dims.width}"`, `height="${dims.height}"`)
+
+    if (isHero) {
+      if (!/\bfetchpriority=/i.test(cleanedAttrs))
+        additions.push('fetchpriority="high"')
     }
-    if (!/\bloading=/i.test(rawAttrs))
+    else if (!/\bloading=/i.test(cleanedAttrs)) {
       additions.push('loading="lazy"')
-    if (!/\bdecoding=/i.test(rawAttrs))
+    }
+
+    if (!/\bdecoding=/i.test(cleanedAttrs))
       additions.push('decoding="async"')
 
     const imgTag = additions.length === 0
-      ? full
-      : `<img${rawAttrs} ${additions.join(' ')}${selfClose}>`
+      ? `<img${cleanedAttrs}${selfClose}>`
+      : `<img${cleanedAttrs} ${additions.join(' ')}${selfClose}>`
 
-    return alreadyPicture ? imgTag : wrapWithPictureIfWebp(imgTag, srcMatch[2])
+    return alreadyPicture ? imgTag : renderEnhancedMediaTag(imgTag, src, alt, dims)
   })
 }
 
@@ -205,28 +251,37 @@ export function applyMarkdownImagePlugin(md: any) {
     if (!srcEntry)
       return defaultRender(tokens, idx, options, env, self)
 
+    const counter = env ? (env.__imageCounter ??= { count: 0 }) : { count: 0 }
+    const isHero = counter.count === 0
+    counter.count++
+
+    const src = srcEntry[1]
+    const alt = token.content || rawAttrs.find(([k]) => k === 'alt')?.[1] || ''
     const hasWidth = rawAttrs.some(([k]) => k === 'width')
     const hasHeight = rawAttrs.some(([k]) => k === 'height')
+    const dims = readPublicImageDimensions(src)
     const attrs = rawAttrs.map(([k, v]) => `${k}="${v}"`)
 
-    if (!hasWidth && !hasHeight) {
-      const dims = readPublicImageDimensions(srcEntry[1])
-      if (dims && dims.width > 0 && dims.height > 0)
-        attrs.push(`width="${dims.width}"`, `height="${dims.height}"`)
-    }
+    if (!hasWidth && !hasHeight && dims && dims.width > 0 && dims.height > 0)
+      attrs.push(`width="${dims.width}"`, `height="${dims.height}"`)
 
-    attrs.push('loading="lazy"', 'decoding="async"')
-    return wrapWithPictureIfWebp(`<img ${attrs.join(' ')}>`, srcEntry[1])
+    if (isHero)
+      attrs.push('fetchpriority="high"', 'decoding="async"')
+    else
+      attrs.push('loading="lazy"', 'decoding="async"')
+
+    return renderEnhancedMediaTag(`<img ${attrs.join(' ')}>`, src, alt, dims)
   }
 
   md.core?.ruler.after('inline', 'html-image-dimensions', (state: any) => {
+    const counter = state.env ? (state.env.__imageCounter ??= { count: 0 }) : { count: 0 }
     for (const token of state.tokens) {
       if (token.type === 'html_block' && token.content)
-        token.content = enhanceHtmlImageTags(token.content)
+        token.content = enhanceHtmlImageTags(token.content, counter)
       if (token.children) {
         for (const child of token.children) {
           if (child.type === 'html_inline' && child.content)
-            child.content = enhanceHtmlImageTags(child.content)
+            child.content = enhanceHtmlImageTags(child.content, counter)
         }
       }
     }

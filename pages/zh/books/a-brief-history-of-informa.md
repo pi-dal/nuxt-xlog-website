@@ -11,7 +11,7 @@ summary: 尤瓦尔·赫拉利从神话、文书、印刷、官僚系统一路讲
 
 > [!abstract] A Brief History of Information Networks from the Stone Age to AI
 
-> - ![ A Brief History of Information Networks from the Stone Age to AI](https://res.weread.qq.com/wrepub/CB_4W4GRAGR23xQ6t66swFwjA3L_parsecover)
+> - ![ A Brief History of Information Networks from the Stone Age to AI](/book-covers/a-brief-history-of-informa.webp)
 > - 书名： A Brief History of Information Networks from the Stone Age to AI
 > - 作者： Yuval Noah Harari
 > - 简介：

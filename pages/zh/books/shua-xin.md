@@ -11,7 +11,7 @@ summary: 萨提亚·纳德拉回顾微软转型历程，讨论同理心、成长
 
 > [!abstract] 刷新：重新发现商业与未来
 
-> - ![ 刷新：重新发现商业与未来](https://res.weread.qq.com/wrepub/CB_8bn1Tz1WK5TW6o66om3fJ2HS_parsecover)
+> - ![ 刷新：重新发现商业与未来](/book-covers/shua-xin.webp)
 > - 书名： 刷新：重新发现商业与未来
 > - 作者： 萨提亚·纳德拉
 > - 简介：

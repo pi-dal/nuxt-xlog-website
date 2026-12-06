@@ -11,7 +11,7 @@ summary: 这本书以短条目形式汇集关于工作、关系、学习、金�
 
 > [!abstract] 宝贵的人生建议
 
-> - ![ 宝贵的人生建议](https://res.weread.qq.com/wrepub/CB_2vU0Si0SS3pI6ky6kf5O4Al7_parsecover)
+> - ![ 宝贵的人生建议](/book-covers/bao-gui-de-ren-sheng-jian-yi.webp)
 > - 书名： 宝贵的人生建议
 > - 作者： [美]凯文·凯利
 > - 简介：

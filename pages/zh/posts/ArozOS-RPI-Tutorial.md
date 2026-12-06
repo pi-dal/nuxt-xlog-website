@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="https://github.com/tobychui/arozos/blob/master/img/banner.png?raw=true" alt="树莓派 ArozOS 指北配图（图1）" title="树莓派 ArozOS 指北配图" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="树莓派 ArozOS 指北配图（图1）" title="树莓派 ArozOS 指北配图" loading="lazy" decoding="async">
 
 # 为什么选择ArozOS
 
@@ -22,7 +22,7 @@ tags:
 
 [Nextcloud](https://nextcloud.com/)
 
-<img src="https://raw.githubusercontent.com/nextcloud/screenshots/master/files/Files%20Sharing.png" alt="树莓派 ArozOS 指北：也许是目前最火的一个应用了，有插件功能，有app，功能十分完善。但有个先天的不足—它使用php编写，奇慢无比。" title="也许是目前最火的一个应用了，有插件功能，有app，功能十分完善。但有个先天的不足—它使用php编写，奇慢无比。" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/nextcloud-files-sharing.png" alt="树莓派 ArozOS 指北：也许是目前最火的一个应用了，有插件功能，有app，功能十分完善。但有个先天的不足—它使用php编写，奇慢无比。" title="也许是目前最火的一个应用了，有插件功能，有app，功能十分完善。但有个先天的不足—它使用php编写，奇慢无比。" loading="lazy" decoding="async">
 
 也许是目前最火的一个应用了，有插件功能，有app，功能十分完善。但有个先天的不足—它使用php编写，奇慢无比。
 
@@ -30,7 +30,7 @@ tags:
 
 [Pydio](https://pydio.com/)
 
-<img src="https://raw.githubusercontent.com/pydio/cells-dist/master/resources/v3.0.0/home.png" alt="树莓派 ArozOS 指北：目前在国内用的还比较少，用Golang编写，速度快，功能较为完整，是我之前一直在纠结的一个选项。" title="目前在国内用的还比较少，用Golang编写，速度快，功能较为完整，是我之前一直在纠结的一个选项。" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/pydio-home.png" alt="树莓派 ArozOS 指北：目前在国内用的还比较少，用Golang编写，速度快，功能较为完整，是我之前一直在纠结的一个选项。" title="目前在国内用的还比较少，用Golang编写，速度快，功能较为完整，是我之前一直在纠结的一个选项。" loading="lazy" decoding="async">
 
 目前在国内用的还比较少，用Golang编写，速度快，功能较为完整，是我之前一直在纠结的一个选项。
 

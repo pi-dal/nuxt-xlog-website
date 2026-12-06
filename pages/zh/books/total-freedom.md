@@ -11,7 +11,7 @@ summary: 克里希那穆提围绕恐惧、欲望、关系、教育与自由展�
 
 > [!abstract] Total Freedom: The Essential Krishnamurti
 
-> - ![ Total Freedom: The Essential Krishnamurti](https://res.weread.qq.com/wrepub/CB_C4v4or4qM6Lu6oo6pDEgr1OJ_parsecover)
+> - ![ Total Freedom: The Essential Krishnamurti](/book-covers/total-freedom.webp)
 > - 书名： Total Freedom: The Essential Krishnamurti
 > - 作者： Krishnamurti
 > - 简介：

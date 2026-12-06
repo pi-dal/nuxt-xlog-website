@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="https://github.com/tobychui/arozos/blob/master/img/banner.png?raw=true" alt="Illustration from ArozOS on Raspberry Pi — A Guide (image 1)" title="Image from ArozOS on Raspberry Pi — A Guide" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="Illustration from ArozOS on Raspberry Pi — A Guide (image 1)" title="Image from ArozOS on Raspberry Pi — A Guide" loading="lazy" decoding="async">
 
 # Why Choose ArozOS
 
@@ -20,11 +20,11 @@ Many makers dream of owning a highly customizable NAS. A number of solutions exi
 
 1. **Nextcloud** — The most popular option, with plugins and apps. But it's written in PHP, making it painfully slow.
 
-<img src="https://raw.githubusercontent.com/nextcloud/screenshots/master/files/Files%20Sharing.png" alt="Illustration from &quot;Why Choose ArozOS&quot; in ArozOS on Raspberry Pi — A Guide (image 2)" title="Image from Why Choose ArozOS" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/nextcloud-files-sharing.png" alt="Illustration from &quot;Why Choose ArozOS&quot; in ArozOS on Raspberry Pi — A Guide (image 2)" title="Image from Why Choose ArozOS" loading="lazy" decoding="async">
 
 2. **Pydio** — Written in Go, fast, relatively feature-complete. Less popular in China.
 
-<img src="https://raw.githubusercontent.com/pydio/cells-dist/master/resources/v3.0.0/home.png" alt="Illustration from &quot;Why Choose ArozOS&quot; in ArozOS on Raspberry Pi — A Guide (image 3)" title="Image from Why Choose ArozOS" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/pydio-home.png" alt="Illustration from &quot;Why Choose ArozOS&quot; in ArozOS on Raspberry Pi — A Guide (image 3)" title="Image from Why Choose ArozOS" loading="lazy" decoding="async">
 
 3. **Seafile** — Written in C by Chinese developers. Used by top universities. Efficient and feature-rich.
 

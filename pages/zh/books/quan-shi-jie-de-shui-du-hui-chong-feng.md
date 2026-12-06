@@ -11,7 +11,7 @@ summary: 当她显露出那份超然时，便不再怪诞，反而近乎悲剧�
 
 > [!abstract] 全世界的水都会重逢
 
-> - ![ 全世界的水都会重逢](https://cdn.weread.qq.com/weread/cover/46/cpplatform_iilhjqnbcun74wy8aa8yfp/t6_cpplatform_iilhjqnbcun74wy8aa8yfp1769498254.jpg)
+> - ![ 全世界的水都会重逢](/book-covers/quan-shi-jie-de-shui-du-hui-chong-feng.webp)
 > - 书名： 全世界的水都会重逢
 > - 作者： [德]赫尔曼·黑塞
 > - 简介： 诺贝尔文学奖得主、浪漫派代表作家赫尔曼·黑塞的人文疗愈文集，收录他有关行旅随想、哲学思考与自我探索的珍贵随笔和画作。

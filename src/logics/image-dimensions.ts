@@ -6,9 +6,28 @@ export interface ImageDimensions {
   height: number
 }
 
+export interface PublicImageVariants {
+  avifSrcset?: string
+  hasResponsive: boolean
+  mp4?: string
+  poster?: string
+  webpSrcset?: string
+}
+
 const dimensionCache = new Map<string, ImageDimensions | null>()
-const webpVariantCache = new Map<string, string | null>()
+const fileExistsCache = new Map<string, boolean>()
 const WEBP_UPGRADEABLE_RE = /\.(?:jpe?g|png|gif|heic)$/i
+const RASTER_EXT_RE = /\.(?:jpe?g|png|webp|gif|heic)$/i
+const GIF_EXT_RE = /\.gif$/i
+
+function existsFile(filePath: string): boolean {
+  const cached = fileExistsCache.get(filePath)
+  if (cached !== undefined)
+    return cached
+  const exists = fs.existsSync(filePath) && fs.statSync(filePath).isFile()
+  fileExistsCache.set(filePath, exists)
+  return exists
+}
 
 function parsePng(buf: Buffer): ImageDimensions | null {
   if (buf.length < 24 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4E || buf[3] !== 0x47)
@@ -93,11 +112,11 @@ export function parseImageDimensionsBuffer(buf: Buffer): ImageDimensions | null 
   return parsePng(buf) ?? parseGif(buf) ?? parseWebp(buf) ?? parseJpeg(buf)
 }
 
-export function readPublicImageDimensions(src: string, publicDir = resolve(process.cwd(), 'public')): ImageDimensions | null {
+function resolvePublicFile(src: string, publicDir: string) {
   if (!src.startsWith('/') || src.startsWith('//'))
     return null
-
   const cleanPath = src.split(/[?#]/, 1)[0]
+  const suffix = src.slice(cleanPath.length)
   let decodedPath: string
   try {
     decodedPath = decodeURIComponent(cleanPath)
@@ -105,23 +124,30 @@ export function readPublicImageDimensions(src: string, publicDir = resolve(proce
   catch {
     decodedPath = cleanPath
   }
-
   const filePath = resolve(publicDir, decodedPath.replace(/^\/+/, ''))
   if (!filePath.startsWith(publicDir))
     return null
+  return { cleanPath, decodedPath, filePath, suffix }
+}
 
+export function readPublicImageDimensions(src: string, publicDir = resolve(process.cwd(), 'public')): ImageDimensions | null {
+  const resolved = resolvePublicFile(src, publicDir)
+  if (!resolved)
+    return null
+
+  const { filePath } = resolved
   if (dimensionCache.has(filePath))
     return dimensionCache.get(filePath)!
 
   let result: ImageDimensions | null = null
   try {
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    if (existsFile(filePath)) {
       const buf = fs.readFileSync(filePath)
       result = parseImageDimensionsBuffer(buf)
     }
     if (!result && WEBP_UPGRADEABLE_RE.test(filePath)) {
       const webpFilePath = filePath.replace(WEBP_UPGRADEABLE_RE, '.webp')
-      if (fs.existsSync(webpFilePath) && fs.statSync(webpFilePath).isFile())
+      if (existsFile(webpFilePath))
         result = parseImageDimensionsBuffer(fs.readFileSync(webpFilePath))
     }
   }
@@ -134,32 +160,61 @@ export function readPublicImageDimensions(src: string, publicDir = resolve(proce
 }
 
 export function resolvePublicWebpVariant(src: string, publicDir = resolve(process.cwd(), 'public')): string | null {
-  if (!src.startsWith('/') || src.startsWith('//'))
+  const resolved = resolvePublicFile(src, publicDir)
+  if (!resolved || !WEBP_UPGRADEABLE_RE.test(resolved.cleanPath))
+    return null
+  const webpCleanPath = resolved.cleanPath.replace(WEBP_UPGRADEABLE_RE, '.webp')
+  const webpFilePath = resolved.filePath.replace(WEBP_UPGRADEABLE_RE, '.webp')
+  return existsFile(webpFilePath) ? `${webpCleanPath}${resolved.suffix}` : null
+}
+
+export function resolvePublicImageVariants(src: string, publicDir = resolve(process.cwd(), 'public')): PublicImageVariants | null {
+  const resolved = resolvePublicFile(src, publicDir)
+  if (!resolved || !RASTER_EXT_RE.test(resolved.cleanPath))
     return null
 
-  const cleanPath = src.split(/[?#]/, 1)[0]
-  if (!WEBP_UPGRADEABLE_RE.test(cleanPath))
-    return null
+  const { cleanPath, filePath, suffix } = resolved
+  const baseUrl = cleanPath.replace(RASTER_EXT_RE, '')
+  const baseFile = filePath.replace(RASTER_EXT_RE, '')
 
-  const suffix = src.slice(cleanPath.length)
-  const webpCleanPath = cleanPath.replace(WEBP_UPGRADEABLE_RE, '.webp')
-
-  let decodedPath: string
-  try {
-    decodedPath = decodeURIComponent(webpCleanPath)
+  if (GIF_EXT_RE.test(cleanPath) && existsFile(`${baseFile}.mp4`)) {
+    const poster = existsFile(`${baseFile}.poster.webp`) ? `${baseUrl}.poster.webp${suffix}` : undefined
+    return {
+      hasResponsive: false,
+      mp4: `${baseUrl}.mp4${suffix}`,
+      poster,
+    }
   }
-  catch {
-    decodedPath = webpCleanPath
-  }
 
-  const filePath = resolve(publicDir, decodedPath.replace(/^\/+/, ''))
-  if (!filePath.startsWith(publicDir))
+  const dims = readPublicImageDimensions(src, publicDir)
+  const fullWidth = dims?.width || 1440
+
+  const hasAvif720 = existsFile(`${baseFile}-720.avif`)
+  const hasAvifFull = existsFile(`${baseFile}.avif`)
+  let avifSrcset: string | undefined
+  if (hasAvif720 && hasAvifFull)
+    avifSrcset = `${baseUrl}-720.avif${suffix} 720w, ${baseUrl}.avif${suffix} ${fullWidth}w`
+  else if (hasAvif720)
+    avifSrcset = `${baseUrl}-720.avif${suffix}`
+  else if (hasAvifFull)
+    avifSrcset = `${baseUrl}.avif${suffix}`
+
+  const hasWebp720 = existsFile(`${baseFile}-720.webp`)
+  const hasWebpFull = existsFile(`${baseFile}.webp`)
+  let webpSrcset: string | undefined
+  if (hasWebp720 && hasWebpFull)
+    webpSrcset = `${baseUrl}-720.webp${suffix} 720w, ${baseUrl}.webp${suffix} ${fullWidth}w`
+  else if (hasWebp720)
+    webpSrcset = `${baseUrl}-720.webp${suffix}`
+  else if (hasWebpFull && !cleanPath.toLowerCase().endsWith('.webp'))
+    webpSrcset = `${baseUrl}.webp${suffix}`
+
+  if (!avifSrcset && !webpSrcset)
     return null
 
-  if (webpVariantCache.has(filePath))
-    return webpVariantCache.get(filePath) ? `${webpCleanPath}${suffix}` : null
-
-  const exists = fs.existsSync(filePath) && fs.statSync(filePath).isFile()
-  webpVariantCache.set(filePath, exists ? webpCleanPath : null)
-  return exists ? `${webpCleanPath}${suffix}` : null
+  return {
+    avifSrcset,
+    hasResponsive: Boolean((hasAvif720 && hasAvifFull) || (hasWebp720 && hasWebpFull)),
+    webpSrcset,
+  }
 }

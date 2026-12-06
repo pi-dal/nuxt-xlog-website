@@ -46,30 +46,34 @@ describe('markdown pipeline', () => {
     expect(html).not.toContain('[!abstract]')
   })
 
-  it('adds intrinsic dimensions to local public images and lazy-loading attributes to all images', () => {
+  it('adds intrinsic dimensions, LCP hero priority, responsive AVIF/WebP picture, and MP4 video upgrades', () => {
     const md = new MarkdownIt({ html: true })
     applyMarkdownImagePlugin(md)
 
-    const localHtml = md.render('![avatar](/avatar.webp)')
-    expect(localHtml).toMatch(/width="\d+"/)
-    expect(localHtml).toMatch(/height="\d+"/)
-    expect(localHtml).toContain('loading="lazy"')
-    expect(localHtml).toContain('decoding="async"')
+    const multiHtml = md.render([
+      '<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="hero" loading="lazy">',
+      '',
+      '![second](/avatar.webp)',
+      '',
+      '![remote](https://example.com/photo.jpg)',
+    ].join('\n'))
 
-    const rawHtml = md.render('<img src="/avatar.webp" alt="avatar">')
-    expect(rawHtml).toMatch(/width="\d+"/)
-    expect(rawHtml).toMatch(/height="\d+"/)
-    expect(rawHtml).toContain('loading="lazy"')
-    expect(rawHtml).toContain('decoding="async"')
+    // First image is eager with fetchpriority="high" and responsive AVIF + WebP sources
+    expect(multiHtml).toContain('type="image/avif"')
+    expect(multiHtml).toContain('720w,')
+    expect(multiHtml).toContain('fetchpriority="high"')
+    expect(multiHtml).toMatch(/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2\.jpeg"[^>]*width="\d+"[^>]*height="\d+"/)
+    expect(multiHtml).not.toMatch(/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2\.jpeg"[^>]*loading="lazy"/)
 
-    const webpUpgradedHtml = md.render('<img src="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.gif" alt="compton">')
-    expect(webpUpgradedHtml).toContain('<picture><source srcset="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.webp" type="image/webp">')
-    expect(webpUpgradedHtml).toMatch(/width="\d+"/)
-    expect(webpUpgradedHtml).toMatch(/height="\d+"/)
+    // Subsequent images remain lazy-loaded
+    expect(multiHtml).toMatch(/\/avatar\.webp"[^>]*loading="lazy"[^>]*decoding="async"/)
+    expect(multiHtml).toMatch(/https:\/\/example\.com\/photo\.jpg"[^>]*loading="lazy"/)
 
-    const remoteHtml = md.render('![remote](https://example.com/photo.jpg)')
-    expect(remoteHtml).not.toContain('width=')
-    expect(remoteHtml).toContain('loading="lazy"')
+    // Physics GIFs with sibling MP4 upgrade to viewport-lazy hardware-decoded video
+    const videoHtml = md.render('<img src="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.gif" alt="compton">')
+    expect(videoHtml).toContain('<video loop muted playsinline preload="none" data-autoplay-video')
+    expect(videoHtml).toContain('data-src="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.mp4" type="video/mp4"')
+    expect(videoHtml).toContain('poster="/article-assets/STR-Four-Vector-Basic-Transformation/compton_scattering_hd.poster.webp"')
   })
 })
 

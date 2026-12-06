@@ -11,7 +11,7 @@ summary: 这本书汇集了史蒂夫·乔布斯的演讲、书信与访谈片段
 
 > [!abstract] Make Something Wonderful
 
-> - ![ Make Something Wonderful](https://res.weread.qq.com/wrepub/CB_6638pL8os0HV6k16l23cT14S_parsecover)
+> - ![ Make Something Wonderful](/book-covers/make-something-wonderful.webp)
 > - 书名： Make Something Wonderful
 > - 作者： Steve Jobs
 > - 简介：

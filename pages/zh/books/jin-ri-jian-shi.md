@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 今日简史：人类命运大议题
 
-> - ![ 今日简史：人类命运大议题](https://res.weread.qq.com/wrepub/CB_E3Z5rh5tRE6g6iM6gW3Zb7wF_parsecover)
+> - ![ 今日简史：人类命运大议题](/book-covers/jin-ri-jian-shi.webp)
 > - 书名： 今日简史：人类命运大议题
 > - 作者： [以色列] 尤瓦尔·赫拉利
 > - 简介：

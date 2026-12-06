@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 我看见的世界
 
-> - ![ 我看见的世界](https://res.weread.qq.com/wrepub/CB_7y99tt9sj8l66pM6pD1QcGpq_parsecover)
+> - ![ 我看见的世界](/book-covers/wo-kan-jian-de-shi-jie.webp)
 > - 书名： 我看见的世界
 > - 作者： [美] 李飞飞
 > - 简介：

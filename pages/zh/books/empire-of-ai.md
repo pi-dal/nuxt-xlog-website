@@ -11,7 +11,7 @@ summary: 《Empire of AI》中关于人工智能发展、技术承诺与权力�
 
 > [!abstract] Empire of AI
 
-> - ![ Empire of AI](https://res.weread.qq.com/wrepub/CB_7EjCdBCbh3fp6w96x7E6w40l_parsecover)
+> - ![ Empire of AI](/book-covers/empire-of-ai.webp)
 > - 书名： Empire of AI
 > - 作者： Karen Hao
 > - 简介：

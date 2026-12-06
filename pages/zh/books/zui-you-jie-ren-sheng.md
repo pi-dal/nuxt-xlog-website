@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 最优解人生
 
-> - ![ 最优解人生](https://cdn.weread.qq.com/weread/cover/35/cpplatform_f4wzbjebzrn5yor7gi578h/t6_cpplatform_f4wzbjebzrn5yor7gi578h1681367860.jpg)
+> - ![ 最优解人生](/book-covers/zui-you-jie-ren-sheng.webp)
 > - 书名： 最优解人生
 > - 作者： 比尔·帕金斯
 > - 简介： 疫情之后，活法换新！你需要这本与众不同的财富人生指南！

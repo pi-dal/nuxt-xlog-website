@@ -11,7 +11,7 @@ summary: 安迪·格鲁夫总结英特尔的管理与竞争经验，提出“战
 
 > [!abstract] 只有偏执狂才能生存:特种经理人的培训手册(新版)
 
-> - ![ 只有偏执狂才能生存:特种经理人的培训手册(新版)](https://res.weread.qq.com/wrepub/CB_DbtEk5Ejb7876jL6kg8bL6Mq_parsecover)
+> - ![ 只有偏执狂才能生存:特种经理人的培训手册(新版)](/book-covers/zhi-you-pian-zhi-kuang-cai-neng-sheng-cun.webp)
 > - 书名： 只有偏执狂才能生存:特种经理人的培训手册(新版)
 > - 作者： 安迪•格鲁夫
 > - 简介：

@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 三体全集（全三册）
 
-> - ![ 三体全集（全三册）](https://cdn.weread.qq.com/weread/cover/80/yuewen_695233/t6_yuewen_6952331784884457.jpg)
+> - ![ 三体全集（全三册）](/book-covers/san-ti-quan-ji.webp)
 > - 书名： 三体全集（全三册）
 > - 作者： 刘慈欣
 > - 简介： 【荣获世界科幻大奖“雨果奖”长篇小说奖，约翰·坎贝尔纪念奖，银河奖特别奖。】

@@ -11,7 +11,7 @@ summary: 关于目标、探索与创新之间关系的阅读笔记。
 
 > [!abstract] 为什么伟大不能被计划
 
-> - ![ 为什么伟大不能被计划](https://cdn.weread.qq.com/weread/cover/22/cpplatform_wfdzhk1dx7ig9aep4gagof/t6_cpplatform_wfdzhk1dx7ig9aep4gagof1686304376.jpg)
+> - ![ 为什么伟大不能被计划](/book-covers/wei-shen-me-wei-da-bu-neng-bei-ji-hua.webp)
 > - 书名： 为什么伟大不能被计划
 > - 作者： 肯尼斯·斯坦利 乔尔·雷曼
 > - 简介： 两位作者持续多年扎根人工智能前沿领域，这本书是他们在科学研究的过程中蹦出的意外火花。因为这一全新发现并不是直接回馈于他们本身所处的人工智能领域，而是“无心插柳”收获了对人类约定俗成的思维方式的全新颠覆。这一研究打破了人类世界延续多年、难以撼动的、依靠目标和计划成事的文化基因，真正开启了人类伟大创新的惊喜之旅。

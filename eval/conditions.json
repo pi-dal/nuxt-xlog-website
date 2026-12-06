@@ -1,0 +1,39 @@
+{
+  "base": {
+    "sha": "8626c101a93477a7a88bc1d55312572827b92db0",
+    "message": "test: enforce repo rules in tests, hooks, and CI; remove leaked API key"
+  },
+  "cond-A": {
+    "sha": "65d89fbc1c5624dd52ee9c5baa6ce9bfea1b0eef",
+    "textBytes": 12757,
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "PRODUCT.md"
+    ]
+  },
+  "cond-B": {
+    "sha": "9978a9a7c617c8894142effdd01d241399bdef94",
+    "textBytes": 3445,
+    "files": [
+      "AGENTS.md",
+      "PRODUCT.md"
+    ]
+  },
+  "cond-C": {
+    "sha": "40fbaff40876dd928bafe24ba5176f04462a1f8e",
+    "textBytes": 371,
+    "files": [
+      "AGENTS.md"
+    ]
+  },
+  "verification": "git diff --stat base cond-X shows only in-scope text files differ (AGENTS.md/CLAUDE.md/PRODUCT.md); cond-A is an empty commit on base",
+  "subjectModel": "magpie/devin/swe-2-1",
+  "judgeModel": "magpie/catsco/deepseek-flash",
+  "replicatesPerCell": 3,
+  "tasks": [
+    "locale-nav",
+    "reading-time"
+  ],
+  "round1Note": "Round 1 (SHAs fb815c5/4f5a8cf/6ff3f0e) was discarded: eval/*.md files were committed inside the tree, causing prettier lint failures and agent edits to eval files in replicate diffs. Conditions rebuilt without eval/ inside the tree; all round-2 replicates are clean."
+}

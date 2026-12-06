@@ -134,7 +134,7 @@ PayMe 组件包含了完整的响应式设计和暗色模式支持。你可以�
 确保在 `.env` 文件中配置了以下环境变量：
 
 ```env
-CREEM_API_KEY=creem_4qM0a3tkUkZQpKkIb620YS
+CREEM_API_KEY=<your-creem-api-key>
 ```
 
 ## 支持的支付方式

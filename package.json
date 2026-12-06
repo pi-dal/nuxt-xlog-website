@@ -96,7 +96,8 @@
     "vite": "catalog:build"
   },
   "simple-git-hooks": {
-    "pre-commit": "npx lint-staged"
+    "pre-commit": "npx lint-staged",
+    "commit-msg": "tsx scripts/verify-commit-msg.ts $1"
   },
   "lint-staged": {
     "*.{js,ts,vue,jsx,tsx,mjs,cjs}": "eslint --fix",

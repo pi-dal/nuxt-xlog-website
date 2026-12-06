@@ -9,6 +9,7 @@ export default antfu(
       '.wrangler/**',
       'Articles/**',
       'docs/plans/**',
+      'eval/**',
     ],
     markdown: {
       overrides: {

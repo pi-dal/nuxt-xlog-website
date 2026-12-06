@@ -165,6 +165,53 @@ export function applyMarkdownImagePlugin(md: any) {
   }
 }
 
+const HIGHLIGHT_LINE = /^[📌⏱]/u
+
+/**
+ * Reading-app exports quote each highlight as two lines (`> 📌 quote` / `> ⏱ time ^id`) with no
+ * blank line between highlights, so Markdown runs a whole chapter together as one paragraph.
+ * Split those quotes back into one paragraph per line; the timestamp line becomes a caption.
+ */
+export function applyHighlightParagraphs(md: any) {
+  md.core.ruler.after('inline', 'highlight-paragraphs', (state: any) => {
+    const out: any[] = []
+    let quoteDepth = 0
+    const tokens = state.tokens
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]
+      quoteDepth += token.type === 'blockquote_open' ? 1 : token.type === 'blockquote_close' ? -1 : 0
+      const inline = tokens[i + 1]
+      const children = inline?.children ?? []
+      const splits = quoteDepth > 0 && token.type === 'paragraph_open' && inline.type === 'inline'
+        && children.some((child: any, k: number) => child.type === 'softbreak' && HIGHLIGHT_LINE.test(children[k + 1]?.content ?? ''))
+      if (!splits) {
+        out.push(token)
+        continue
+      }
+      const groups: any[][] = [[]]
+      children.forEach((child: any, k: number) => {
+        if (child.type === 'softbreak' && HIGHLIGHT_LINE.test(children[k + 1]?.content ?? ''))
+          groups.push([])
+        else
+          groups.at(-1)!.push(child)
+      })
+      for (const group of groups) {
+        const open = new state.Token('paragraph_open', 'p', 1)
+        Object.assign(open, { block: true, level: token.level, map: token.map })
+        if (group[0]?.content.startsWith('⏱'))
+          open.attrSet('class', 'highlight-meta')
+        const body = new state.Token('inline', '', 0)
+        Object.assign(body, { level: inline.level, map: inline.map, children: group, content: group.map((child: any) => child.content).join('') })
+        const close = new state.Token('paragraph_close', 'p', -1)
+        Object.assign(close, { block: true, level: token.level })
+        out.push(open, body, close)
+      }
+      i += 2 // the original inline and paragraph_close
+    }
+    state.tokens = out
+  })
+}
+
 export async function applyMarkdownPipeline(md: MarkdownPipelineTarget, options: MarkdownPipelineOptions = {}) {
   const config = buildMarkdownPipelineConfig(options)
 
@@ -178,6 +225,7 @@ export async function applyMarkdownPipeline(md: MarkdownPipelineTarget, options:
   md.use(LinkAttributes, config.linkAttributes)
   md.use(MarkdownItMagicLink, config.magicLink)
   md.use(GitHubAlerts)
+  applyHighlightParagraphs(md)
 
   // Add lazy loading to all markdown-rendered images
   applyMarkdownImagePlugin(md)

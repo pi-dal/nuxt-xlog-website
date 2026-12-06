@@ -218,6 +218,7 @@ export default defineConfig({
     // No HTML minification: collapsing whitespace or rewriting inline styles makes the
     // prerendered DOM differ from what Vue hydrates (gzip/brotli absorbs the size).
     formatting: 'none',
+    onPageRendered: (_route, html) => prioritizeContent(html),
     // Inline each page's critical CSS (beasties) and load the full sheets without blocking render.
     beastiesOptions: {
       preload: 'media',
@@ -230,6 +231,23 @@ export default defineConfig({
     } as Record<string, unknown>,
   },
 })
+
+let lazySectionChunks: Set<string> | undefined
+
+/**
+ * The prerendered page is complete before any script runs, so text and fonts download first:
+ * - scripts and module preloads drop to low priority (hydration follows the content);
+ * - chunks of lazily hydrated article sections are not preloaded at all (they load near the viewport).
+ */
+function prioritizeContent(html: string) {
+  lazySectionChunks ??= new Set(Object.entries(JSON.parse(fs.readFileSync(resolve(__dirname, 'dist/.vite/ssr-manifest.json'), 'utf-8')) as Record<string, string[]>)
+    .filter(([id]) => id.includes('src/content/chunked-posts/'))
+    .flatMap(([, files]) => files.filter(file => file.endsWith('.js'))))
+  return html
+    .replace(/<link rel="modulepreload"[^>]*href="([^"]+)"[^>]*>/g, (tag, href) =>
+      lazySectionChunks!.has(href) ? '' : tag.replace('<link ', '<link fetchpriority="low" '))
+    .replace(/<script type="module"(?![^>]*fetchpriority)/g, '<script type="module" fetchpriority="low"')
+}
 
 async function generateOg(title: string, output: string) {
   if (fs.existsSync(output))

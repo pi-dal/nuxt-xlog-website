@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
-import { applyMarkdownPipeline, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
+import { applyHighlightParagraphs, applyMarkdownPipeline, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
 
 describe('markdown pipeline', () => {
   it('normalizes ipfs urls to the crossbell gateway', () => {
@@ -44,5 +44,36 @@ describe('markdown pipeline', () => {
     expect(html).toContain('markdown-alert')
     expect(html).toContain('markdown-alert-note')
     expect(html).not.toContain('[!abstract]')
+  })
+})
+
+describe('reading highlights', () => {
+  const render = (src: string) => {
+    const md = new MarkdownIt()
+    applyHighlightParagraphs(md)
+    return md.render(src)
+  }
+
+  it('gives each highlight and its timestamp line their own paragraph', () => {
+    const html = render([
+      '> 📌 First quote',
+      '> ⏱ 2023-12-23 08:53:40 ^853997-30-4022-4042',
+      '> 📌 Second *quote*',
+      '> ⏱ 2023-12-23 08:53:39 ^853997-30-4466-4513',
+    ].join('\n'))
+    expect(html).toBe([
+      '<blockquote>',
+      '<p>📌 First quote</p>',
+      '<p class="highlight-meta">⏱ 2023-12-23 08:53:40 ^853997-30-4022-4042</p>',
+      '<p>📌 Second <em>quote</em></p>',
+      '<p class="highlight-meta">⏱ 2023-12-23 08:53:39 ^853997-30-4466-4513</p>',
+      '</blockquote>',
+      '',
+    ].join('\n'))
+  })
+
+  it('leaves ordinary multi-line quotes and paragraphs alone', () => {
+    expect(render('> one\n> two')).toBe('<blockquote>\n<p>one\ntwo</p>\n</blockquote>\n')
+    expect(render('📌 not\n⏱ quoted')).toBe('<p>📌 not\n⏱ quoted</p>\n')
   })
 })

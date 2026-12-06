@@ -6,6 +6,7 @@ import { scrollToRoute } from '~/logics/router-scroll'
 let height: number
 let heading: HTMLElement | null
 let notifyMutation: () => void
+let fullLayout: boolean
 const disconnect = vi.fn()
 const route = (hash = '') => ({ fullPath: `/zh/posts/example${hash}`, hash, path: '/zh/posts/example', matched: [] }) as unknown as RouteLocationNormalized
 
@@ -13,15 +14,19 @@ beforeEach(() => {
   vi.useFakeTimers()
   height = 200
   heading = null
+  fullLayout = false
   disconnect.mockClear()
   vi.stubGlobal('location', { origin: 'https://pi-dal.com', href: 'https://pi-dal.com/zh/posts/example' })
   vi.stubGlobal('window', { innerHeight: 800 })
   vi.stubGlobal('document', {
     documentElement: { get scrollHeight() { return height } },
     body: {},
+    head: { append: () => { fullLayout = true } },
+    createElement: () => ({ remove: () => { fullLayout = false } }),
     querySelector: () => ({}),
     getElementById: () => heading,
   })
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => setTimeout(callback, 16))
   vi.stubGlobal('MutationObserver', class {
     disconnect = disconnect
     constructor(callback: () => void) { notifyMutation = callback }
@@ -47,6 +52,7 @@ describe('route scroll restoration', () => {
     expect(settled).toBe(false)
     height = 12000
     notifyMutation()
+    await vi.advanceTimersByTimeAsync(100) // one frame of full layout
     expect(await result).toEqual(saved)
     expect(disconnect).toHaveBeenCalled()
   })
@@ -58,9 +64,11 @@ describe('route scroll restoration', () => {
     const notifyOld = notifyMutation
     height = 12000
     const current = scrollToRoute(route('#later'), route(), { left: 0, top: 5000 })
+    await vi.advanceTimersByTimeAsync(100)
     expect(await current).toEqual({ left: 0, top: 5000 })
     heading = {} as HTMLElement
     notifyOld()
+    await vi.advanceTimersByTimeAsync(100)
     expect(await old).toBe(false)
   })
 
@@ -68,8 +76,24 @@ describe('route scroll restoration', () => {
     const saved = { left: 0, top: 6000 }
     const result = scrollToRoute(route(), route(), saved)
     await nextTick()
-    await vi.advanceTimersByTimeAsync(3000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(await result).toEqual(saved)
     expect(disconnect).toHaveBeenCalled()
+  })
+
+  it('lays out off-screen blocks while finding a heading, then lets them skip again', async () => {
+    location.href += '#later'
+    heading = {} as HTMLElement
+    let layoutWhenFound = false
+    const result = Promise.resolve(scrollToRoute(route('#later'), route(), null)).then((value) => {
+      layoutWhenFound = fullLayout
+      return value
+    })
+    await nextTick()
+    // Estimated heights would misplace the heading, so every block is laid out first.
+    expect(fullLayout).toBe(true)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(await result).toEqual({ el: heading, top: 80, behavior: 'auto' })
+    expect(layoutWhenFound).toBe(false)
   })
 })

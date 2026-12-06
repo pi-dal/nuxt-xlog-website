@@ -41,6 +41,24 @@ describe('global performance guards', () => {
     expect(helper).toContain('delay: 0')
   })
 
+  it('skips off-screen article blocks only where that cannot move the layout', () => {
+    const css = readFileSync(resolve(rootDir, 'src/styles/main.css'), 'utf-8')
+    const rule = css.match(/([^{}]*)\{[^{}]*content-visibility: auto[^{}]*\}/)
+    // Top-level commas only: `:not(a, b)` belongs to one selector.
+    const selectors = (rule?.[1].replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:[^,(]|\([^()]*(?:\([^()]*\)[^()]*)*\))+/g) ?? [])
+      .map(selector => selector.trim())
+
+    expect(selectors.length).toBeGreaterThan(0)
+    // Containment stops a block's margins collapsing with its children's, and images have no
+    // height until they load, so lists, quotes, tables and image paragraphs stay uncontained.
+    for (const selector of selectors) {
+      const subject = selector.split(' > ').at(-1)!
+      expect(subject).not.toMatch(/(^|[\s(,])(ul|ol|blockquote|table|figure)(?=$|[\s:,)])/)
+      if (/^p\b/.test(subject))
+        expect(subject).toContain(':not(:has(img, video, iframe')
+    }
+  })
+
   it('keeps content manifests and frontmatter out of the entry bundle', () => {
     const entry = readFileSync(resolve(rootDir, 'src/main.ts'), 'utf-8')
     const routing = readFileSync(resolve(rootDir, 'src/logics/locale-routing.ts'), 'utf-8')

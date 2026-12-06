@@ -99,4 +99,4 @@ For navigation changes, smoke-test direct visits, in-page links, language switch
 
 `pnpm import:articles` reads the legacy `Articles/` export, writes published posts to `pages/zh/posts/`, writes standalone pages under `pages/zh/`, keeps drafts under `drafts/posts/`, and copies assets into `public/article-assets/`. Review imported content before publishing.
 
-Other helpers include `pnpm compress` for staged image compression and `pnpm photos` for the photo catalogue. Site-wide title, canonical URL, author information, avatar, and social links live in `src/site/config.ts`.
+Other helpers include `pnpm compress` for staged image compression and `pnpm photos` for the photo catalogue. After upgrading `@fontsource-variable/source-serif-4`, run `uv run --with fonttools --with brotli scripts/build-fonts.py` to rebuild the trimmed text fonts in `src/assets/fonts/` and `src/styles/fonts.css`. Site-wide title, canonical URL, author information, avatar, and social links live in `src/site/config.ts`.

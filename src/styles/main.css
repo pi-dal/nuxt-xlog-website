@@ -161,10 +161,36 @@ article .prose :is(p, li, blockquote, td) :is(strong, mark) {
 /* Faint ruled lines under body text; each block's rules follow its own lines */
 article .prose > p:not(:has(img, video, iframe, .katex-display)),
 article .prose > :is(ul, ol) > li:not(:has(> p, > ul, > ol)),
-article .prose > blockquote > p {
+article .prose > blockquote > p:not(.highlight-meta) {
   background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--c-rule) calc(100% - 1px));
   background-size: 100% 1.8em;
   background-size: 100% 1lh;
+}
+
+/*
+ * Long pages: blocks far off screen skip style, layout and paint until they come near; a block's
+ * real height is remembered once it has been drawn. Containment stops margins collapsing through
+ * a block, so only blocks with inline content (or that already scroll, like display math) are
+ * contained, and nothing moves. The clip margin leaves room for the highlighter's overrun.
+ */
+article .prose > p:not(:has(img, video, iframe, .katex-display), h2 + p),
+article .prose > blockquote > p:not(:has(img, video, iframe, .katex-display)),
+article .prose > pre,
+article .prose .katex-display {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 6em;
+  overflow-clip-margin: 0.5em;
+}
+
+/* Reading-app highlights: the time and block id sit under each quote as a caption. */
+article .prose > blockquote > .highlight-meta {
+  margin: -0.875rem 0 1.5rem;
+  color: var(--c-fg-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 
 /* Weekday ink, Japanese calendar convention */

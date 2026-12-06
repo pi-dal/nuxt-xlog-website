@@ -32,6 +32,31 @@ function waitForLayout<T>(read: () => T | null): Promise<T | null> {
   })
 }
 
+/**
+ * Off-screen article blocks skip layout (`content-visibility`) and stand in at an estimated height,
+ * so a jump into the page would land by the estimates. While the target is found, every block is
+ * laid out; after one frame the browser remembers their real heights, and the jump lands exactly.
+ */
+async function withFullLayout<T>(find: () => Promise<T>): Promise<T> {
+  const style = document.createElement('style')
+  style.textContent = 'article .prose * { content-visibility: visible !important }'
+  document.head.append(style)
+  try {
+    const found = await find()
+    await new Promise<void>((resolve) => {
+      const timeout = setTimeout(resolve, 100) // hidden tabs get no frames
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(timeout)
+        resolve()
+      }))
+    })
+    return found
+  }
+  finally {
+    style.remove()
+  }
+}
+
 let scrollRequest = 0
 
 export const scrollToRoute: RouterScrollBehavior = async (to, from, savedPosition) => {
@@ -53,12 +78,12 @@ export const scrollToRoute: RouterScrollBehavior = async (to, from, savedPositio
   if (!isCurrent())
     return false
   if (savedPosition) {
-    await waitForLayout(() => document.documentElement.scrollHeight >= savedPosition.top + window.innerHeight - 1 ? true : null)
+    await withFullLayout(() => waitForLayout(() => document.documentElement.scrollHeight >= savedPosition.top + window.innerHeight - 1 ? true : null))
     return isCurrent() ? savedPosition : false
   }
   const id = getHashId(to.hash)
   if (id) {
-    const element = await waitForLayout(() => document.getElementById(id))
+    const element = await withFullLayout(() => waitForLayout(() => document.getElementById(id)))
     if (!isCurrent())
       return false
     if (element)

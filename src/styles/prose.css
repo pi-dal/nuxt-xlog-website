@@ -221,7 +221,7 @@ html:not(.dark) .shiki span {
   margin-bottom: 3em;
 }
 .prose blockquote {
-  font-style: italic;
+  /* Upright: Chinese and Japanese have no italic (browsers fake a slant), and the rule already marks the quote. */
   color: var(--c-fg-muted);
   border-left: 1px solid var(--c-line);
   margin: 1.8em 0;

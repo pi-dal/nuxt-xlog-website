@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 黄仁勋：英伟达之芯
 
-> - ![ 黄仁勋：英伟达之芯](https://res.weread.qq.com/wrepub/CB_1apEqVEqc9l66tY6sw4sB7sd_parsecover)
+> - ![ 黄仁勋：英伟达之芯](/book-covers/huang-ren-xun.webp)
 > - 书名： 黄仁勋：英伟达之芯
 > - 作者： 【美】斯蒂芬·威特
 > - 简介：

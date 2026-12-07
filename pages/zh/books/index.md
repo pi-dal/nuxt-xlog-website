@@ -7,8 +7,7 @@ description: 读书笔记与摘要。
 lang: zh
 ---
 
-<ListContent
-  collection="books"
+<ListBooks
   lang="zh"
   path="/zh/books"
   title="读书笔记"

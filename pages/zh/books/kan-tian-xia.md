@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 看天下（2025年第16期）
 
-> - ![ 看天下（2025年第16期）](https://cdn.weread.qq.com/weread/cover/98/cpplatform_1h4lhv5tnxvspzdixg8uyj/t6_cpplatform_1h4lhv5tnxvspzdixg8uyj1750235548.jpg)
+> - ![ 看天下（2025年第16期）](/book-covers/kan-tian-xia.webp)
 > - 书名： 看天下（2025年第16期）
 > - 作者： 看天下
 > - 简介： 《看天下》是一本综合类新闻杂志，创刊于2006年，也是经全球华文媒体BPA认证国内发行量最大的新闻期刊。内容丰富多元，包含时政、财经、科技、文化、娱乐、教育、心理等多个领域。立志于为读者展现更广阔的世界和人生的更多可能。

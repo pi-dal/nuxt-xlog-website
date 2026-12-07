@@ -99,9 +99,9 @@ export async function generateOGImage(options: OGImageOptions, outputPath: strin
   // Ensure output directory exists
   await fs.ensureDir(dirname(outputPath))
 
-  // Convert SVG to PNG using Sharp
+  // Convert SVG to palette-optimized PNG using Sharp
   const png = await sharp(Buffer.from(svg))
-    .png()
+    .png({ compressionLevel: 9, palette: true, quality: 90 })
     .toBuffer()
 
   // Write to file

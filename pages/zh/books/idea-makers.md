@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] Idea Makers: Personal Perspectives on the Lives & Ideas of Some Notable People
 
-> - ![ Idea Makers: Personal Perspectives on the Lives & Ideas of Some Notable People](https://res.weread.qq.com/wrepub/CB_5tc7EC7EQ0sW6o06pD0s64yD_parsecover)
+> - ![ Idea Makers: Personal Perspectives on the Lives & Ideas of Some Notable People](/book-covers/idea-makers.webp)
 > - 书名： Idea Makers: Personal Perspectives on the Lives & Ideas of Some Notable People
 > - 作者： Wolfram, Stephen
 > - 简介：

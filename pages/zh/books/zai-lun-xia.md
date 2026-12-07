@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 在轮下
 
-> - ![ 在轮下](https://cdn.weread.qq.com/weread/cover/32/YueWen_25803781/t6_YueWen_25803781.jpg)
+> - ![ 在轮下](/book-covers/zai-lun-xia.webp)
 > - 书名： 在轮下
 > - 作者： [德]赫尔曼·黑塞
 > - 简介： 黑塞的作品迄今已被译成53种语言，有742种译本，疯狂卖出1.4亿册，这是一部控诉德国旧的教育制度的小说，具有浓厚的自传色彩。

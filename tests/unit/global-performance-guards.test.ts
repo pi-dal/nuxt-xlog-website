@@ -69,4 +69,29 @@ describe('global performance guards', () => {
     expect(routing).not.toContain('content-entries')
     expect(viteConfig).not.toContain('addToMeta')
   })
+
+  it('keeps KaTeX, Pinia, dayjs, NProgress, and unused Shiki CSS out of the global entry', () => {
+    const entry = readFileSync(resolve(rootDir, 'src/main.ts'), 'utf-8')
+    const mainCss = readFileSync(resolve(rootDir, 'src/styles/main.css'), 'utf-8')
+
+    expect(mainCss).not.toContain('katex/dist/katex.min.css')
+    expect(entry).not.toContain('from \'pinia\'')
+    expect(entry).not.toContain('from \'dayjs\'')
+    expect(entry).not.toContain('from \'nprogress\'')
+    expect(entry).not.toContain('from \'./logics/webmcp\'')
+    expect(entry).not.toContain('@shikijs/twoslash')
+    expect(entry).not.toContain('shiki-magic-move/style.css')
+  })
+
+  it('configures immutable caching and edge Worker exclusions for static assets', () => {
+    const headers = readFileSync(resolve(rootDir, 'public/_headers'), 'utf-8')
+    const routes = JSON.parse(readFileSync(resolve(rootDir, 'public/_routes.json'), 'utf-8')) as {
+      exclude: string[]
+    }
+
+    expect(headers).toContain('/assets/*')
+    expect(headers).toContain('immutable')
+    expect(routes.exclude).toContain('/assets/*')
+    expect(routes.exclude).toContain('/article-assets/*')
+  })
 })

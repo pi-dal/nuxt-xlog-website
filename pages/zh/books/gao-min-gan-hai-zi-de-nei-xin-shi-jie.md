@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 高敏感孩子的内心世界
 
-> - ![ 高敏感孩子的内心世界](https://cdn.weread.qq.com/weread/cover/63/cpplatform_dhbfjcwega9xeq7keiedef/t6_cpplatform_dhbfjcwega9xeq7keiedef1714292023.jpg)
+> - ![ 高敏感孩子的内心世界](/book-covers/gao-min-gan-hai-zi-de-nei-xin-shi-jie.webp)
 > - 书名： 高敏感孩子的内心世界
 > - 作者： [法]克莉司德·布提可南
 > - 简介： 如果你的孩子：常觉得声音太响、光线太强、毛衣太扎；善于捕捉身边人的情绪变化，且容易被影响；一个想法能发散十个新想法；过度在意他人看法与评价；喜欢躲在角落自己玩；提出的问题成熟得叫人吃惊，有时又很幼稚；渴望得到更多关注；经常为他人操心、代劳，参与过度……

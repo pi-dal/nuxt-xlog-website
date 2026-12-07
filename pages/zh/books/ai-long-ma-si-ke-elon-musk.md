@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 埃隆·马斯克 - Elon Musk
 
-> - ![ 埃隆·马斯克 - Elon Musk](https://res.weread.qq.com/wrepub/CB_3n28aK8YQAMc6le6l2Dmr1Vm_parsecover)
+> - ![ 埃隆·马斯克 - Elon Musk](/book-covers/ai-long-ma-si-ke-elon-musk.webp)
 > - 书名： 埃隆·马斯克 - Elon Musk
 > - 作者： Walter Isaacson
 > - 简介：

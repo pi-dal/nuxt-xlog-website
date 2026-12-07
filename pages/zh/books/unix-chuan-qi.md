@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] UNIX传奇：历史与回忆（UNIX的诞生记与发展史，贝尔实验室的幕后故事！ ）
 
-> - ![ UNIX传奇：历史与回忆（UNIX的诞生记与发展史，贝尔实验室的幕后故事！ ）](https://res.weread.qq.com/wrepub/CB_8eG3v63trDZj6iR6gj4SHF2T_parsecover)
+> - ![ UNIX传奇：历史与回忆（UNIX的诞生记与发展史，贝尔实验室的幕后故事！ ）](/book-covers/unix-chuan-qi.webp)
 > - 书名： UNIX传奇：历史与回忆（UNIX的诞生记与发展史，贝尔实验室的幕后故事！ ）
 > - 作者： 布莱恩·W·克尼汉
 > - 简介：

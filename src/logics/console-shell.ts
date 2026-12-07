@@ -10,7 +10,6 @@
  */
 import type { Router } from 'vue-router'
 import type { SupportedLocale } from './locale-routing'
-import { contentEntries } from '~/content/content-entries'
 import { isPublishedContent } from '~/content/publication'
 import { siteConfig } from '~/site/config'
 import { toPlannerDate } from './content-list'
@@ -217,7 +216,8 @@ function printHelp(router: Router) {
   )
 }
 
-function routeMeta() {
+async function routeMeta() {
+  const { contentEntries } = await import('~/content/content-entries')
   const meta = new Map<string, { title: string, date?: string }>()
   const unpublished = new Set<string>()
   for (const entry of contentEntries) {
@@ -229,11 +229,11 @@ function routeMeta() {
   return { meta, unpublished }
 }
 
-function printList(router: Router) {
+async function printList(router: Router) {
   const locale = localeOf(router)
   const t = copy[locale]
   const path = clean(router.currentRoute.value.path)
-  const { meta, unpublished } = routeMeta()
+  const { meta, unpublished } = await routeMeta()
   const info = meta.get(path)
   const title = info?.title || document.title.replace(/\s+[-–|·]\s+pi-dal$/, '')
   const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content
@@ -317,8 +317,8 @@ export function installConsoleShell(router: Router) {
   })
 
   Object.defineProperty(window, 'cd', { configurable: true, value: cd })
-  define('list', () => printList(router))
-  define('ls', () => printList(router))
+  define('list', () => void printList(router))
+  define('ls', () => void printList(router))
   define('pwd', () => console.log(`%c${clean(router.currentRoute.value.path)}`, style.body))
   define('help', () => printHelp(router))
 

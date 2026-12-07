@@ -1,7 +1,3 @@
-import dayjs from 'dayjs'
-import LocalizedFormat from 'dayjs/plugin/localizedFormat.js'
-import NProgress from 'nprogress'
-import { createPinia } from 'pinia'
 import { ViteSSG } from 'vite-ssg'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
@@ -14,12 +10,8 @@ import {
 } from './logics/locale-routing'
 import { installRoutePrefetch } from './logics/route-prefetch'
 import { scrollToRoute } from './logics/router-scroll'
-import { registerWebMcpTools } from './logics/webmcp'
 import '@unocss/reset/tailwind.css'
 import './styles/fonts.css'
-
-import '@shikijs/twoslash/style-rich.css'
-import 'shiki-magic-move/style.css'
 import './styles/main.css'
 import './styles/prose.css'
 import 'uno.css'
@@ -30,23 +22,40 @@ export const createApp = ViteSSG(
     routes,
     scrollBehavior: scrollToRoute,
   },
-  ({ router, app, isClient }) => {
-    dayjs.extend(LocalizedFormat)
-
-    app.use(createPinia())
-
+  ({ router, isClient }) => {
     if (isClient) {
-      const cleanupWebMcp = registerWebMcpTools()
+      let cleanupWebMcp: (() => void) | undefined
+      if ('modelContext' in navigator)
+        void import('./logics/webmcp').then(m => cleanupWebMcp = m.registerWebMcpTools())
       installRoutePrefetch(router)
       // DevTools-only easter egg (it pulls in the full content manifest): load it once the page is idle.
       const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
       idle(() => void import('./logics/console-shell').then(m => m.installConsoleShell(router)))
 
+      type NProgressModule = typeof import('nprogress') & { default?: typeof import('nprogress') }
+      let progressPromise: Promise<NProgressModule> | undefined
+      let navigating = false
+
+      function startProgress() {
+        navigating = true
+        progressPromise ??= import('nprogress') as Promise<NProgressModule>
+        void progressPromise.then((m) => {
+          if (navigating)
+            (m.default ?? m).start()
+        })
+      }
+
+      function doneProgress() {
+        navigating = false
+        if (progressPromise)
+          void progressPromise.then(m => (m.default ?? m).done())
+      }
+
       router.beforeEach((to, from) => {
         // The first navigation is hydration of a page that is already on screen: no progress bar
         // (starting one forces a layout of the whole document).
         if (from.matched.length > 0)
-          NProgress.start()
+          startProgress()
 
         const preferredLocale = getLocaleFromPath(from.path)
           ?? getLocaleFromCookie(document.cookie)
@@ -66,14 +75,14 @@ export const createApp = ViteSSG(
         }
       })
       router.afterEach((to, _from, failure) => {
-        NProgress.done()
+        doneProgress()
         const localeCookie = !failure && buildLocaleCookie(to.path)
         if (localeCookie)
           document.cookie = localeCookie
       })
 
-      router.onError(() => NProgress.done())
-      window.addEventListener('beforeunload', cleanupWebMcp, { once: true })
+      router.onError(() => doneProgress())
+      window.addEventListener('beforeunload', () => cleanupWebMcp?.(), { once: true })
     }
   },
   // Hydrate the prerendered HTML instead of discarding and re-rendering it on load.

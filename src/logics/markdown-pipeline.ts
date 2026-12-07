@@ -8,6 +8,7 @@ import GitHubAlerts from 'markdown-it-github-alerts'
 import LinkAttributes from 'markdown-it-link-attributes'
 import MarkdownItMagicLink from 'markdown-it-magic-link'
 import { slugify } from '../../scripts/slugify'
+import { readPublicImageDimensions, resolvePublicImageVariants } from './image-dimensions'
 
 export interface MarkdownPipelineOptions {
   enableTwoslash?: boolean
@@ -145,6 +146,121 @@ export function buildMarkdownPipelineConfig(options: MarkdownPipelineOptions = {
   }
 }
 
+const HTML_IMG_TAG_RE = /<img\b([^>]*?)(\/?)>/gi
+const ATTR_SRC_RE = /\bsrc=(["'])([^"']+)\1/i
+const ATTR_ALT_RE = /\balt=(["'])([^"']*)\1/i
+const ATTR_WIDTH_RE = /\bwidth=(["'])(\d+)\1/i
+const ATTR_HEIGHT_RE = /\bheight=(["'])(\d+)\1/i
+const RESPONSIVE_IMAGE_SIZES = '(min-width: 48rem) 672px, 92vw'
+
+function computeMissingDimensionAttrs(
+  existingWidth: number | null,
+  existingHeight: number | null,
+  dims: { width: number, height: number } | null,
+): string[] {
+  if (!dims || dims.width <= 0 || dims.height <= 0)
+    return []
+  if (existingWidth && existingHeight)
+    return []
+  if (existingWidth && !existingHeight)
+    return [`height="${Math.round(existingWidth * dims.height / dims.width)}"`]
+  if (!existingWidth && existingHeight)
+    return [`width="${Math.round(existingHeight * dims.width / dims.height)}"`]
+  return [`width="${dims.width}"`, `height="${dims.height}"`]
+}
+
+function formatSourceTag(srcset: string, type: string, sizes?: string): string {
+  // Vue's template asset transform fails to match public/ files with percent-encoded spaces
+  // in static `srcset`; binding `:srcset` bypasses asset import resolution while rendering
+  // identical SSR HTML (`srcset="..."`).
+  const srcsetAttr = srcset.includes('%')
+    ? `:srcset="'${srcset.replace(/'/g, '\\\'')}'"`
+    : `srcset="${srcset}"`
+  const sizesAttr = sizes ? ` sizes="${sizes}"` : ''
+  return `<source ${srcsetAttr}${sizesAttr} type="${type}">`
+}
+
+function renderEnhancedMediaTag(imgTag: string, src: string, alt: string, dims: { width: number, height: number } | null): string {
+  const variants = resolvePublicImageVariants(src)
+  if (!variants)
+    return imgTag
+
+  if (variants.mp4) {
+    const videoAttrs = [
+      'loop',
+      'muted',
+      'playsinline',
+      'preload="none"',
+      'data-autoplay-video',
+      ...(dims ? [`width="${dims.width}"`, `height="${dims.height}"`] : []),
+      ...(variants.poster ? [`poster="${variants.poster}"`] : []),
+      ...(alt ? [`aria-label="${alt}"`] : []),
+    ]
+    return `<video ${videoAttrs.join(' ')}><source data-src="${variants.mp4}" type="video/mp4"></video>`
+  }
+
+  const sources: string[] = []
+  if (variants.avifSrcset)
+    sources.push(formatSourceTag(variants.avifSrcset, 'image/avif', variants.avifSrcset.includes(' 720w,') ? RESPONSIVE_IMAGE_SIZES : undefined))
+  if (variants.webpSrcset)
+    sources.push(formatSourceTag(variants.webpSrcset, 'image/webp', variants.webpSrcset.includes(' 720w,') ? RESPONSIVE_IMAGE_SIZES : undefined))
+
+  if (sources.length === 0)
+    return imgTag
+
+  return `<picture>${sources.join('')}${imgTag}</picture>`
+}
+
+export function enhanceHtmlImageTags(html: string, counter?: { count: number }): string {
+  if (!html.includes('<img'))
+    return html
+
+  const alreadyPicture = /<picture\b/i.test(html)
+
+  return html.replace(HTML_IMG_TAG_RE, (full, rawAttrs: string, selfClose: string) => {
+    const srcMatch = ATTR_SRC_RE.exec(rawAttrs)
+    if (!srcMatch)
+      return full
+
+    const src = srcMatch[2]
+    const alt = ATTR_ALT_RE.exec(rawAttrs)?.[2] ?? ''
+    const isHero = counter ? counter.count === 0 : false
+    if (counter)
+      counter.count++
+
+    const dims = readPublicImageDimensions(src)
+    let cleanedAttrs = rawAttrs
+    if (isHero)
+      cleanedAttrs = cleanedAttrs.replace(/\s*\bloading=(["'])lazy\1/gi, '')
+
+    const additions: string[] = []
+    const existingW = ATTR_WIDTH_RE.exec(cleanedAttrs)
+    const existingH = ATTR_HEIGHT_RE.exec(cleanedAttrs)
+    additions.push(...computeMissingDimensionAttrs(
+      existingW ? Number(existingW[2]) : null,
+      existingH ? Number(existingH[2]) : null,
+      dims,
+    ))
+
+    if (isHero) {
+      if (!/\bfetchpriority=/i.test(cleanedAttrs))
+        additions.push('fetchpriority="high"')
+    }
+    else if (!/\bloading=/i.test(cleanedAttrs)) {
+      additions.push('loading="lazy"')
+    }
+
+    if (!/\bdecoding=/i.test(cleanedAttrs))
+      additions.push('decoding="async"')
+
+    const imgTag = additions.length === 0
+      ? `<img${cleanedAttrs}${selfClose}>`
+      : `<img${cleanedAttrs} ${additions.join(' ')}${selfClose}>`
+
+    return alreadyPicture ? imgTag : renderEnhancedMediaTag(imgTag, src, alt, dims)
+  })
+}
+
 export function applyMarkdownImagePlugin(md: any) {
   const defaultRender = md.renderer.rules.image || ((tokens: any[], idx: number, options: any, env: any, self: any) => {
     return self.renderToken(tokens, idx, options)
@@ -152,17 +268,50 @@ export function applyMarkdownImagePlugin(md: any) {
 
   md.renderer.rules.image = (tokens: any[], idx: number, options: any, env: any, self: any) => {
     const token = tokens[idx]
+    const rawAttrs: [string, string][] = token.attrs || []
+    const srcEntry = rawAttrs.find(([k]) => k === 'src')
 
-    // Preserve all existing attrs then add loading/decoding
-    const attrs = (token.attrs || []).map(([k, v]: [string, string]) => `${k}="${v}"`)
-    const hasSrc = token.attrs?.some((a: [string, string]) => a[0] === 'src')
-
-    if (!hasSrc)
+    if (!srcEntry)
       return defaultRender(tokens, idx, options, env, self)
 
-    attrs.push('loading="lazy"', 'decoding="async"')
-    return `<img ${attrs.join(' ')}>`
+    const counter = env ? (env.__imageCounter ??= { count: 0 }) : { count: 0 }
+    const isHero = counter.count === 0
+    counter.count++
+
+    const src = srcEntry[1]
+    const alt = token.content || rawAttrs.find(([k]) => k === 'alt')?.[1] || ''
+    const existingW = rawAttrs.find(([k]) => k === 'width')?.[1]
+    const existingH = rawAttrs.find(([k]) => k === 'height')?.[1]
+    const dims = readPublicImageDimensions(src)
+    const attrs = rawAttrs.map(([k, v]) => `${k}="${v}"`)
+
+    attrs.push(...computeMissingDimensionAttrs(
+      existingW ? Number(existingW) : null,
+      existingH ? Number(existingH) : null,
+      dims,
+    ))
+
+    if (isHero)
+      attrs.push('fetchpriority="high"', 'decoding="async"')
+    else
+      attrs.push('loading="lazy"', 'decoding="async"')
+
+    return renderEnhancedMediaTag(`<img ${attrs.join(' ')}>`, src, alt, dims)
   }
+
+  md.core?.ruler.after('inline', 'html-image-dimensions', (state: any) => {
+    const counter = state.env ? (state.env.__imageCounter ??= { count: 0 }) : { count: 0 }
+    for (const token of state.tokens) {
+      if (token.type === 'html_block' && token.content)
+        token.content = enhanceHtmlImageTags(token.content, counter)
+      if (token.children) {
+        for (const child of token.children) {
+          if (child.type === 'html_inline' && child.content)
+            child.content = enhanceHtmlImageTags(child.content, counter)
+        }
+      }
+    }
+  })
 }
 
 const HIGHLIGHT_LINE = /^[📌⏱]/u

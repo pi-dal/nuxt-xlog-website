@@ -11,7 +11,7 @@ summary: 梭罗以瓦尔登湖畔的独居实验反思现代生活，讨论节�
 
 > [!abstract] 瓦尔登湖
 
-> - ![ 瓦尔登湖](https://res.weread.qq.com/wrepub/CB_8QC4IC4Jj2Iy6ts6t9DAY4z1_parsecover)
+> - ![ 瓦尔登湖](/book-covers/wa-er-deng-hu.webp)
 > - 书名： 瓦尔登湖
 > - 作者： 【美】梭罗
 > - 简介：

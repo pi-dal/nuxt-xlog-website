@@ -11,7 +11,7 @@ summary: 比尔·盖茨回望自己的童年、家庭、求学和早期编程经
 
 > [!abstract] My Beginnings
 
-> - ![ My Beginnings](https://res.weread.qq.com/wrepub/CB_7PgBD2BCzEYj6tt6sxGdY0tL_parsecover)
+> - ![ My Beginnings](/book-covers/my-beginnings.webp)
 > - 书名： My Beginnings
 > - 作者： Bill Gates
 > - 简介：

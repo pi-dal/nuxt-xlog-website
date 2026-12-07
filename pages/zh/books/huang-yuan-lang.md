@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 荒原狼（果麦经典）
 
-> - ![ 荒原狼（果麦经典）](https://cdn.weread.qq.com/weread/cover/42/cpplatform_7kfjt6vjsfuhhuuakdnxqx/t6_cpplatform_7kfjt6vjsfuhhuuakdnxqx1678775050.jpg)
+> - ![ 荒原狼（果麦经典）](/book-covers/huang-yuan-lang.webp)
 > - 书名： 荒原狼（果麦经典）
 > - 作者： [德]赫尔曼·黑塞
 > - 简介： 《荒原狼》是黑塞出版于1927年的长篇小说，带有强烈的自传色彩。它是赫尔曼·黑塞以对主人公哈里·哈勒的考察，力求揭示和解决其本人与大众文化、工业社会和权力阶级的冲突以及深层心理危机的文学表达。小说在创造性的多重视角间切换，匿名出版人、一本名为《论荒原狼》的手册、哈里本人，为读者展现了一幅生动的市民社会图景，以及游离期间的边缘人荒原狼。

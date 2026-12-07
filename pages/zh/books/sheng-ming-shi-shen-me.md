@@ -11,7 +11,7 @@ summary: 薛定谔从物理学角度追问生命的秩序、遗传与负熵问�
 
 > [!abstract] 生命是什么
 
-> - ![ 生命是什么](https://res.weread.qq.com/wrepub/CB_BoX8U58Un5Zq6i26gWCaiAgB_parsecover)
+> - ![ 生命是什么](/book-covers/sheng-ming-shi-shen-me.webp)
 > - 书名： 生命是什么
 > - 作者： [奥地利] 埃尔温·薛定谔
 > - 简介：

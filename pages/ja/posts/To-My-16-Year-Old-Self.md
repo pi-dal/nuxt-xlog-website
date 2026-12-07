@@ -10,7 +10,7 @@ tags:
   - Study
 ---
 
-<img src="https://images.unsplash.com/photo-1604134967494-8a9ed3adea0d?ixlib=rb-4.0.3&amp;q=85&amp;fm=jpg&amp;crop=entropy&amp;cs=srgb" alt="16歳の自分へ：あっという間に1年近くブログを更新していませんでした。主な理由は高校が忙しいから（言い訳です:D）。" title="あっという間に1年近くブログを更新していませんでした。主な理由は高校が忙しいから（言い訳です:D）。" loading="lazy" decoding="async">
+<img src="/article-assets/To-My-16-Year-Old-Self/unsplash-cover.jpeg" alt="16歳の自分へ：あっという間に1年近くブログを更新していませんでした。主な理由は高校が忙しいから（言い訳です:D）。" title="あっという間に1年近くブログを更新していませんでした。主な理由は高校が忙しいから（言い訳です:D）。" loading="lazy" decoding="async">
 
 あっという間に1年近くブログを更新していませんでした。主な理由は高校が忙しいから（言い訳です:D）。
 

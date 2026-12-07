@@ -11,8 +11,6 @@ function onPageRendered() {
   window.dispatchEvent(new Event('page-rendered'))
 }
 
-const route = useRoute()
-
 const imageModel = ref<HTMLImageElement>()
 const imageAlt = ref<string>()
 
@@ -96,12 +94,12 @@ onKeyStroke('Escape', (e) => {
         </Transition>
       </RouterView>
     </main>
-    <Footer :key="route.path" />
+    <Footer />
   </div>
   <Transition name="modal">
     <div v-if="imageModel" role="dialog" aria-modal="true" :aria-label="imageAlt || imageModel.alt || undefined" fixed top-0 left-0 right-0 bottom-0 z-500 backdrop-blur-7 cursor-zoom-out @click="imageModel = undefined">
       <div absolute top-0 left-0 right-0 bottom-0 bg-black:50 z--1 />
-      <img :src="imageModel.src" :alt="imageModel.alt" :class="imageModel.className" max-w-screen max-h-screen w-full h-full object-contain>
+      <img :src="imageModel.currentSrc || imageModel.src" :alt="imageModel.alt" :class="imageModel.className" max-w-screen max-h-screen w-full h-full object-contain>
       <div v-if="imageAlt" text-white text-sm bg-black:60 absolute left-4 right-4 sm:left-auto bottom-4 px3 py1.5 rounded-md flex justify-center items-center style="margin-bottom: env(safe-area-inset-bottom, 0px)">
         {{ imageAlt }}
       </div>

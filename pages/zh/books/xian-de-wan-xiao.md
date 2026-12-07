@@ -11,7 +11,7 @@ summary: 一、太阳，太亮了；二、你们人性，太黑暗了；太亮�
 
 > [!abstract] 咸的玩笑
 
-> - ![ 咸的玩笑](https://res.weread.qq.com/wrepub/CB_Ef5DOdDPJA0l70x71G0Qs28L_parsecover)
+> - ![ 咸的玩笑](/book-covers/xian-de-wan-xiao.webp)
 > - 书名： 咸的玩笑
 > - 作者： 刘震云
 > - 简介：

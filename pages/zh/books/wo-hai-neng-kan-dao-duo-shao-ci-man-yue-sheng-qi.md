@@ -11,7 +11,7 @@ summary: 坂本龙一在生命后期回望音乐创作、电影合作、时代�
 
 > [!abstract] 我还能看到多少次满月升起
 
-> - ![ 我还能看到多少次满月升起](https://res.weread.qq.com/wrepub/CB_9R782P83FDt76lJ6kjDC3FyA_parsecover)
+> - ![ 我还能看到多少次满月升起](/book-covers/wo-hai-neng-kan-dao-duo-shao-ci-man-yue-sheng-qi.webp)
 > - 书名： 我还能看到多少次满月升起
 > - 作者： [日] 坂本龙一
 > - 简介：

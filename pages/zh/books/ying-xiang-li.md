@@ -11,7 +11,7 @@ summary: 西奥迪尼从互惠、承诺一致、社会认同、喜好、权威�
 
 > [!abstract] 影响力（经典版）
 
-> - ![ 影响力（经典版）](https://res.weread.qq.com/wrepub/CB_0Ad3EZ3CCEhW6i26goG3eA4J_parsecover)
+> - ![ 影响力（经典版）](/book-covers/ying-xiang-li.webp)
 > - 书名： 影响力（经典版）
 > - 作者： 罗伯特•西奥迪尼
 > - 简介：

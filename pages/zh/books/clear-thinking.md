@@ -11,7 +11,7 @@ summary: Shane Parrish 聚焦那些决定结果的普通时刻，讨论如何摆
 
 > [!abstract] Clear Thinking: Turning Ordinary Moments into Extraordinary Results
 
-> - ![ Clear Thinking: Turning Ordinary Moments into Extraordinary Results](https://res.weread.qq.com/wrepub/CB_8wc7DG7EQ0sW6o06pDEOz0Rc_parsecover)
+> - ![ Clear Thinking: Turning Ordinary Moments into Extraordinary Results](/book-covers/clear-thinking.webp)
 > - 书名： Clear Thinking: Turning Ordinary Moments into Extraordinary Results
 > - 作者： Shane Parrish
 > - 简介：

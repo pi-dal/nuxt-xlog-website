@@ -11,7 +11,7 @@ summary: ---
 
 > [!abstract] 心：稻盛和夫的一生嘱托（“稻盛哲学”集大成之作）
 
-> - ![ 心：稻盛和夫的一生嘱托（“稻盛哲学”集大成之作）](https://res.weread.qq.com/wrepub/CB_Fre2LS2NxEJT6v96tK1405gA_parsecover)
+> - ![ 心：稻盛和夫的一生嘱托（“稻盛哲学”集大成之作）](/book-covers/xin.webp)
 > - 书名： 心：稻盛和夫的一生嘱托（“稻盛哲学”集大成之作）
 > - 作者： 稻盛和夫
 > - 简介：

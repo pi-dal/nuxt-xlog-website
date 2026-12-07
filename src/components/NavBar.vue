@@ -47,7 +47,16 @@ function toTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-const { y: scroll } = useWindowScroll()
+const showToTop = ref(false)
+
+function updateToTop() {
+  const next = window.scrollY > 600
+  if (next !== showToTop.value)
+    showToTop.value = next
+}
+
+useEventListener('scroll', updateToTop, { passive: true })
+onMounted(updateToTop)
 </script>
 
 <template>
@@ -74,10 +83,10 @@ const { y: scroll } = useWindowScroll()
     <button
       type="button"
       class="to-top"
-      :class="{ visible: scroll > 600 }"
+      :class="{ visible: showToTop }"
       :title="labels.top"
       :aria-label="labels.top"
-      :tabindex="scroll > 600 ? 0 : -1"
+      :tabindex="showToTop ? 0 : -1"
       @click="toTop()"
     >
       <div i-ri-arrow-up-line aria-hidden="true" />

@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 活出生命的意义
 
-> - ![ 活出生命的意义](https://cdn.weread.qq.com/weread/cover/73/cpplatform_4uj5m42uyaeybjyxenesic/t6_cpplatform_4uj5m42uyaeybjyxenesic1695806902.jpg)
+> - ![ 活出生命的意义](/book-covers/huo-chu-sheng-ming-de-yi-yi.webp)
 > - 书名： 活出生命的意义
 > - 作者： [奥]维克多·弗兰克尔
 > - 简介： 一名在战役中失去双腿的年轻士兵，他陷入抑郁而企图自杀。有一天，他的朋友注意到他变了，他的面容从沮丧变得庄严而神气。士兵就是因为阅读了《活出生命的意义》一书才发生如此巨大的转变。

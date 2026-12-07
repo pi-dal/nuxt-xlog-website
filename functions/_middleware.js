@@ -1,3 +1,4 @@
+import { primaryBodyFontHref } from '../src/content/early-hints.ts'
 import {
   estimateMarkdownTokens,
   getDiscoveryLinkHeaderValue,
@@ -7,9 +8,14 @@ import {
 import {
   buildLocaleCookie,
   getLocaleFromCookie,
+  getLocaleFromPath,
   getPreferredLocale,
   resolveLocaleRedirect,
 } from '../src/logics/locale-routing.ts'
+
+const FONT_EARLY_HINT = primaryBodyFontHref
+  ? `<${primaryBodyFontHref}>; rel=preload; as=font; type=font/woff2; crossorigin`
+  : ''
 
 function wantsMarkdown(request, response) {
   const accept = request.headers.get('Accept') || ''
@@ -34,7 +40,38 @@ export async function onRequest(context) {
   if (external)
     return Response.redirect(`${external}${url.search}`, 301)
 
-  const preferredLocale = getLocaleFromCookie(request.headers.get('Cookie') || '')
+  const cookieLocale = getLocaleFromCookie(request.headers.get('Cookie') || '')
+  const urlLocale = getLocaleFromPath(url.pathname)
+  const localeCookie = urlLocale && cookieLocale !== urlLocale ? buildLocaleCookie(url.pathname) : null
+  const accept = request.headers.get('Accept') || ''
+  const edgeCache = typeof caches !== 'undefined' ? caches.default : null
+  const canUseEdgeCache = Boolean(
+    edgeCache
+    && request.method === 'GET'
+    && urlLocale
+    && !url.search
+    && !accept.includes('text/markdown'),
+  )
+  const cacheKey = canUseEdgeCache ? new Request(`${url.origin}${url.pathname}`, { method: 'GET' }) : null
+
+  // Fast path: serve cached 200 HTML directly from Cloudflare edge before running redirect lookup.
+  // Redirects (302) are never written to edgeCache, so legacy slug redirects remain unaffected.
+  if (canUseEdgeCache && cacheKey) {
+    const cached = await edgeCache.match(cacheKey)
+    if (cached) {
+      const cachedHeaders = new Headers(cached.headers)
+      if (localeCookie)
+        cachedHeaders.append('Set-Cookie', localeCookie)
+      cachedHeaders.set('X-Edge-Cache', 'HIT')
+      return new Response(cached.body, {
+        headers: cachedHeaders,
+        status: cached.status,
+        statusText: cached.statusText,
+      })
+    }
+  }
+
+  const preferredLocale = cookieLocale
     || getPreferredLocale(request.headers.get('Accept-Language') || '')
   const target = resolveLocaleRedirect(`${url.pathname}${url.search}`, preferredLocale)
   if (target) {
@@ -44,9 +81,9 @@ export async function onRequest(context) {
       'Cache-Control': 'private, no-store',
       'Vary': 'Cookie, Accept-Language',
     })
-    const localeCookie = buildLocaleCookie(target)
-    if (localeCookie)
-      headers.set('Set-Cookie', localeCookie)
+    const redirectCookie = buildLocaleCookie(target)
+    if (redirectCookie)
+      headers.set('Set-Cookie', redirectCookie)
     return new Response(null, { status: 302, headers })
   }
 
@@ -56,8 +93,27 @@ export async function onRequest(context) {
   if (shouldAttachDiscoveryHeaders(url, response))
     headers.set('Link', getDiscoveryLinkHeaderValue())
 
-  // Set locale cookie from URL for non-root pages
-  const localeCookie = buildLocaleCookie(url.pathname)
+  const contentType = response.headers.get('Content-Type') || ''
+  const isCacheableHtml = response.status === 200 && contentType.includes('text/html') && !wantsMarkdown(request, response)
+
+  if (isCacheableHtml) {
+    headers.set('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400')
+    if (FONT_EARLY_HINT)
+      headers.append('Link', FONT_EARLY_HINT)
+    if (canUseEdgeCache && cacheKey) {
+      const toCache = new Response(response.clone().body, {
+        headers: new Headers(headers),
+        status: response.status,
+        statusText: response.statusText,
+      })
+      if (typeof context.waitUntil === 'function')
+        context.waitUntil(edgeCache.put(cacheKey, toCache))
+      else
+        await edgeCache.put(cacheKey, toCache)
+    }
+  }
+
+  // Only send Set-Cookie when the visitor's cookie does not already match the URL locale.
   if (localeCookie && response.status >= 200 && response.status < 400)
     headers.append('Set-Cookie', localeCookie)
 

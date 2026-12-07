@@ -1,5 +1,3 @@
-@import 'katex/dist/katex.min.css';
-
 /*
  * Techo — a Japanese planner page.
  * White paper, faint ruled lines under the writing, green-black ink, one pine-green pen, a green marker.
@@ -137,25 +135,6 @@ article .prose :is(p, li, blockquote, td) :is(strong, mark) {
   margin-inline: -0.2em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-/* Each highlight is drawn once, left to right, as it scrolls into view */
-@keyframes hl-sweep {
-  from {
-    background-size:
-      0 66%,
-      0 16%;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    article .prose :is(p, li, blockquote, td) :is(strong, mark) {
-      animation: hl-sweep linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 30%;
-    }
-  }
 }
 
 /* Faint ruled lines under body text; each block's rules follow its own lines */
@@ -297,7 +276,7 @@ html:not(.dark) [img-dark] {
 @keyframes slide-enter {
   from {
     transform: translateY(6px);
-    opacity: 0;
+    opacity: 0.01;
   }
   to {
     transform: none;
@@ -309,7 +288,7 @@ html:not(.dark) [img-dark] {
   html:not(.no-sliding) [slide-enter],
   html:not(.no-sliding) .slide-enter,
   html:not(.no-sliding) .slide-enter-content {
-    animation: slide-enter 0.5s var(--ease-out) both;
+    animation: slide-enter 0.3s var(--ease-out) both;
   }
 }
 
@@ -339,32 +318,6 @@ html:not(.dark) [img-dark] {
 }
 .dark::view-transition-new(root) {
   z-index: 1;
-}
-
-/* Floating Vue */
-.v-popper--theme-dropdown .v-popper__inner,
-.v-popper--theme-tooltip .v-popper__inner {
-  background: var(--c-bg);
-  color: var(--c-fg);
-  border: 1px solid var(--c-line);
-  border-radius: 8px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.1);
-}
-
-.v-popper--theme-tooltip .v-popper__arrow-inner,
-.v-popper--theme-dropdown .v-popper__arrow-inner {
-  visibility: visible;
-  border-color: var(--c-bg);
-}
-
-.v-popper--theme-tooltip .v-popper__arrow-outer,
-.v-popper--theme-dropdown .v-popper__arrow-outer {
-  border-color: var(--c-line);
-}
-
-.v-popper--theme-tooltip.v-popper--shown,
-.v-popper--theme-tooltip.v-popper--shown * {
-  transition: none !important;
 }
 
 /* Route change: a quick cross-fade, nothing more */

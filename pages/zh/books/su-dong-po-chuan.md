@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 苏东坡传（纪念典藏版）
 
-> - ![ 苏东坡传（纪念典藏版）](https://wfqqreader-1252317822.image.myqcloud.com/cover/820/841820/t6_841820.jpg)
+> - ![ 苏东坡传（纪念典藏版）](/book-covers/su-dong-po-chuan.webp)
 > - 书名： 苏东坡传（纪念典藏版）
 > - 作者： 林语堂
 > - 简介： 新东方董老师推荐！纸书3天破10万！中国经典历史传记必读！

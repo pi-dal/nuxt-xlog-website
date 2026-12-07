@@ -11,7 +11,7 @@ summary: 就算你不能让你文章的内容有学术内涵，至少要让它�
 
 > [!abstract] manual
 
-> - ![ manual](https://res.weread.qq.com/wrepub/CB_GfgB8yBBZ3M971F71FDEA3mu_parsecover)
+> - ![ manual](/book-covers/manual.webp)
 > - 书名： manual
 > - 作者：
 > - 简介：

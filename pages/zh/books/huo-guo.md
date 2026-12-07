@@ -12,7 +12,7 @@ summary: >-
 
 > [!abstract] 活过
 
-> - ![ 活过](https://cdn.weread.qq.com/weread/cover/75/cpplatform_jf9hiqb1gumc5sh3tywryf/t6_cpplatform_jf9hiqb1gumc5sh3tywryf1747380854.jpg)
+> - ![ 活过](/book-covers/huo-guo.webp)
 > - 书名： 活过
 > - 作者： [新加坡]蔡澜
 > - 简介： 蔡澜自传，看蔡澜活成人间清醒的人生智慧！

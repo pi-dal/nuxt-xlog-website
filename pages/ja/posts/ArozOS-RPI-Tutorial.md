@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="https://github.com/tobychui/arozos/blob/master/img/banner.png?raw=true" alt="ラズベリーパイでArozOSを使うガイドの画像（画像1）" title="ラズベリーパイでArozOSを使うガイドの画像" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="ラズベリーパイでArozOSを使うガイドの画像（画像1）" title="ラズベリーパイでArozOSを使うガイドの画像" loading="lazy" decoding="async">
 
 # なぜArozOSを選ぶのか
 
@@ -20,11 +20,11 @@ tags:
 
 1. **Nextcloud** — プラグインとアプリのある最も人気のある選択肢。
 
-<img src="https://raw.githubusercontent.com/nextcloud/screenshots/master/files/Files%20Sharing.png" alt="ラズベリーパイでArozOSを使うガイドの「なぜArozOSを選ぶのか」セクションの画像（画像2）" title="なぜArozOSを選ぶのかの画像" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/nextcloud-files-sharing.png" alt="ラズベリーパイでArozOSを使うガイドの「なぜArozOSを選ぶのか」セクションの画像（画像2）" title="なぜArozOSを選ぶのかの画像" loading="lazy" decoding="async">
 
 2. **Pydio** — Goで書かれていて速い。
 
-<img src="https://raw.githubusercontent.com/pydio/cells-dist/master/resources/v3.0.0/home.png" alt="ラズベリーパイでArozOSを使うガイドの「なぜArozOSを選ぶのか」セクションの画像（画像3）" title="なぜArozOSを選ぶのかの画像" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/pydio-home.png" alt="ラズベリーパイでArozOSを使うガイドの「なぜArozOSを選ぶのか」セクションの画像（画像3）" title="なぜArozOSを選ぶのかの画像" loading="lazy" decoding="async">
 
 3. **Seafile** — C言語で中国のデベロッパーによって書かれている。効率的で機能豊か。
 

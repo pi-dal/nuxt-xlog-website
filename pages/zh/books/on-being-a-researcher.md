@@ -11,7 +11,7 @@ summary: ---
 
 > [!abstract] On Being a Researcher
 
-> - ![ On Being a Researcher](https://res.weread.qq.com/wrepub/CB_5MS6h26hG1Tb74R75XGh0Acu_parsecover)
+> - ![ On Being a Researcher](/book-covers/on-being-a-researcher.webp)
 > - 书名： On Being a Researcher
 > - 作者： vivek (@itsreallyvivek)
 > - 简介：

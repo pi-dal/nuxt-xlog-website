@@ -1,102 +1,93 @@
-# Markdown-First Personal Site
+# [pi-dal.com](https://pi-dal.com)
 
-A static personal site built with Vue 3, Vite, and `vite-ssg`. Local Markdown and Vue chapter pages are the content source; the site no longer reads posts from xLog/Crossbell.
+[中文](https://pi-dal.com/zh) · [English](https://pi-dal.com/en) · [日本語](https://pi-dal.com/ja) · [RSS](https://pi-dal.com/feed.xml)
 
-## Structure
+I'm pi-dal, a student from Guangdong. This is my public notebook for code, mathematics, physics, books, and everyday life. I write in Chinese and publish selected pieces in English and Japanese.
 
-```text
-pages/
-├── index.md                 # Bare entry; locale negotiation happens on navigation
-├── zh/                      # Chinese originals and collection pages
-│   ├── index.md
-│   ├── posts/*.{md,vue}
-│   └── books/*.md
-├── en/                      # English pages and translations
-└── ja/                      # Japanese pages and translations
-src/
-├── components/              # Shared page wrappers, navigation, and TOC
-├── composables/             # Locale labels, lists, and delegated link handling
-├── content/
-│   ├── scan.ts              # Shared parser and canonical content loader
-│   ├── publication.ts       # Publication and translation-status policy
-│   ├── content-paths.ts     # Generated published/pending paths (router + edge)
-│   ├── content-entries.ts   # Generated list manifest (loaded with listings only)
-│   ├── legacy-book-slugs.json # Historical book slug mappings
-│   └── chunked-posts/       # Markdown sections imported by Vue articles
-├── logics/locale-routing.ts # Shared browser/edge URL policy
-└── site/config.ts           # Site and author metadata
-functions/_middleware.js    # Cloudflare Pages locale negotiation and redirects
-scripts/                    # Import, content manifest, OG, RSS, and discovery builds
-```
+A few places to start are [The Knowledge Flow](https://pi-dal.com/en/posts/knowledge-flow), [Four-Vectors in Special Relativity](https://pi-dal.com/en/posts/STR-Four-Vector-Basic-Transformation), and [Two Small Poems](https://pi-dal.com/en/posts/Two-Small-Poems). My [reading notes](https://pi-dal.com/zh/books) are in Chinese.
 
-Chinese content is maintained only under `pages/zh/`. The loader understands legacy root collections for import compatibility and prefers canonical locale files when both exist. Do not recreate duplicate `pages/posts/` or `pages/books/` content.
+## Inside the notebook
 
-TypeScript source files must not have emitted `.js` siblings. Vite can load those files before the `.ts` originals. `tsconfig.json` disables emit, and a regression test checks for shadowing artifacts.
+The layout borrows from a Japanese paper planner. Dates sit in the margin, faint rules follow each line of text, and a green marker picks out phrases. Turning a page reverses direction when you go back. The first page opens without animation, and the site respects reduced-motion preferences.
 
-## Content and translations
+I write in local Markdown. [Vue 3](https://vuejs.org/), [Vite](https://vite.dev/), and [vite-ssg](https://github.com/antfu-collective/vite-ssg) turn the pages into static HTML. [UnoCSS](https://unocss.dev/) supplies the utilities and page transitions. The repository name dates back to an earlier version of the site. You can build it without Nuxt, an xLog account, or an API key.
 
-```yaml
----
-title: Example Title
-slug: example-title
-type: post
-lang: en
-date: 2026-03-08
-summary: Short description for lists and feeds.
-translationStatus: complete
----
-```
+For a look at how a long article works, open the [four-vectors page](pages/zh/posts/STR-Four-Vector-Basic-Transformation.vue) alongside its [Markdown chapters](src/content/chunked-posts/STR-Four-Vector-Basic-Transformation/). A direct visit serves the complete article and reuses the rendered chapters. In-app navigation loads the chapter modules. The article wrapper handles the table of contents and plays videos as they approach the viewport.
 
-Supported types are `post`, `book`, `page`, `chat`, and `project`. Non-index Markdown routes use frontmatter `slug`; Vue article routes use their filenames. Each locale variant shares the same slug. The `lang` field must match its locale directory.
+## Run locally
 
-- `draft: true` excludes content from public routes, lists, feeds, sitemap, and discovery artifacts.
-- `translationStatus: pending` marks incomplete translations, including metadata-only book translations. These are excluded from the same publishing surfaces and from language switching.
-- Mark a translation `complete` only after its body is translated. Existing complete content without this field remains published. The known placeholder bodies `Reading notes.` and `読書ノート。` are always treated as pending.
-- Requests for an unavailable translation of an existing Chinese article resolve to its Chinese original. Unknown articles still reach the 404 page.
-- The metadata translation helper preserves existing article bodies and never promotes a placeholder to a complete translation.
+CI uses Node.js 20. The project pins pnpm 10.6.2 in [package.json](package.json).
 
-`src/content/scan.ts` supplies the list manifest, feeds, sitemap, and discovery tools. It also reads YAML route metadata and Markdown chapter imports from Vue articles, so those articles appear in feeds with their content.
-
-## URL and language behavior
-
-`src/logics/locale-routing.ts` is shared by Vue Router and Cloudflare Pages middleware:
-
-- An explicit locale in the URL wins.
-- Bare entry paths use the current page's locale for in-app navigation; otherwise a locale cookie, then browser/HTTP language preferences, then Chinese.
-- `/home`, legacy collection paths, `/blog/*`, and old localized links share one normalization policy.
-- Historical book slugs are mapped through `src/content/legacy-book-slugs.json`, including URL-encoded Chinese slugs.
-- Redirects retain query parameters. Browser navigation also retains hashes. Language switching retains query parameters and starts at the translated page's top because translated heading IDs differ.
-- Router-managed anchors preserve browser history and wait for asynchronously loaded headings.
-
-Keep `_redirects` limited to external destinations. Cloudflare Pages must deploy `functions/` with `dist/` for HTTP locale negotiation and old-URL recovery. Vite dev/preview exercises client redirects; it does not run the Cloudflare middleware. Middleware behavior is covered separately by integration tests.
-
-When changing a public slug, add its previous value to the migration mapping before publishing. Do not rely on changing filenames alone to preserve shared links.
-
-## Development
-
-Use mise-managed Node.js and pnpm:
-
-```bash
-pnpm install
+```sh
+git clone https://github.com/pi-dal/nuxt-xlog-website.git
+cd nuxt-xlog-website
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The dev server uses port 3333. The Vite configuration generates the content manifest on startup and refreshes it when pages or chapter files are added, changed, or removed. Lists therefore update during development. RSS is generated during production builds.
+Open [localhost:3333/zh](http://localhost:3333/zh). Vite refreshes the content lists when you add, edit, or remove a page or chapter.
 
-```bash
+## Write a post
+
+Create `pages/zh/posts/window-light.md` with frontmatter and a body.
+
+```markdown
+---
+title: 窗边的光
+slug: window-light
+type: post
+lang: zh
+date: 2026-03-08
+summary: 记录同一扇窗前的四季光影。
+draft: true
+---
+
+三月的第一束晨光，刚好落在书页的折角上。
+```
+
+Remove `draft: true` to publish at `/zh/posts/window-light`. For a reading note, use `pages/zh/books/` and `type: book`.
+
+- **URLs.** The `slug` sets the last segment of a Markdown article's URL. Vue articles use their filename. Keep the same URL segment across languages.
+- **Translations.** Put translations in `pages/en/` or `pages/ja/` and match `lang` to the directory. Set `translationStatus: pending` until the full body is ready, then change it to `complete`.
+- **Publication.** Drafts and pending translations stay out of public routes, lists, feeds, and the sitemap. The placeholder bodies `Reading notes.` and `読書ノート。` also count as pending.
+
+An explicit language in the URL takes priority. On a first visit to `/`, the site checks the language cookie, then the browser's preferred languages, and defaults to Chinese. A link to an unavailable translation opens the Chinese original when one exists. Unknown articles go to the 404 page.
+
+## Where to make changes
+
+| Task                                          | Start here                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Change the site URL, author, or social links  | [Site configuration](src/site/config.ts)                                                                           |
+| Adjust paper, ink, typography, or motion      | [Design tokens](src/styles/main.css) and [UnoCSS configuration](unocss.config.ts)                                  |
+| Change article layout, headings, or media     | [Article wrapper](src/components/WrapperPost.vue) and [Markdown pipeline](src/logics/markdown-pipeline.ts)         |
+| Change how content is read or published       | [Content scanner](src/content/scan.ts) and [publication rules](src/content/publication.ts)                         |
+| Change language selection or recover old URLs | [Shared routing policy](src/logics/locale-routing.ts) and [book slug mappings](src/content/legacy-book-slugs.json) |
+
+The [manifest generator](scripts/generate-content-entries.ts) splits lists by collection and language so each page only loads its own entries. Edit the source pages instead of the generated `src/content/content-*.ts` files.
+
+## Check and deploy
+
+```sh
 pnpm lint
-pnpm typecheck
 pnpm exec vitest run
+pnpm typecheck
 pnpm build
 pnpm preview
 ```
 
-The production pipeline generates OG assets and the content manifest, prerenders the site, generates RSS/Atom/JSON feeds plus the sitemap and discovery artifacts, then copies external redirects. `NO_WEBFONT_FETCH=1` prevents remote font fetching in the default build.
+The build writes `dist/`, including prerendered pages, social preview images, RSS, Atom and JSON feeds, the sitemap, and `llms.txt`. To subscribe to just one collection, use the [posts feed](https://pi-dal.com/zh/blog-feed.xml) or [reading notes feed](https://pi-dal.com/zh/books-feed.xml).
 
-For navigation changes, smoke-test direct visits, in-page links, language switching, refresh, back/forward, old slugs, and asynchronous article anchors. Verify both light and dark themes. Do not treat successful static generation as proof that browser or edge redirects work.
+On Cloudflare Pages, use `pnpm build` as the build command and `dist` as the output directory. Deploy the repository's [Pages Functions](functions/) alongside the static files. `pnpm preview` serves the static build locally. The [middleware tests](tests/unit/locale-middleware.test.ts) cover HTTP language negotiation and redirects at the edge.
 
-## Import and other scripts
+<details>
+<summary>Maintenance scripts</summary>
 
-`pnpm import:articles` reads the legacy `Articles/` export, writes published posts to `pages/zh/posts/`, writes standalone pages under `pages/zh/`, keeps drafts under `drafts/posts/`, and copies assets into `public/article-assets/`. Review imported content before publishing.
+- `pnpm import:articles` imports the legacy export from `Articles/`. Review the generated pages and assets before publishing. Drafts go to `drafts/posts/`.
+- `pnpm compress` processes staged images. `pnpm photos` manages the photo catalogue.
+- After upgrading Source Serif 4, follow the [font build script](scripts/build-fonts.py) to regenerate the local subsets and CSS.
 
-Other helpers include `pnpm compress` for staged image compression and `pnpm photos` for the photo catalogue. After upgrading `@fontsource-variable/source-serif-4`, run `uv run --with fonttools --with brotli scripts/build-fonts.py` to rebuild the trimmed text fonts in `src/assets/fonts/` and `src/styles/fonts.css`. Site-wide title, canonical URL, author information, avatar, and social links live in `src/site/config.ts`.
+</details>
+
+## Licenses
+
+The site code is licensed under [MIT](LICENSE). My original writing is licensed under [CC BY-NC-SA 4.0](CC-BY-NC-SA-4.0).

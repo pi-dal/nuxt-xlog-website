@@ -10,7 +10,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="2023年 物理競技合宿 in 杭州：7月8日の試験の翌日、物理競技合宿のメンバーと高速鉄道で杭州へ向かい、18日間の旅が始まりました。" title="7月8日の試験の翌日、物理競技合宿のメンバーと高速鉄道で杭州へ向かい、18日間の旅が始まりました。" loading="lazy" decoding="async">
+<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="2023年 物理競技合宿 in 杭州：7月8日の試験の翌日、物理競技合宿のメンバーと高速鉄道で杭州へ向かい、18日間の旅が始まりました。" title="7月8日の試験の翌日、物理競技合宿のメンバーと高速鉄道で杭州へ向かい、18日間の旅が始まりました。" loading="eager" decoding="async">
 
 7月8日の試験の翌日、物理競技合宿のメンバーと高速鉄道で杭州へ向かい、18日間の旅が始まりました。
 

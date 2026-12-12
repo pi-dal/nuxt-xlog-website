@@ -7,7 +7,13 @@ description: 读书笔记与摘要。
 lang: zh
 ---
 
-<ListBooks
+<script setup lang="ts">
+import { entries } from '~/content/content-books.zh'
+</script>
+
+<ListContent
+  collection="books"
+  :source-entries="entries"
   lang="zh"
   path="/zh/books"
   title="读书笔记"

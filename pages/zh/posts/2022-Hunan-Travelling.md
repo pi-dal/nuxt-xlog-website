@@ -9,7 +9,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="2022湖南之旅：在初三的这个比较特别的暑假，我与外公外婆来到了湖南，开启了一段蛮有意思的旅程。" title="在初三的这个比较特别的暑假，我与外公外婆来到了湖南，开启了一段蛮有意思的旅程。" loading="lazy" decoding="async">
+<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="2022湖南之旅：在初三的这个比较特别的暑假，我与外公外婆来到了湖南，开启了一段蛮有意思的旅程。" title="在初三的这个比较特别的暑假，我与外公外婆来到了湖南，开启了一段蛮有意思的旅程。" loading="eager" decoding="async">
 
 在初三的这个比较特别的暑假，我与外公外婆来到了湖南，开启了一段蛮有意思的旅程。
 

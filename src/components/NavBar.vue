@@ -44,7 +44,7 @@ const links = computed(() => {
 })
 
 function toTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
 const showToTop = ref(false)
@@ -121,29 +121,6 @@ onMounted(updateToTop)
   gap: 0 0.25rem;
   margin-right: -0.5rem;
   font-size: 0.9375rem;
-}
-
-.nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 0.5rem;
-  color: var(--c-fg-muted);
-  text-decoration: none;
-  border-radius: 4px;
-  transition: color 0.15s ease;
-}
-
-.nav-link:hover {
-  color: var(--c-fg-deep);
-}
-
-.nav-link.router-link-active {
-  color: var(--c-fg-deep);
-  text-decoration: underline;
-  text-decoration-color: var(--c-accent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.5em;
 }
 
 .nav-tools {

@@ -16,7 +16,7 @@ useHead(() => ({ title: labels.value.notFound, meta: [{ name: 'robots', content:
     </p>
 
     <!-- 底部导航 -->
-    <div class="mt-8 mb-8 slide-enter animate-delay-500 print:hidden text-left">
+    <div class="mt-8 mb-8 print:hidden text-left">
       <span class="font-mono opacity-50">> </span>
       <RouterLink
         :to="`/${locale}`"

@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css'
 const route = useRoute()
 const frontmatter = route.meta.frontmatter as ContentFrontmatter
 
-const SectionIntro = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/00-intro.md'), 'idle')
+const SectionIntro = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/00-intro.md'))
 const SectionBasics = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/01-basics.md'))
 const SectionProperties = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/02-properties.md'))
 const SectionApplicationsFoundations = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Basic-Transformation/en/03-applications-foundations.md'))

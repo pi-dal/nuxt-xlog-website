@@ -11,7 +11,7 @@ tags:
   - Raspberry Pi
 ---
 
-<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="Illustration from Building a Raspberry Pi NAS (image 1)" title="Image from Building a Raspberry Pi NAS" loading="lazy" decoding="async">
+<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="Illustration from Building a Raspberry Pi NAS (image 1)" title="Image from Building a Raspberry Pi NAS" loading="eager" decoding="async">
 
 # Origins (Pitfalls)
 

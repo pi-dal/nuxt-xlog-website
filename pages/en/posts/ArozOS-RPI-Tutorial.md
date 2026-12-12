@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="Illustration from ArozOS on Raspberry Pi — A Guide (image 1)" title="Image from ArozOS on Raspberry Pi — A Guide" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="Illustration from ArozOS on Raspberry Pi — A Guide (image 1)" title="Image from ArozOS on Raspberry Pi — A Guide" loading="eager" decoding="async">
 
 # Why Choose ArozOS
 

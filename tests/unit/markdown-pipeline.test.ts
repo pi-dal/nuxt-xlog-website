@@ -46,12 +46,23 @@ describe('markdown pipeline', () => {
     expect(html).not.toContain('[!abstract]')
   })
 
+  it('keeps explicit lazy images and images after prose out of the preload path', () => {
+    const md = new MarkdownIt({ html: true })
+    applyMarkdownImagePlugin(md)
+    for (const source of ['<img src="/avatar.webp" loading="lazy">', 'Intro.\n\n![late](/avatar.webp)', 'Intro.\n\n<img src="/avatar.webp">']) {
+      const html = md.render(source)
+      expect(html).toContain('loading="lazy"')
+      expect(html).not.toContain('fetchpriority="high"')
+    }
+    expect(md.render('> - ![cover](/avatar.webp)')).toContain('fetchpriority="high"')
+  })
+
   it('adds intrinsic dimensions, LCP hero priority, responsive AVIF/WebP picture, and MP4 video upgrades', () => {
     const md = new MarkdownIt({ html: true })
     applyMarkdownImagePlugin(md)
 
     const multiHtml = md.render([
-      '<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="hero" loading="lazy">',
+      '<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="hero" loading="eager">',
       '',
       '![second](/avatar.webp)',
       '',

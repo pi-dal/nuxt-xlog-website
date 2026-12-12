@@ -60,7 +60,7 @@ useHead(() => buildCollectionPageHead({
       <LocaleSwitcher />
     </header>
 
-    <div v-if="entries.length" class="slide-enter">
+    <div v-if="entries.length">
       <section
         v-for="group in datedGroups"
         :key="group.label"
@@ -73,14 +73,14 @@ useHead(() => buildCollectionPageHead({
 
         <ol class="entries">
           <li v-for="{ entry, date } in group.items" :key="entry.path">
-            <RouterLink :to="entry.path" class="entry">
+            <RouterLink :to="entry.path" class="group entry">
               <time v-if="date" :datetime="entry.date" class="entry-date">
                 <span class="entry-day">{{ date.day }}</span>
                 <span class="entry-weekday" :class="`tone-${date.tone}`">{{ date.weekday }}</span>
               </time>
               <span v-else class="entry-date" aria-hidden="true" />
               <span class="entry-body">
-                <span class="entry-title">{{ entry.title }}</span>
+                <span class="entry-title text-ink transition-colors group-hover:text-pine group-focus-visible:text-pine"><span class="entry-marker">{{ entry.title }}</span></span>
                 <span v-if="entry.summary" class="entry-summary">{{ entry.summary }}</span>
               </span>
             </RouterLink>
@@ -188,16 +188,9 @@ useHead(() => buildCollectionPageHead({
 }
 
 .entry-title {
-  color: var(--c-fg-deep);
   font-size: 1.125rem;
   line-height: 1.45;
   text-wrap: pretty;
-  transition: color 0.15s ease;
-}
-
-.entry:hover .entry-title,
-.entry:focus-visible .entry-title {
-  color: var(--c-accent);
 }
 
 .entry-summary {

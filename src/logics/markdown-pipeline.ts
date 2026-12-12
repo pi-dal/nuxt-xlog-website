@@ -224,18 +224,15 @@ export function enhanceHtmlImageTags(html: string, counter?: { count: number }):
 
     const src = srcMatch[2]
     const alt = ATTR_ALT_RE.exec(rawAttrs)?.[2] ?? ''
-    const isHero = counter ? counter.count === 0 : false
+    const loading = rawAttrs.match(/\bloading\s*=\s*["']?(lazy|eager)\b/i)?.[1].toLowerCase()
+    const isHero = loading === 'eager' || (counter?.count === 0 && loading !== 'lazy')
     if (counter)
       counter.count++
 
     const dims = readPublicImageDimensions(src)
-    let cleanedAttrs = rawAttrs
-    if (isHero)
-      cleanedAttrs = cleanedAttrs.replace(/\s*\bloading=(["'])lazy\1/gi, '')
-
     const additions: string[] = []
-    const existingW = ATTR_WIDTH_RE.exec(cleanedAttrs)
-    const existingH = ATTR_HEIGHT_RE.exec(cleanedAttrs)
+    const existingW = ATTR_WIDTH_RE.exec(rawAttrs)
+    const existingH = ATTR_HEIGHT_RE.exec(rawAttrs)
     additions.push(...computeMissingDimensionAttrs(
       existingW ? Number(existingW[2]) : null,
       existingH ? Number(existingH[2]) : null,
@@ -243,19 +240,19 @@ export function enhanceHtmlImageTags(html: string, counter?: { count: number }):
     ))
 
     if (isHero) {
-      if (!/\bfetchpriority=/i.test(cleanedAttrs))
+      if (!/\bfetchpriority=/i.test(rawAttrs))
         additions.push('fetchpriority="high"')
     }
-    else if (!/\bloading=/i.test(cleanedAttrs)) {
+    else if (!/\bloading=/i.test(rawAttrs)) {
       additions.push('loading="lazy"')
     }
 
-    if (!/\bdecoding=/i.test(cleanedAttrs))
+    if (!/\bdecoding=/i.test(rawAttrs))
       additions.push('decoding="async"')
 
     const imgTag = additions.length === 0
-      ? `<img${cleanedAttrs}${selfClose}>`
-      : `<img${cleanedAttrs} ${additions.join(' ')}${selfClose}>`
+      ? `<img${rawAttrs}${selfClose}>`
+      : `<img${rawAttrs} ${additions.join(' ')}${selfClose}>`
 
     return alreadyPicture ? imgTag : renderEnhancedMediaTag(imgTag, src, alt, dims)
   })
@@ -274,9 +271,7 @@ export function applyMarkdownImagePlugin(md: any) {
     if (!srcEntry)
       return defaultRender(tokens, idx, options, env, self)
 
-    const counter = env ? (env.__imageCounter ??= { count: 0 }) : { count: 0 }
-    const isHero = counter.count === 0
-    counter.count++
+    const isHero = token.meta?.isHero
 
     const src = srcEntry[1]
     const alt = token.content || rawAttrs.find(([k]) => k === 'alt')?.[1] || ''
@@ -300,14 +295,20 @@ export function applyMarkdownImagePlugin(md: any) {
   }
 
   md.core?.ruler.after('inline', 'html-image-dimensions', (state: any) => {
-    const counter = state.env ? (state.env.__imageCounter ??= { count: 0 }) : { count: 0 }
+    // Visit raw HTML and Markdown images in source order. Only a leading image or
+    // the book cover in the opening metadata block is an automatic LCP candidate.
+    const counter = { count: 0 }
     for (const token of state.tokens) {
+      const line = token.map?.[0] ?? 0
       if (token.type === 'html_block' && token.content)
-        token.content = enhanceHtmlImageTags(token.content, counter)
-      if (token.children) {
-        for (const child of token.children) {
-          if (child.type === 'html_inline' && child.content)
-            child.content = enhanceHtmlImageTags(child.content, counter)
+        token.content = enhanceHtmlImageTags(token.content, line === 0 ? counter : undefined)
+      for (const child of token.children ?? []) {
+        if (child.type === 'html_inline' && child.content)
+          child.content = enhanceHtmlImageTags(child.content, line === 0 ? counter : undefined)
+        if (child.type === 'image') {
+          const cover = line < 10 && child.attrGet('src')?.startsWith('/book-covers/')
+          const isHero = counter.count++ === 0 && (cover || (line === 0 && child === token.children[0]))
+          child.meta = { ...child.meta, isHero }
         }
       }
     }

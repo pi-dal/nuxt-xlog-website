@@ -6,6 +6,7 @@ export default antfu(
   {
     formatters: true,
     ignores: [
+      '.impeccable/questions/**',
       '.wrangler/**',
       'Articles/**',
       'docs/plans/**',

@@ -22,8 +22,6 @@ import { resolveRoutePathOverride } from './src/logics/content-route-path'
 import { applyMarkdownPipeline } from './src/logics/markdown-pipeline'
 import { resolveMarkdownWrapperClasses, resolveMarkdownWrapperComponent } from './src/logics/markdown-wrapper'
 
-await generateContentEntries()
-
 const promises: Promise<any>[] = []
 const SITE_URL = (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || 'https://pi-dal.com').replace(/\/+$/, '')
 
@@ -67,7 +65,8 @@ export default defineConfig(({ command }) => ({
     UnoCSS(),
     {
       name: 'content-manifest',
-      configureServer(server) {
+      async configureServer(server) {
+        await generateContentEntries()
         let refresh = Promise.resolve()
         server.watcher.on('all', (event, file) => {
           if (!['add', 'change', 'unlink'].includes(event) || !/\.(?:md|vue)$/.test(file)
@@ -125,6 +124,8 @@ export default defineConfig(({ command }) => ({
     }),
 
     Markdown({
+      // Vue's compiled script subrequests must not go through Markdown a second time.
+      include: /\.md$/,
       wrapperComponent: resolveMarkdownWrapperComponent,
       wrapperClasses: resolveMarkdownWrapperClasses,
       headEnabled: true,
@@ -173,7 +174,7 @@ export default defineConfig(({ command }) => ({
     Components({
       extensions: ['vue', 'md'],
       dts: true,
-      include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
+      include: [/\.(?:vue|md)(?:\?vue|$)/],
       resolvers: [
         IconsResolver({
           componentPrefix: '',
@@ -217,6 +218,7 @@ export default defineConfig(({ command }) => ({
   ],
 
   build: {
+    assetsDir: 'assets/build',
     target: ['es2022', 'safari15.4'],
     rollupOptions: {
       onwarn(warning, next) {
@@ -250,7 +252,7 @@ let primaryBodyFontHref: string | null | undefined
  * The prerendered page is complete before any script runs, so text and fonts download first:
  * - preload the primary latin body font so it fetches in parallel with HTML parsing;
  * - scripts and module preloads drop to low priority (hydration follows the content);
- * - chunks of lazily hydrated article sections are not preloaded at all (they load near the viewport).
+ * - chunks of lazily hydrated article sections are not preloaded at all (direct visits reuse their static HTML).
  */
 function prioritizeContent(html: string) {
   if (!lazySectionChunks) {

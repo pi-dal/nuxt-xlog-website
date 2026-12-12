@@ -1,29 +1,44 @@
 import type { Router } from 'vue-router'
+import { loadRouteLocation } from 'vue-router'
+import { hasConcreteRoute } from './locale-routing'
 
-/**
- * Start loading a route's code as soon as the reader shows intent (hover, focus, touch),
- * so opening an article rarely waits on the network. The browser's module cache makes the
- * router's later import resolve instantly. Skipped when the reader asked to save data.
- */
+/** A pointer crossing a list is not a request for every entry it passes. */
 export function installRoutePrefetch(router: Router) {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }).connection
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? ''))
     return
 
-  const seen = new Set<string>()
-  const prefetch = (event: Event) => {
-    const link = event.target instanceof Element ? event.target.closest('a') : null
-    if (!link || link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download') || seen.has(link.pathname))
+  const pending = new Set<string>()
+  let hover: ReturnType<typeof setTimeout> | undefined
+
+  function load(link: HTMLAnchorElement) {
+    const path = link.pathname
+    if (!link.isConnected || path === location.pathname || pending.size >= 2 || pending.has(path))
       return
-    seen.add(link.pathname)
-    for (const record of router.resolve(link.pathname).matched) {
-      for (const component of Object.values(record.components ?? {})) {
-        // Lazy route components are bare loader functions; resolved components are objects.
-        if (typeof component === 'function' && !('__vccOpts' in component) && !('props' in component) && !('displayName' in component))
-          void (component as () => Promise<unknown>)().catch(() => seen.delete(link.pathname))
-      }
-    }
+    const target = router.resolve(path)
+    if (!hasConcreteRoute(target))
+      return
+    pending.add(path)
+    // Vue Router caches resolved components. A failed prefetch can retry on navigation.
+    void loadRouteLocation(target).catch(() => {}).finally(() => pending.delete(path))
   }
-  for (const type of ['pointerover', 'focusin', 'touchstart'])
-    document.addEventListener(type, prefetch, { passive: true, capture: true })
+
+  function intent(event: Event) {
+    const link = event.target instanceof Element ? event.target.closest('a') : null
+    if (!link || link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download'))
+      return
+    if (event.type === 'pointerover' || event.type === 'pointerout') {
+      const { pointerType, relatedTarget } = event as PointerEvent
+      if (pointerType === 'touch' || (relatedTarget instanceof Element && link.contains(relatedTarget)))
+        return
+      clearTimeout(hover)
+      if (event.type === 'pointerover')
+        hover = setTimeout(() => load(link), 120)
+      return
+    }
+    clearTimeout(hover)
+    load(link)
+  }
+  for (const type of ['pointerover', 'pointerout', 'focusin', 'touchstart'])
+    document.addEventListener(type, intent, { passive: true, capture: true })
 }

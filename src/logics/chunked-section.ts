@@ -1,17 +1,19 @@
 import type { Component } from 'vue'
-import { defineAsyncComponent, hydrateOnIdle, hydrateOnVisible } from 'vue'
+import { createStaticVNode, defineAsyncComponent, defineComponent, getCurrentInstance, h } from 'vue'
 
 /**
- * A prerendered section of a long article whose code loads only when it is about to be read.
- *
- * `delay: 0` is load-bearing: the default 200 ms delay re-renders the still-dehydrated wrapper,
- * which swaps the prerendered HTML for an empty placeholder (the article blanks, then every
- * section loads at once).
+ * Each chapter is one static Markdown root. The parent handles videos, images and the TOC.
+ * Vue's hydrateOnVisible loads the module before it defers hydration, so on a direct visit
+ * adopt the existing root instead. SSR and fresh SPA mounts still need the real component.
  */
-export function createChunkedSection(loader: () => Promise<unknown>, hydration: 'idle' | 'visible' = 'visible') {
-  return defineAsyncComponent({
-    loader: loader as () => Promise<Component>,
-    delay: 0,
-    hydrate: hydration === 'idle' ? hydrateOnIdle() : hydrateOnVisible({ rootMargin: '1200px 0px' }),
+export function createChunkedSection(loader: () => Promise<unknown>) {
+  return defineComponent({
+    setup() {
+      if (getCurrentInstance()?.vnode.el)
+        return () => createStaticVNode('', 1)
+
+      const chapter = defineAsyncComponent({ loader: loader as () => Promise<Component>, delay: 0 })
+      return () => h(chapter)
+    },
   })
 }

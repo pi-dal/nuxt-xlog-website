@@ -11,7 +11,7 @@ tags:
   - Raspberry Pi
 ---
 
-<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="树莓派NAS搭建配图（图1）" title="树莓派NAS搭建配图" loading="lazy" decoding="async">
+<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="树莓派NAS搭建配图（图1）" title="树莓派NAS搭建配图" loading="eager" decoding="async">
 
 # 源起（踩坑）
 

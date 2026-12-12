@@ -35,10 +35,10 @@ describe('global performance guards', () => {
     expect(viteConfig).not.toContain('formatting: \'minify\'')
   })
 
-  it('keeps lazily hydrated article sections from blanking before hydration', () => {
+  it('adopts static prerendered chapters without invoking the async loader on hydration', () => {
     const helper = readFileSync(resolve(rootDir, 'src/logics/chunked-section.ts'), 'utf-8')
-
-    expect(helper).toContain('delay: 0')
+    expect(helper).toContain('createStaticVNode')
+    expect(helper).not.toContain('hydrateOnVisible(')
   })
 
   it('skips off-screen article blocks only where that cannot move the layout', () => {
@@ -89,7 +89,9 @@ describe('global performance guards', () => {
       exclude: string[]
     }
 
-    expect(headers).toContain('/assets/*')
+    expect(headers).toContain('/assets/build/*')
+    expect(headers).not.toContain('/assets/*')
+    expect(headers).toContain('/assets/knowledge-flow/*')
     expect(headers).toContain('immutable')
     expect(routes.exclude).toContain('/assets/*')
     expect(routes.exclude).toContain('/article-assets/*')

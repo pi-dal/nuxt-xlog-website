@@ -49,6 +49,9 @@ describe('canonical publishing pipeline', () => {
     await generateContentEntries(rootDir)
     const readManifest = async () => (await Promise.all(['content-entries.ts', 'content-paths.ts'].map(file => readFile(join(rootDir, 'src/content', file), 'utf8')))).join('\n')
     const manifest = await readManifest()
+    const listing = (locale: string) => readFile(join(rootDir, 'src/content', `content-posts.${locale}.ts`), 'utf8')
+    expect(await listing('zh')).toContain('Original')
+    expect(await listing('en')).not.toMatch(/Original|Pending|Private title/)
     expect(manifest).not.toContain('"title": "Pending"')
     expect(manifest).not.toContain('Private title')
     expect(manifest).not.toContain('/en/posts/private')
@@ -56,6 +59,8 @@ describe('canonical publishing pipeline', () => {
     await fs.outputFile(join(rootDir, 'pages/en/posts/example.md'), article('Finished translation', 'lang: en\ntranslationStatus: complete'))
     await generateContentEntries(rootDir)
     const updated = await readManifest()
+    expect(await listing('en')).toContain('Finished translation')
+    expect(await listing('zh')).not.toContain('Finished translation')
     expect(JSON.parse(updated.match(/publishedPagePaths: string\[\] = (\[[\s\S]*?\])/u)![1])).toContain('/en/posts/example')
   })
 

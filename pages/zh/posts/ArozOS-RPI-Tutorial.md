@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="树莓派 ArozOS 指北配图（图1）" title="树莓派 ArozOS 指北配图" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="树莓派 ArozOS 指北配图（图1）" title="树莓派 ArozOS 指北配图" loading="eager" decoding="async">
 
 # 为什么选择ArozOS
 

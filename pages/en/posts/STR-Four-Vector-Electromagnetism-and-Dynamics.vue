@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css'
 const route = useRoute()
 const frontmatter = route.meta.frontmatter as ContentFrontmatter
 
-const SectionIntro = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Electromagnetism-and-Dynamics/en/00-intro.md'), 'idle')
+const SectionIntro = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Electromagnetism-and-Dynamics/en/00-intro.md'))
 const SectionElectromagnetic = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Electromagnetism-and-Dynamics/en/01-electromagnetic-four-current.md'))
 const SectionFieldTensor = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Electromagnetism-and-Dynamics/en/02-field-tensor.md'))
 const SectionMaxwell = createChunkedSection(() => import('~/content/chunked-posts/STR-Four-Vector-Electromagnetism-and-Dynamics/en/03-maxwell-equations.md'))

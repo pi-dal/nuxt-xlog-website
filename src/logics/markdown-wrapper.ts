@@ -19,9 +19,9 @@ export function resolveMarkdownWrapperComponent(id: string, _code: string) {
 
 export function resolveMarkdownWrapperClasses(id: string, code: string) {
   if (isChunkedMarkdownSection(id))
-    return 'prose m-auto slide-enter-content'
+    return 'prose m-auto'
 
   return code.includes('@layout-full-width')
     ? ''
-    : 'prose m-auto slide-enter-content'
+    : 'prose m-auto'
 }

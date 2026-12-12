@@ -7,7 +7,13 @@ description: コード、学習、ツール、生活についてのメモ。
 lang: ja
 ---
 
-<ListPosts
+<script setup lang="ts">
+import { entries } from '~/content/content-posts.ja'
+</script>
+
+<ListContent
+  collection="posts"
+  :source-entries="entries"
   lang="ja"
   path="/ja/posts"
   title="ブログ記事"

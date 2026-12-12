@@ -7,7 +7,13 @@ description: Thoughts on code, study, tools, and whatever I am trying to underst
 lang: en
 ---
 
-<ListPosts
+<script setup lang="ts">
+import { entries } from '~/content/content-posts.en'
+</script>
+
+<ListContent
+  collection="posts"
+  :source-entries="entries"
   lang="en"
   path="/en/posts"
   title="Blog Posts"

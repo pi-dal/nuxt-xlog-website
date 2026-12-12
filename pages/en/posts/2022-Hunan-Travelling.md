@@ -9,7 +9,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="Illustration from 2022 Hunan Journey (image 1)" title="Image from 2022 Hunan Journey" loading="lazy" decoding="async">
+<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="Illustration from 2022 Hunan Journey (image 1)" title="Image from 2022 Hunan Journey" loading="eager" decoding="async">
 
 In this special summer before high school, I went to Hunan with my grandparents and embarked on a pretty interesting journey.
 

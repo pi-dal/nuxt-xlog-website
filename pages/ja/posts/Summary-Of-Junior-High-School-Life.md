@@ -11,7 +11,7 @@ tags:
   - Summary
 ---
 
-<img src="/article-assets/Summary-Of-Junior-High-School-Life/unsplash-cover.jpeg" alt="中学校生活のまとめ：2022年6月28日、高校入試が終わり、私の中学校生活が幕を閉じました。" title="2022年6月28日、高校入試が終わり、私の中学校生活が幕を閉じました。" loading="lazy" decoding="async">
+<img src="/article-assets/Summary-Of-Junior-High-School-Life/unsplash-cover.jpeg" alt="中学校生活のまとめ：2022年6月28日、高校入試が終わり、私の中学校生活が幕を閉じました。" title="2022年6月28日、高校入試が終わり、私の中学校生活が幕を閉じました。" loading="eager" decoding="async">
 
 2022年6月28日、高校入試が終わり、私の中学校生活が幕を閉じました。
 

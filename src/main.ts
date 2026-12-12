@@ -28,33 +28,37 @@ export const createApp = ViteSSG(
       if ('modelContext' in navigator)
         void import('./logics/webmcp').then(m => cleanupWebMcp = m.registerWebMcpTools())
       installRoutePrefetch(router)
-      // DevTools-only easter egg (it pulls in the full content manifest): load it once the page is idle.
+      // The console commands only load the full manifest when a reader asks for a listing.
       const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
       idle(() => void import('./logics/console-shell').then(m => m.installConsoleShell(router)))
 
-      type NProgressModule = typeof import('nprogress') & { default?: typeof import('nprogress') }
-      let progressPromise: Promise<NProgressModule> | undefined
-      let navigating = false
-
-      function startProgress() {
-        navigating = true
-        progressPromise ??= import('nprogress') as Promise<NProgressModule>
-        void progressPromise.then((m) => {
-          if (navigating)
-            (m.default ?? m).start()
-        })
+      // Most prefetched pages arrive within a frame. Avoid flashing a second animation
+      // and loading the progress library unless a navigation actually takes time.
+      let progressTimer: number | undefined
+      let progress: typeof import('nprogress') | undefined
+      function doneProgress() {
+        window.clearTimeout(progressTimer)
+        progressTimer = undefined
+        progress?.done()
+        progress = undefined
       }
 
-      function doneProgress() {
-        navigating = false
-        if (progressPromise)
-          void progressPromise.then(m => (m.default ?? m).done())
+      function startProgress() {
+        doneProgress()
+        const timer = window.setTimeout(async () => {
+          const module = await import('nprogress').catch(() => null)
+          if (module && progressTimer === timer) {
+            progress = module.default
+            progress.start()
+          }
+        }, 180)
+        progressTimer = timer
       }
 
       router.beforeEach((to, from) => {
         // The first navigation is hydration of a page that is already on screen: no progress bar
         // (starting one forces a layout of the whole document).
-        if (from.matched.length > 0)
+        if (from.matched.length > 0 && to.path !== from.path)
           startProgress()
 
         const preferredLocale = getLocaleFromPath(from.path)

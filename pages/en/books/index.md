@@ -7,7 +7,13 @@ description: Book reading notes and summaries.
 lang: en
 ---
 
-<ListBooks
+<script setup lang="ts">
+import { entries } from '~/content/content-books.en'
+</script>
+
+<ListContent
+  collection="books"
+  :source-entries="entries"
   lang="en"
   path="/en/books"
   title="Reading Notes"

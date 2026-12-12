@@ -59,22 +59,10 @@ async function withFullLayout<T>(find: () => Promise<T>): Promise<T> {
 
 let scrollRequest = 0
 
-export const scrollToRoute: RouterScrollBehavior = async (to, from, savedPosition) => {
+export const scrollToRoute: RouterScrollBehavior = async (to, _from, savedPosition) => {
   const request = ++scrollRequest
   const isCurrent = () => request === scrollRequest && new URL(to.fullPath, location.origin).href === location.href
   await nextTick()
-  if (from.matched.length && to.path !== from.path) {
-    await new Promise<void>((resolve) => {
-      let timeout: ReturnType<typeof setTimeout>
-      const finish = () => {
-        window.removeEventListener('page-rendered', finish)
-        clearTimeout(timeout)
-        resolve()
-      }
-      timeout = setTimeout(finish, 1000)
-      window.addEventListener('page-rendered', finish, { once: true })
-    })
-  }
   if (!isCurrent())
     return false
   if (savedPosition) {

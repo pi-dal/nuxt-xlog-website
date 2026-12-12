@@ -11,7 +11,7 @@ tags:
   - Summary
 ---
 
-<img src="/article-assets/Summary-Of-Junior-High-School-Life/unsplash-cover.jpeg" alt="Illustration from Summary of Junior High School Life (image 1)" title="Image from Summary of Junior High School Life" loading="lazy" decoding="async">
+<img src="/article-assets/Summary-Of-Junior-High-School-Life/unsplash-cover.jpeg" alt="Illustration from Summary of Junior High School Life (image 1)" title="Image from Summary of Junior High School Life" loading="eager" decoding="async">
 
 Today is June 28, 2022 — the day my high school entrance exam ended, and the day my junior high school life came to a close.
 

@@ -41,6 +41,11 @@ afterEach(() => {
 })
 
 describe('route scroll restoration', () => {
+  it('scrolls the mounted page without waiting for a transition or a timeout', async () => {
+    const from = { ...route(), path: '/zh/posts', matched: [{}] } as RouteLocationNormalized
+    expect(await scrollToRoute(route(), from, null)).toEqual({ top: 0 })
+  })
+
   it('waits for async content to provide enough height before restoring history position', async () => {
     const saved = { left: 0, top: 6000 }
     let settled = false

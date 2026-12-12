@@ -11,7 +11,7 @@ tags:
   - Raspberry Pi
 ---
 
-<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="ラズベリーパイでNASを構築するの画像（画像1）" title="ラズベリーパイでNASを構築するの画像" loading="lazy" decoding="async">
+<img src="/article-assets/How-To-Build-A-RPI-NAS-Server/72FCD024-BF9C-4FFB-897A-A6C38B4DDCAD.jpeg" alt="ラズベリーパイでNASを構築するの画像（画像1）" title="ラズベリーパイでNASを構築するの画像" loading="eager" decoding="async">
 
 # はじめに
 

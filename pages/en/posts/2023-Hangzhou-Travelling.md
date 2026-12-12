@@ -10,7 +10,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="Illustration from 2023 Physics Camp in Hangzhou (image 1)" title="Image from 2023 Physics Camp in Hangzhou" loading="lazy" decoding="async">
+<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="Illustration from 2023 Physics Camp in Hangzhou (image 1)" title="Image from 2023 Physics Camp in Hangzhou" loading="eager" decoding="async">
 
 The day after our provincial exam ended on July 8, our physics camp departed from the high-speed rail station. After 8 hours, we arrived in Hangzhou, beginning an 18-day journey.
 

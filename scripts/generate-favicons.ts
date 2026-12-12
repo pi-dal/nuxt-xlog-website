@@ -14,6 +14,13 @@ async function generateFavicons() {
     process.exit(1)
   }
 
+  // A tiny pre-rendered pixel portrait for the console, inlined by Vite.
+  await sharp(avatarPath)
+    .resize(28, 28)
+    .composite([{ input: Buffer.from('<svg width="28" height="28"><circle cx="14" cy="14" r="14"/></svg>'), blend: 'dest-in' }])
+    .png({ palette: true, colours: 48 })
+    .toFile(join(process.cwd(), 'src/assets/console-avatar.png'))
+
   const sizes = [
     { name: 'favicon-16x16.png', size: 16 },
     { name: 'favicon-32x32.png', size: 32 },

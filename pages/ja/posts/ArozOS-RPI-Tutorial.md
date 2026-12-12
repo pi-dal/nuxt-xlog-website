@@ -12,7 +12,7 @@ tags:
   - Web
 ---
 
-<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="ラズベリーパイでArozOSを使うガイドの画像（画像1）" title="ラズベリーパイでArozOSを使うガイドの画像" loading="lazy" decoding="async">
+<img src="/article-assets/ArozOS-RPI-Tutorial/arozos-banner.png" alt="ラズベリーパイでArozOSを使うガイドの画像（画像1）" title="ラズベリーパイでArozOSを使うガイドの画像" loading="eager" decoding="async">
 
 # なぜArozOSを選ぶのか
 

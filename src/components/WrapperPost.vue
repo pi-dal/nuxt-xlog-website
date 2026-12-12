@@ -20,7 +20,9 @@ const Toc = defineAsyncComponent(() => import('./Toc.vue'))
 const { locale, labels } = useLocale()
 const route = useRoute()
 const content = ref<HTMLDivElement>()
-const tocItems = ref<TocItemType[]>([])
+const tocItems = shallowRef<TocItemType[]>([])
+const headingSelector = 'h1, h2, h3, h4'
+const videoSelector = 'video[data-autoplay-video]'
 const siteUrl = resolveSiteUrl()
 const pageImage = computed(() => frontmatter.image || buildAbsoluteUrl(siteUrl, `/og/${frontmatter.slug}.png`))
 const pageDescription = computed(() => frontmatter.description || frontmatter.summary || '')
@@ -36,19 +38,16 @@ useHead(() => buildContentPageHead({
 }))
 
 function syncTocItems() {
-  const next = extractTocItems(content.value?.querySelectorAll('h1, h2, h3, h4') || [])
-  if (JSON.stringify(next) !== JSON.stringify(tocItems.value))
+  const next = extractTocItems(content.value?.querySelectorAll(headingSelector) || [])
+  const current = tocItems.value
+  if (next.length !== current.length || next.some(({ id, text, level }, i) => id !== current[i].id || text !== current[i].text || level !== current[i].level))
     tocItems.value = next
 }
 
-// Long articles mutate often (lazy sections, animated code); rescan at most once per frame.
-let tocSyncQueued = false
+let tocFrame = 0
 function queueTocSync() {
-  if (tocSyncQueued)
-    return
-  tocSyncQueued = true
-  requestAnimationFrame(() => {
-    tocSyncQueued = false
+  tocFrame ||= requestAnimationFrame(() => {
+    tocFrame = 0
     syncTocItems()
   })
 }
@@ -59,13 +58,8 @@ function ensureKatexStyles() {
 }
 
 let videoObserver: IntersectionObserver | undefined
-const observedVideos = new WeakSet<HTMLVideoElement>()
-
-function observeLazyVideos() {
+function observeVideo(video: HTMLVideoElement) {
   if (typeof IntersectionObserver === 'undefined')
-    return
-  const videos = content.value?.querySelectorAll<HTMLVideoElement>('video[data-autoplay-video]')
-  if (!videos?.length)
     return
   videoObserver ??= new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -85,34 +79,42 @@ function observeLazyVideos() {
     }
   }, { rootMargin: '300px 0px' })
 
-  for (const video of Array.from(videos)) {
-    if (!observedVideos.has(video)) {
-      observedVideos.add(video)
-      videoObserver.observe(video)
-    }
-  }
+  videoObserver.observe(video)
 }
 
-onMounted(() => nextTick(() => {
+onMounted(() => {
   syncTocItems()
   ensureKatexStyles()
-  observeLazyVideos()
-}))
-useMutationObserver(content, () => {
-  queueTocSync()
-  observeLazyVideos()
+  content.value?.querySelectorAll<HTMLVideoElement>(videoSelector).forEach(observeVideo)
+})
+
+// Check only the changed subtrees. Code animations never need a document-wide rescan.
+function inspectNodes(nodes: NodeList, added: boolean) {
+  const visit = (video: HTMLVideoElement) => added ? observeVideo(video) : videoObserver?.unobserve(video)
+  nodes.forEach((node) => {
+    if (!(node instanceof Element))
+      return
+    if (!tocFrame && (node.matches(headingSelector) || (node.childElementCount && node.querySelector(headingSelector))))
+      queueTocSync()
+    if (node instanceof HTMLVideoElement && node.matches(videoSelector))
+      visit(node)
+    if (node.childElementCount)
+      node.querySelectorAll<HTMLVideoElement>(videoSelector).forEach(visit)
+  })
+}
+
+useMutationObserver(content, (records) => {
+  for (const record of records) {
+    if (!tocFrame && record.target instanceof Element && record.target.closest(headingSelector))
+      queueTocSync()
+    inspectNodes(record.removedNodes, false)
+    inspectNodes(record.addedNodes, true)
+  }
 }, { childList: true, subtree: true })
 
 onBeforeUnmount(() => {
+  cancelAnimationFrame(tocFrame)
   videoObserver?.disconnect()
-  videoObserver = undefined
-})
-
-watch(() => route.fullPath, async () => {
-  await nextTick()
-  syncTocItems()
-  ensureKatexStyles()
-  observeLazyVideos()
 })
 
 const parentRoute = computed(() => getParentPath(route.path))
@@ -135,7 +137,7 @@ const discussUrl = computed(() => {
   <div>
     <div
       v-if="frontmatter.display ?? frontmatter.title"
-      class="prose m-auto mb-10 post-head slide-enter"
+      class="journal-leaf prose m-auto mb-10 post-head"
       :lang="frontmatter.lang"
       :class="[frontmatter.wrapperClass]"
     >
@@ -175,12 +177,13 @@ const discussUrl = computed(() => {
     <article
       ref="content"
       :lang="frontmatter.lang"
-      :class="[frontmatter.class]"
+      class="journal-leaf"
+      :class="frontmatter.class"
     >
       <slot />
     </article>
 
-    <div v-if="discussUrl" class="prose m-auto discuss print:hidden">
+    <div v-if="discussUrl" class="journal-leaf prose m-auto discuss print:hidden">
       <a :href="discussUrl" target="_blank" rel="noopener" class="discuss-link">
         <span i-ri-twitter-x-line aria-hidden="true" />
         {{ labels.discuss }}

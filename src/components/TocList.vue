@@ -34,7 +34,7 @@ function place() {
   if (scroller && scroller.scrollHeight > scroller.clientHeight) {
     const margin = scroller.clientHeight / 4
     if (y < scroller.scrollTop + margin || y > scroller.scrollTop + scroller.clientHeight - margin)
-      scroller.scrollTo({ top: y - scroller.clientHeight / 2, behavior: 'smooth' })
+      scroller.scrollTo({ top: y - scroller.clientHeight / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 }
 

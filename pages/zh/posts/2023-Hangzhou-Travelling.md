@@ -10,7 +10,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="2023年物竞外出培训—杭州行：在七月八号学考结束的隔天，我们物理营从高铁站出发，历经8小时来到杭州，开始了18天的杭州行。" title="在七月八号学考结束的隔天，我们物理营从高铁站出发，历经8小时来到杭州，开始了18天的杭州行。" loading="lazy" decoding="async">
+<img src="/article-assets/2023-Hangzhou-Travelling/IMG_1143.jpeg" alt="2023年物竞外出培训—杭州行：在七月八号学考结束的隔天，我们物理营从高铁站出发，历经8小时来到杭州，开始了18天的杭州行。" title="在七月八号学考结束的隔天，我们物理营从高铁站出发，历经8小时来到杭州，开始了18天的杭州行。" loading="eager" decoding="async">
 
 在七月八号学考结束的隔天，我们物理营从高铁站出发，历经8小时来到杭州，开始了18天的杭州行。
 

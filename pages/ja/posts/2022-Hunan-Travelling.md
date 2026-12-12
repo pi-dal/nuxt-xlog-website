@@ -9,7 +9,7 @@ tags:
   - Travelling
 ---
 
-<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="2022年 湖南の旅：高校入学前の特別な夏、祖父母と一緒に湖南へ行き、とても面白い旅をしました。" title="高校入学前の特別な夏、祖父母と一緒に湖南へ行き、とても面白い旅をしました。" loading="lazy" decoding="async">
+<img src="/article-assets/2022-Hunan-Travelling/AD28AB24-4BA5-4E9D-AF0D-63D3D4E13DA2.jpeg" alt="2022年 湖南の旅：高校入学前の特別な夏、祖父母と一緒に湖南へ行き、とても面白い旅をしました。" title="高校入学前の特別な夏、祖父母と一緒に湖南へ行き、とても面白い旅をしました。" loading="eager" decoding="async">
 
 高校入学前の特別な夏、祖父母と一緒に湖南へ行き、とても面白い旅をしました。
 

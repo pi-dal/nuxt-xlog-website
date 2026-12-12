@@ -10,8 +10,8 @@
  */
 import type { Router } from 'vue-router'
 import type { SupportedLocale } from './locale-routing'
+import avatar from '~/assets/console-avatar.png?inline'
 import { isPublishedContent } from '~/content/publication'
-import { siteConfig } from '~/site/config'
 import { toPlannerDate } from './content-list'
 import { getLocaleFromPath, getParentPath, hasConcreteRoute, localizeBareEntryPath } from './locale-routing'
 
@@ -150,52 +150,6 @@ const style = {
   cmd: 'font: 600 12px/1.7 ui-monospace, monospace; color: #337250;',
 }
 
-/** Draw the avatar as chunky pixel art and return a data URL (circle-masked, posterized). */
-async function pixelAvatar(src: string, grid = 28, scale = 7): Promise<string | null> {
-  try {
-    const img = new Image()
-    img.decoding = 'async'
-    img.src = src
-    await img.decode()
-
-    const small = document.createElement('canvas')
-    small.width = small.height = grid
-    const sctx = small.getContext('2d', { willReadFrequently: true })
-    if (!sctx)
-      return null
-    const side = Math.min(img.naturalWidth, img.naturalHeight)
-    sctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, grid, grid)
-
-    const data = sctx.getImageData(0, 0, grid, grid)
-    const r = grid / 2
-    for (let y = 0; y < grid; y++) {
-      for (let x = 0; x < grid; x++) {
-        const i = (y * grid + x) * 4
-        const inside = (x + 0.5 - r) ** 2 + (y + 0.5 - r) ** 2 <= r * r
-        if (!inside) {
-          data.data[i + 3] = 0
-          continue
-        }
-        for (let c = 0; c < 3; c++)
-          data.data[i + c] = Math.round(data.data[i + c] / 42.5) * 42.5
-      }
-    }
-    sctx.putImageData(data, 0, 0)
-
-    const big = document.createElement('canvas')
-    big.width = big.height = grid * scale
-    const bctx = big.getContext('2d')
-    if (!bctx)
-      return null
-    bctx.imageSmoothingEnabled = false
-    bctx.drawImage(small, 0, 0, big.width, big.height)
-    return big.toDataURL('image/png')
-  }
-  catch {
-    return null
-  }
-}
-
 function localeOf(router: Router): keyof typeof copy {
   return getLocaleFromPath(router.currentRoute.value.path) ?? 'zh'
 }
@@ -276,16 +230,9 @@ async function printList(router: Router) {
   console.groupEnd()
 }
 
-async function printBanner(router: Router) {
+function printBanner(router: Router) {
   const t = copy[localeOf(router)]
-  const avatar = await pixelAvatar(siteConfig.avatar)
-  if (avatar) {
-    const size = 196
-    console.log(
-      '%c ',
-      `font-size: 1px; padding: ${size / 2}px; line-height: ${size}px; background: url(${avatar}) no-repeat center / ${size}px ${size}px;`,
-    )
-  }
+  console.log('%c ', `font-size: 1px; padding: 98px; line-height: 196px; background: url(${avatar}) center / 196px no-repeat; image-rendering: pixelated;`)
   console.log(`%c${t.hello}\n%c${t.intro}`, style.title, style.body)
   printHelp(router)
 }

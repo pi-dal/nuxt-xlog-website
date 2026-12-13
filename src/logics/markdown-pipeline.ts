@@ -362,19 +362,23 @@ export function applyHighlightParagraphs(md: any) {
   })
 }
 
-export async function applyMarkdownPipeline(md: MarkdownPipelineTarget, options: MarkdownPipelineOptions = {}) {
-  const config = buildMarkdownPipelineConfig(options)
-
+export function applyMarkdownCallouts(md: MarkdownPipelineTarget) {
   md.core?.ruler.after('normalize', 'obsidian-callout-aliases', (state) => {
     state.src = normalizeObsidianCalloutAliases(state.src)
   })
+
+  md.use(GitHubAlerts)
+}
+
+export async function applyMarkdownPipeline(md: MarkdownPipelineTarget, options: MarkdownPipelineOptions = {}) {
+  const config = buildMarkdownPipelineConfig(options)
 
   md.use(MarkdownItKatex, config.katex)
   md.use(await MarkdownItShiki(config.shiki))
   md.use(anchor, config.anchor)
   md.use(LinkAttributes, config.linkAttributes)
   md.use(MarkdownItMagicLink, config.magicLink)
-  md.use(GitHubAlerts)
+  applyMarkdownCallouts(md)
   applyHighlightParagraphs(md)
 
   // Add lazy loading to all markdown-rendered images

@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 
-import { applyHighlightParagraphs, applyMarkdownImagePlugin, applyMarkdownPipeline, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
+import { applyHighlightParagraphs, applyMarkdownCallouts, applyMarkdownImagePlugin, buildMarkdownPipelineConfig, convertIpfsUrls } from '~/logics/markdown-pipeline'
 
 describe('markdown pipeline', () => {
   it('normalizes ipfs urls to the crossbell gateway', () => {
@@ -29,7 +29,7 @@ describe('markdown pipeline', () => {
     expect(config.shiki.transformers).toHaveLength(3)
   })
 
-  it('maps obsidian abstract callouts to supported github alerts', async () => {
+  it('maps obsidian abstract callouts to supported github alerts', () => {
     const md = new MarkdownIt({
       html: true,
       linkify: true,
@@ -37,7 +37,7 @@ describe('markdown pipeline', () => {
       quotes: '""\'\'',
     })
 
-    await applyMarkdownPipeline(md)
+    applyMarkdownCallouts(md)
 
     const html = md.render('> [!abstract] Summary\n> body\n')
 

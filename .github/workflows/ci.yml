@@ -18,5 +18,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm exec vitest run
-      - run: pnpm typecheck
+      # Vite generates the auto-import and component declarations used by vue-tsc.
       - run: pnpm build
+      - run: pnpm typecheck

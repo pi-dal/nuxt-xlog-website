@@ -70,10 +70,12 @@ The [manifest generator](scripts/generate-content-entries.ts) splits lists by co
 ```sh
 pnpm lint
 pnpm exec vitest run
-pnpm typecheck
 pnpm build
+pnpm typecheck
 pnpm preview
 ```
+
+On a fresh checkout, run the build before type checking so Vite can generate `auto-imports.d.ts` and `components.d.ts`.
 
 The build writes `dist/`, including prerendered pages, social preview images, RSS, Atom and JSON feeds, the sitemap, and `llms.txt`. To subscribe to just one collection, use the [posts feed](https://pi-dal.com/zh/blog-feed.xml) or [reading notes feed](https://pi-dal.com/zh/books-feed.xml).
 

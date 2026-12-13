@@ -5,15 +5,15 @@ import unoConfig from '../../unocss.config'
 describe('unocss extractor guards', () => {
   it('generates the notebook motion with direction, reduced-motion and interaction variants', async () => {
     const uno = await createGenerator(unoConfig)
-    const { css } = await uno.generate('motion-safe:journal-turn entry-marker nav-link', { preflights: false })
+    const { css } = await uno.generate('entry-marker nav-link', { preflights: false })
 
     expect(css).toContain('@media (prefers-reduced-motion: no-preference)')
-    expect(css).toContain('@keyframes turn-leaf')
-    expect(css).toContain('@keyframes paper-edge')
-    expect(css).toContain('animation:turn-leaf 320ms')
-    expect(css).toContain('animation:paper-edge 340ms')
-    expect(css).toContain('[data-turn=back]')
-    expect(css).toContain('--turn:-1')
+    expect(css).toContain('view-transition-name:leaf')
+    expect(css).toContain('::view-transition-new(leaf)')
+    expect(css).toContain('repeating-linear-gradient')
+    expect(css).toContain('drop-shadow(')
+    expect(css).toContain('::view-transition-old(root)')
+    expect(css).toContain('[data-turn-back]::view-transition-new(root)')
     expect(css).toContain('.group:focus-visible .entry-marker')
     expect(css).toContain('.group:hover .entry-marker')
     expect(css).toContain('.nav-link.router-link-active::after')

@@ -7,19 +7,6 @@ const { locale } = useLocale()
 useHead(() => ({ htmlAttrs: { lang: locale.value } }))
 useAnchorNavigation({ contentSelector: 'main' })
 
-const route = useRoute()
-const turn = shallowRef<'forward' | 'back'>()
-if (!import.meta.env.SSR) {
-  // History moves back on popstate. The notebook's own “cd ..” link pushes a parent URL.
-  let position = history.state?.position
-  watch(() => route.path, (path, from) => {
-    const next = history.state?.position
-    const returning = from.startsWith(`${path}/`)
-    turn.value = next < position || returning ? 'back' : 'forward'
-    position = next
-  })
-}
-
 const imageModel = ref<HTMLImageElement>()
 const imageAlt = ref<string>()
 
@@ -97,9 +84,7 @@ onKeyStroke('Escape', (e) => {
   <div class="site-frame">
     <NavBar />
     <main id="main-content" tabindex="-1" class="site-main outline-none">
-      <div :key="route.path" class="journal-page" :class="{ 'motion-safe:journal-turn': turn }" :data-turn="turn">
-        <RouterView />
-      </div>
+      <RouterView :key="$route.path" />
     </main>
     <Footer />
   </div>

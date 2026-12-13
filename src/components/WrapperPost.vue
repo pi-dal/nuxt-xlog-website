@@ -137,7 +137,7 @@ const discussUrl = computed(() => {
   <div>
     <div
       v-if="frontmatter.display ?? frontmatter.title"
-      class="journal-leaf prose m-auto mb-10 post-head"
+      class="prose m-auto mb-10 post-head"
       :lang="frontmatter.lang"
       :class="[frontmatter.wrapperClass]"
     >
@@ -177,13 +177,12 @@ const discussUrl = computed(() => {
     <article
       ref="content"
       :lang="frontmatter.lang"
-      class="journal-leaf"
       :class="frontmatter.class"
     >
       <slot />
     </article>
 
-    <div v-if="discussUrl" class="journal-leaf prose m-auto discuss print:hidden">
+    <div v-if="discussUrl" class="prose m-auto discuss print:hidden">
       <a :href="discussUrl" target="_blank" rel="noopener" class="discuss-link">
         <span i-ri-twitter-x-line aria-hidden="true" />
         {{ labels.discuss }}

@@ -1,6 +1,7 @@
 import { ViteSSG } from 'vite-ssg'
 import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
+import { installJournalTurn } from './logics/journal-turn'
 import {
   buildLocaleCookie,
   getLocaleFromCookie,
@@ -28,6 +29,7 @@ export const createApp = ViteSSG(
       if ('modelContext' in navigator)
         void import('./logics/webmcp').then(m => cleanupWebMcp = m.registerWebMcpTools())
       installRoutePrefetch(router)
+      installJournalTurn(router)
       // The console commands only load the full manifest when a reader asks for a listing.
       const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
       idle(() => void import('./logics/console-shell').then(m => m.installConsoleShell(router)))

@@ -23,6 +23,7 @@ export default defineConfig({
       ],
     },
   },
+  safelist: ['motion-safe:journal-turn'],
   blocklist: [
     candidate => candidate.startsWith('[') && candidate.endsWith(']') && !isValidArbitraryProperty(candidate),
   ],
@@ -33,23 +34,6 @@ export default defineConfig({
       pine: 'var(--c-accent)',
     },
     easing: { journal: 'var(--ease-out)' },
-    animation: {
-      keyframes: {
-        'turn-leaf': `{
-          from {
-            opacity: 0.56;
-            transform: translateX(calc(var(--turn) * min(6vw, 2rem))) rotateY(calc(var(--turn) * -18deg)) skewY(calc(var(--turn) * 0.3deg));
-          }
-        }`,
-        'paper-edge': `{
-          from { transform: translateX(calc(-50% + var(--turn) * var(--travel))) scaleX(var(--turn)) skewX(-4deg); }
-          24% { opacity: 0.48; }
-          to { transform: translateX(calc(-50% - var(--turn) * var(--travel))) scaleX(var(--turn)) skewX(2deg); opacity: 0; }
-        }`,
-      },
-      durations: { 'turn-leaf': '320ms', 'paper-edge': '340ms' },
-      timingFns: { 'turn-leaf': 'var(--ease-out)', 'paper-edge': 'cubic-bezier(0.3, 0.1, 0.2, 1)' },
-    },
     fontFamily: {
       // One text face for the whole site (self-hosted Source Serif 4 + system CJK serif).
       serif: 'var(--font-text)',
@@ -62,12 +46,14 @@ export default defineConfig({
       'bg-base': 'bg-[var(--c-bg)]',
       'color-base': 'text-[var(--c-fg)]',
       'border-base': 'border-[var(--c-line)]',
-      // The fixed TOC and the navigation stay outside the animated leaf.
+      // A transparent, named sheet supplies the two faces of the fold during navigation only.
       'journal-turn': [
-        'journal-forward data-[turn=back]:journal-reverse',
-        '[&_.journal-leaf]:animate-turn-leaf [&_.journal-leaf]:[transform-origin:var(--binding)_top]',
-        'after:content-empty after:fixed after:inset-y-0 after:left-1/2 after:z-5 after:pointer-events-none',
-        'after:w-[clamp(5rem,19vw,10rem)] after:paper-shade after:op-0 after:animate-paper-edge',
+        'after:content-empty after:fixed after:inset-0 after:pointer-events-none after:[view-transition-name:leaf]',
+        '[&::view-transition]:pointer-events-none',
+        '[&::view-transition-old(root)]:z-1! [&::view-transition-new(root)]:z-0!',
+        '[&[data-turn-back]::view-transition-new(root)]:z-2!',
+        '[&::view-transition-group(leaf)]:paper-shadow',
+        '[&::view-transition-new(leaf)]:paper-back [&::view-transition-old(leaf)]:paper-roll',
       ].join(' '),
       'nav-link': [
         'relative inline-flex items-center min-h-40px px-2 rounded-4px no-underline',
@@ -84,18 +70,24 @@ export default defineConfig({
     [/^btn-(\w+)$/, ([_, color]) => `op50 px2.5 py1 transition-all duration-200 ease-out no-underline! hover:(op100 text-${color} bg-${color}/10) border border-base! rounded`],
   ],
   rules: [
-    ['journal-forward', {
-      '--turn': '1',
-      '--binding': 'max(0px, 50% - var(--column) / 2)',
-      '--travel': 'min(52vw, 24rem)',
+    ['paper-shadow', {
+      'animation': 'none',
+      'filter': 'drop-shadow(5px 7px 12px rgb(0 16 10 / 36%)) drop-shadow(1px 2px 2px rgb(0 12 8 / 26%))',
+      'z-index': '2',
     }],
-    ['journal-reverse', {
-      '--turn': '-1',
-      '--binding': 'min(100%, 50% + var(--column) / 2)',
+    ['paper-back', {
+      'animation': 'none',
+      'transform-origin': '0 0',
+      'background': 'repeating-linear-gradient(to bottom, transparent 0 calc(1.8rem - 1px), var(--c-line) 0 1.8rem), color-mix(in oklab, var(--c-surface) 94%, var(--c-fg))',
+      'box-shadow': 'inset 0 0 0 1px var(--c-line), inset 2px -2px 0 var(--c-bg)',
     }],
-    ['paper-shade', {
-      'background': 'linear-gradient(90deg, transparent, var(--c-line) 38%, var(--c-bg) 40%, var(--c-surface) 55%, transparent)',
-      'mask-image': 'linear-gradient(transparent 7rem, black 11rem, black 88%, transparent)',
+    ['paper-roll', {
+      'animation': 'none',
+      'z-index': '1',
+      'transform-origin': '100% 85%',
+      'width': 'clamp(80px, 15vmin, 160px)',
+      'height': '170vmax',
+      'background': 'linear-gradient(to left, rgb(0 16 10 / 38%), rgb(0 16 10 / 14%) 18%, rgb(255 255 255 / 25%) 52%, transparent)',
     }],
     ['journal-ink', {
       'background': 'linear-gradient(103deg, transparent, var(--hl-ink) 0.35em, var(--hl) 1em, var(--hl) calc(100% - 0.3em), transparent) no-repeat 0 88% / 0 0.48em',

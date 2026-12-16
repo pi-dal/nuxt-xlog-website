@@ -15,7 +15,7 @@ function createSeededRandom(seed: number) {
   }
 }
 
-describe('art-plum ink-wash logic', () => {
+describe('art-plum misty ink-wash logic', () => {
   it('enables only on desktop viewports without reduced motion', () => {
     expect(shouldEnablePlum({ width: 390, reducedMotion: false })).toBe(false)
     expect(shouldEnablePlum({ width: 767, reducedMotion: false })).toBe(false)
@@ -24,47 +24,59 @@ describe('art-plum ink-wash logic', () => {
     expect(shouldEnablePlum({ width: 1440, reducedMotion: false })).toBe(true)
   })
 
-  it('composes a sparse, asymmetric ink-plum plan with tapered strokes and restrained blossoms', () => {
+  it('composes foreground ink branches, hazy background mist branches, and rich blossom clusters', () => {
     const plan = buildInkPlumPlan(1440, 900, createSeededRandom(42))
 
-    // Two opposing margin trees on wide desktop (upper-right primary + lower-left companion).
+    // Wide desktop: upper-right primary + lower-left companion.
     expect(plan.rootCount).toBe(2)
-    // Sparse ink brushwork — never a dense hairball.
-    expect(plan.segments.length).toBeGreaterThanOrEqual(45)
-    expect(plan.segments.length).toBeLessThanOrEqual(320)
 
-    const trunks = plan.segments.filter(s => s.order === 0)
-    const twigs = plan.segments.filter(s => s.order === 2)
-    expect(trunks.length).toBeGreaterThan(0)
-    expect(twigs.length).toBeGreaterThan(0)
+    const nearSegments = plan.segments.filter(s => s.layer === 'ink')
+    const mistSegments = plan.segments.filter(s => s.layer === 'mist')
+    expect(nearSegments.length).toBeGreaterThanOrEqual(80)
+    expect(nearSegments.length).toBeLessThanOrEqual(420)
+    // Misty far-plane layer provides atmospheric depth.
+    expect(mistSegments.length).toBeGreaterThanOrEqual(30)
 
-    // Primary trunk starts thicker and darker than delicate outer twigs.
+    // Main trunks taper substantially toward fine tips.
+    const trunks = nearSegments.filter(s => s.order === 0)
+    const twigs = nearSegments.filter(s => s.order >= 1)
     const maxTrunkWidth = Math.max(...trunks.map(s => s.width))
-    const avgTwigWidth = twigs.reduce((sum, s) => sum + s.width, 0) / twigs.length
-    const avgTrunkAlpha = trunks.reduce((sum, s) => sum + s.alpha, 0) / trunks.length
-    const avgTwigAlpha = twigs.reduce((sum, s) => sum + s.alpha, 0) / twigs.length
-    expect(maxTrunkWidth).toBeGreaterThan(2)
-    expect(maxTrunkWidth).toBeGreaterThan(avgTwigWidth * 2)
-    expect(avgTrunkAlpha).toBeGreaterThan(avgTwigAlpha)
+    const minTwigWidth = Math.min(...twigs.map(s => s.width))
+    expect(maxTrunkWidth).toBeGreaterThan(3)
+    expect(maxTrunkWidth).toBeGreaterThan(minTwigWidth * 3)
 
-    // Keeps the central reading corridor clear (40rem centered = 400..1040, inner corridor 480..960).
+    // Reading corridor stays clear (center 40rem = 400..1040; inner 480..960 strictly untouched).
     for (const seg of plan.segments) {
       expect(seg.x2 > 480 && seg.x2 < 960).toBe(false)
     }
 
-    // Restrained blossoms and buds scheduled after branches grow.
-    expect(plan.accents.length).toBeGreaterThanOrEqual(6)
-    expect(plan.accents.length).toBeLessThanOrEqual(28)
-    expect(plan.accents.some(a => a.kind === 'blossom')).toBe(true)
-    expect(plan.accents.some(a => a.kind === 'bud')).toBe(true)
-    expect(plan.totalOrder).toBeGreaterThan(0)
+    // Noticeable floral presence: open blossoms (large enough to read as plum flowers), side blossoms, buds, and drifting petals.
+    const openBlossoms = plan.accents.filter(a => a.kind === 'blossom')
+    const sideBlossoms = plan.accents.filter(a => a.kind === 'side-blossom')
+    const buds = plan.accents.filter(a => a.kind === 'bud')
+    const petals = plan.accents.filter(a => a.kind === 'petal')
+
+    expect(openBlossoms.length).toBeGreaterThanOrEqual(8)
+    expect(openBlossoms.length).toBeLessThanOrEqual(22)
+    expect(Math.max(...openBlossoms.map(b => b.radius))).toBeGreaterThanOrEqual(16)
+    expect(sideBlossoms.length).toBeGreaterThanOrEqual(3)
+    expect(buds.length).toBeGreaterThanOrEqual(6)
+    expect(petals.length).toBeGreaterThanOrEqual(3)
+
+    // Both left and right sprays carry foreground blossoms (neither side is left bare).
+    const inkBlossoms = openBlossoms.filter(b => b.layer === 'ink')
+    expect(inkBlossoms.some(b => b.x > 1000)).toBe(true)
+    expect(inkBlossoms.some(b => b.x < 440)).toBe(true)
+
+    // Soft atmospheric washes accompany blossom clusters.
+    expect(plan.washes.length).toBeGreaterThanOrEqual(4)
   })
 
-  it('scales down to one quiet twig on narrow desktop and empties on invalid dimensions', () => {
+  it('scales gracefully on narrow desktop and empties on invalid dimensions', () => {
     const narrow = buildInkPlumPlan(840, 900, createSeededRandom(7))
     expect(narrow.rootCount).toBe(1)
-    expect(narrow.segments.length).toBeGreaterThan(15)
-    expect(narrow.segments.length).toBeLessThanOrEqual(160)
+    expect(narrow.segments.length).toBeGreaterThan(30)
+    expect(narrow.accents.some(a => a.kind === 'blossom')).toBe(true)
 
     expect(buildInkPlumPlan(0, 900).segments).toEqual([])
     expect(buildInkPlumPlan(1440, 0).segments).toEqual([])
@@ -117,18 +129,18 @@ describe('art-plum ink-wash logic', () => {
       },
     }
 
-    recolorCanvas(ctx, 2880, 1800, 'oklch(76% 0.055 158)')
+    recolorCanvas(ctx, 2880, 1800, 'rgb(155, 194, 174)')
 
     expect(calls).toEqual([
       { op: 'save', args: [] },
       { op: 'setTransform', args: [1, 0, 0, 1, 0, 0] },
       { op: 'composite', args: ['source-in'] },
-      { op: 'fillStyle', args: ['oklch(76% 0.055 158)'] },
+      { op: 'fillStyle', args: ['rgb(155, 194, 174)'] },
       { op: 'fillRect', args: [0, 0, 2880, 1800] },
       { op: 'restore', args: [] },
-      { op: 'strokeStyle', args: ['oklch(76% 0.055 158)'] },
+      { op: 'strokeStyle', args: ['rgb(155, 194, 174)'] },
     ])
     expect(composite).toBe('source-over')
-    expect(stroke).toBe('oklch(76% 0.055 158)')
+    expect(stroke).toBe('rgb(155, 194, 174)')
   })
 })

@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
-  computePlumMaxTicks,
-  createPlumSeeds,
+  buildInkPlumPlan,
   isSignificantResize,
   polar2cart,
   recolorCanvas,
   shouldEnablePlum,
 } from '~/logics/art-plum'
 
-describe('art-plum logic', () => {
+function createSeededRandom(seed: number) {
+  let s = seed >>> 0
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 0x100000000
+  }
+}
+
+describe('art-plum ink-wash logic', () => {
   it('enables only on desktop viewports without reduced motion', () => {
     expect(shouldEnablePlum({ width: 390, reducedMotion: false })).toBe(false)
     expect(shouldEnablePlum({ width: 767, reducedMotion: false })).toBe(false)
@@ -17,39 +24,50 @@ describe('art-plum logic', () => {
     expect(shouldEnablePlum({ width: 1440, reducedMotion: false })).toBe(true)
   })
 
-  it('places seeds on opposite outer margins on wide viewports and sides-only on narrow desktop', () => {
-    const fixedMid = () => 0.5
-    const wide = createPlumSeeds(1440, 900, fixedMid)
-    expect(wide).toHaveLength(4)
+  it('composes a sparse, asymmetric ink-plum plan with tapered strokes and restrained blossoms', () => {
+    const plan = buildInkPlumPlan(1440, 900, createSeededRandom(42))
 
-    // Left and right edges grow horizontally inward.
-    expect(wide[0].x).toBeLessThan(0)
-    expect(wide[0].rad).toBe(0)
-    expect(wide[1].x).toBeGreaterThan(1440)
-    expect(wide[1].rad).toBeCloseTo(Math.PI)
+    // Two opposing margin trees on wide desktop (upper-right primary + lower-left companion).
+    expect(plan.rootCount).toBe(2)
+    // Sparse ink brushwork — never a dense hairball.
+    expect(plan.segments.length).toBeGreaterThanOrEqual(45)
+    expect(plan.segments.length).toBeLessThanOrEqual(320)
 
-    // Top and bottom seeds frame diagonally opposite outer margins, outside the central reading column (400..1040).
-    const [top, bottom] = [wide[2], wide[3]]
-    expect(top.y).toBeLessThan(0)
-    expect(top.rad).toBeCloseTo(Math.PI / 2)
-    expect(bottom.y).toBeGreaterThan(900)
-    expect(bottom.rad).toBeCloseTo(-Math.PI / 2)
+    const trunks = plan.segments.filter(s => s.order === 0)
+    const twigs = plan.segments.filter(s => s.order === 2)
+    expect(trunks.length).toBeGreaterThan(0)
+    expect(twigs.length).toBeGreaterThan(0)
 
-    const topIsLeft = top.x < 400
-    const topIsRight = top.x > 1040
-    const bottomIsLeft = bottom.x < 400
-    const bottomIsRight = bottom.x > 1040
-    expect(topIsLeft || topIsRight).toBe(true)
-    expect(bottomIsLeft || bottomIsRight).toBe(true)
-    expect(topIsLeft).toBe(!bottomIsLeft)
+    // Primary trunk starts thicker and darker than delicate outer twigs.
+    const maxTrunkWidth = Math.max(...trunks.map(s => s.width))
+    const avgTwigWidth = twigs.reduce((sum, s) => sum + s.width, 0) / twigs.length
+    const avgTrunkAlpha = trunks.reduce((sum, s) => sum + s.alpha, 0) / trunks.length
+    const avgTwigAlpha = twigs.reduce((sum, s) => sum + s.alpha, 0) / twigs.length
+    expect(maxTrunkWidth).toBeGreaterThan(2)
+    expect(maxTrunkWidth).toBeGreaterThan(avgTwigWidth * 2)
+    expect(avgTrunkAlpha).toBeGreaterThan(avgTwigAlpha)
 
-    const narrow = createPlumSeeds(800, 900, fixedMid)
-    expect(narrow).toHaveLength(2)
-    expect(narrow[0].x).toBeLessThan(0)
-    expect(narrow[1].x).toBeGreaterThan(800)
+    // Keeps the central reading corridor clear (40rem centered = 400..1040, inner corridor 480..960).
+    for (const seg of plan.segments) {
+      expect(seg.x2 > 480 && seg.x2 < 960).toBe(false)
+    }
 
-    expect(createPlumSeeds(0, 900, fixedMid)).toEqual([])
-    expect(createPlumSeeds(1440, 0, fixedMid)).toEqual([])
+    // Restrained blossoms and buds scheduled after branches grow.
+    expect(plan.accents.length).toBeGreaterThanOrEqual(6)
+    expect(plan.accents.length).toBeLessThanOrEqual(28)
+    expect(plan.accents.some(a => a.kind === 'blossom')).toBe(true)
+    expect(plan.accents.some(a => a.kind === 'bud')).toBe(true)
+    expect(plan.totalOrder).toBeGreaterThan(0)
+  })
+
+  it('scales down to one quiet twig on narrow desktop and empties on invalid dimensions', () => {
+    const narrow = buildInkPlumPlan(840, 900, createSeededRandom(7))
+    expect(narrow.rootCount).toBe(1)
+    expect(narrow.segments.length).toBeGreaterThan(15)
+    expect(narrow.segments.length).toBeLessThanOrEqual(160)
+
+    expect(buildInkPlumPlan(0, 900).segments).toEqual([])
+    expect(buildInkPlumPlan(1440, 0).segments).toEqual([])
   })
 
   it('converts polar coordinates to cartesian endpoints', () => {
@@ -66,13 +84,6 @@ describe('art-plum logic', () => {
     expect(isSignificantResize({ width: 1280, height: 800 }, { width: 1290, height: 810 })).toBe(false)
     expect(isSignificantResize({ width: 1280, height: 800 }, { width: 1320, height: 800 })).toBe(true)
     expect(isSignificantResize({ width: 1280, height: 800 }, { width: 1280, height: 840 })).toBe(true)
-  })
-
-  it('derives a frame-rate-independent tick budget so throttled tabs do not abort growth early', () => {
-    expect(computePlumMaxTicks(26000, 40)).toBe(1040)
-    expect(computePlumMaxTicks(30000, 40)).toBe(1200)
-    expect(computePlumMaxTicks(0, 40)).toBe(0)
-    expect(computePlumMaxTicks(-500, 40)).toBe(0)
   })
 
   it('recolors existing backing pixels with source-in under identity transform and restores state', () => {
@@ -106,18 +117,18 @@ describe('art-plum logic', () => {
       },
     }
 
-    recolorCanvas(ctx, 2880, 1800, 'oklch(72% 0.04 158)')
+    recolorCanvas(ctx, 2880, 1800, 'oklch(76% 0.055 158)')
 
     expect(calls).toEqual([
       { op: 'save', args: [] },
       { op: 'setTransform', args: [1, 0, 0, 1, 0, 0] },
       { op: 'composite', args: ['source-in'] },
-      { op: 'fillStyle', args: ['oklch(72% 0.04 158)'] },
+      { op: 'fillStyle', args: ['oklch(76% 0.055 158)'] },
       { op: 'fillRect', args: [0, 0, 2880, 1800] },
       { op: 'restore', args: [] },
-      { op: 'strokeStyle', args: ['oklch(72% 0.04 158)'] },
+      { op: 'strokeStyle', args: ['oklch(76% 0.055 158)'] },
     ])
     expect(composite).toBe('source-over')
-    expect(stroke).toBe('oklch(72% 0.04 158)')
+    expect(stroke).toBe('oklch(76% 0.055 158)')
   })
 })

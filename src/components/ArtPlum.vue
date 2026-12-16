@@ -1,29 +1,23 @@
 <script setup lang="ts">
+import type { InkPlumPlan, PlumAccent, PlumSegment } from '~/logics/art-plum'
 import {
-  computePlumMaxTicks,
-  createPlumSeeds,
+  buildInkPlumPlan,
   isSignificantResize,
-  polar2cart,
   recolorCanvas,
 } from '~/logics/art-plum'
 import { isDark } from '~/logics/theme'
 
 const props = withDefaults(defineProps<{
-  durationMs?: number
-  branchLength?: number
-  minBranch?: number
+  stepsPerTick?: number
 }>(), {
-  durationMs: 26000,
-  branchLength: 6,
-  minBranch: 30,
+  stepsPerTick: 0.45,
 })
 
-const r15 = Math.PI / 12
-const targetFps = 40
-const frameInterval = 1000 / targetFps
+const frameInterval = 1000 / 36
 
 const container = ref<HTMLDivElement | null>(null)
 const el = ref<HTMLCanvasElement | null>(null)
+const ready = ref(false)
 
 let activeCtx: CanvasRenderingContext2D | null = null
 let rafId = 0
@@ -31,17 +25,17 @@ let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let disposed = false
 let stopped = false
 let lastSize = { width: 0, height: 0 }
-let steps: Array<() => void> = []
-let ticks = 0
-let maxTicks = 0
+let plan: InkPlumPlan = { rootCount: 0, segments: [], accents: [], totalOrder: 0 }
+let segCursor = 0
+let accentCursor = 0
+let progressStep = 0
 let lastFrame = 0
 
-function resolveStrokeColor(): string {
-  const fallback = isDark.value ? '#8eb09e' : '#4a6658'
+function resolveInkColor(): string {
+  const fallback = isDark.value ? '#9bc2ae' : '#3a5748'
   if (!container.value)
     return fallback
-  const computed = window.getComputedStyle(container.value).color
-  return computed || fallback
+  return window.getComputedStyle(container.value).color || fallback
 }
 
 function initCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
@@ -57,6 +51,62 @@ function initCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
   return ctx
 }
 
+function drawSegment(ctx: CanvasRenderingContext2D, seg: PlumSegment, inkColor: string) {
+  ctx.save()
+  ctx.strokeStyle = inkColor
+  ctx.lineWidth = seg.width
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.globalAlpha = seg.alpha
+  ctx.beginPath()
+  ctx.moveTo(seg.x1, seg.y1)
+  ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2)
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawAccent(ctx: CanvasRenderingContext2D, accent: PlumAccent, inkColor: string) {
+  ctx.save()
+  ctx.fillStyle = inkColor
+
+  if (accent.kind === 'blossom') {
+    // Boneless ink-wash five-petal plum blossom ("没骨墨梅"): translucent petals + crisp calyx heart.
+    const petalOffset = accent.radius * 0.56
+    const petalRadius = accent.radius * 0.44
+    ctx.globalAlpha = accent.alpha * 0.42
+    for (let i = 0; i < 5; i++) {
+      const a = accent.angle + (i * Math.PI * 2) / 5
+      const px = accent.x + Math.cos(a) * petalOffset
+      const py = accent.y + Math.sin(a) * petalOffset
+      ctx.beginPath()
+      ctx.ellipse(px, py, petalRadius * 1.08, petalRadius * 0.88, a, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // Ink heart & subtle stamen specks.
+    ctx.globalAlpha = accent.alpha * 0.88
+    ctx.beginPath()
+    ctx.arc(accent.x, accent.y, Math.max(0.9, accent.radius * 0.17), 0, Math.PI * 2)
+    ctx.fill()
+    for (let i = 0; i < 3; i++) {
+      const a = accent.angle + 0.4 + (i * Math.PI * 2) / 3
+      const sx = accent.x + Math.cos(a) * (accent.radius * 0.38)
+      const sy = accent.y + Math.sin(a) * (accent.radius * 0.38)
+      ctx.beginPath()
+      ctx.arc(sx, sy, 0.55, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  else {
+    // Small ink plum bud clinging beside the twig.
+    ctx.globalAlpha = accent.alpha * 0.68
+    ctx.beginPath()
+    ctx.ellipse(accent.x, accent.y, accent.radius * 1.15, accent.radius * 0.78, accent.angle, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  ctx.restore()
+}
+
 function stopLoop() {
   if (rafId) {
     cancelAnimationFrame(rafId)
@@ -66,37 +116,36 @@ function stopLoop() {
 
 function frame(now: number) {
   rafId = 0
-  if (disposed || stopped || document.hidden)
+  if (disposed || stopped || document.hidden || !activeCtx)
     return
 
   if (now - lastFrame >= frameInterval) {
-    if (ticks >= maxTicks || !steps.length) {
-      stopped = true
-      steps = []
-      return
+    lastFrame = now
+    progressStep += props.stepsPerTick
+    const inkColor = resolveInkColor()
+
+    while (segCursor < plan.segments.length && plan.segments[segCursor].step <= progressStep) {
+      drawSegment(activeCtx, plan.segments[segCursor], inkColor)
+      segCursor += 1
     }
 
-    const prevSteps = steps
-    steps = []
-    ticks += 1
-    lastFrame = now
+    while (accentCursor < plan.accents.length && plan.accents[accentCursor].step <= progressStep) {
+      drawAccent(activeCtx, plan.accents[accentCursor], inkColor)
+      accentCursor += 1
+    }
 
-    for (const run of prevSteps) {
-      if (Math.random() < 0.5)
-        steps.push(run)
-      else
-        run()
+    if (segCursor >= plan.segments.length && accentCursor >= plan.accents.length) {
+      stopped = true
+      return
     }
   }
 
-  if (steps.length > 0 && ticks < maxTicks && !stopped)
+  if (!stopped)
     rafId = requestAnimationFrame(frame)
-  else
-    stopped = true
 }
 
 function resumeLoop() {
-  if (disposed || stopped || document.hidden || !steps.length || ticks >= maxTicks || rafId)
+  if (disposed || stopped || document.hidden || rafId)
     return
   lastFrame = performance.now()
   rafId = requestAnimationFrame(frame)
@@ -116,36 +165,12 @@ function startGrowth() {
   const ctx = initCanvas(canvas, width, height)
   activeCtx = ctx
   ctx.clearRect(0, 0, width, height)
-  ctx.lineWidth = 1
-  ctx.lineCap = 'round'
-  ctx.strokeStyle = resolveStrokeColor()
 
-  const step = (x: number, y: number, rad: number, counter = { value: 0 }) => {
-    const length = Math.random() * props.branchLength
-    counter.value += 1
-
-    const [nx, ny] = polar2cart(x, y, length, rad)
-
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(nx, ny)
-    ctx.stroke()
-
-    if (nx < -100 || nx > width + 100 || ny < -100 || ny > height + 100)
-      return
-
-    const rate = counter.value <= props.minBranch ? 0.8 : 0.5
-    if (Math.random() < rate)
-      steps.push(() => step(nx, ny, rad + Math.random() * r15, counter))
-    if (Math.random() < rate)
-      steps.push(() => step(nx, ny, rad - Math.random() * r15, counter))
-  }
-
-  const seeds = createPlumSeeds(width, height)
-  steps = seeds.map(seed => () => step(seed.x, seed.y, seed.rad))
-  ticks = 0
-  maxTicks = computePlumMaxTicks(props.durationMs, targetFps)
-  stopped = steps.length === 0 || maxTicks === 0
+  plan = buildInkPlumPlan(width, height)
+  segCursor = 0
+  accentCursor = 0
+  progressStep = 0
+  stopped = plan.segments.length === 0
 
   resumeLoop()
 }
@@ -154,7 +179,7 @@ function syncColor() {
   const canvas = el.value
   if (!canvas || !activeCtx || disposed)
     return
-  recolorCanvas(activeCtx, canvas.width, canvas.height, resolveStrokeColor())
+  recolorCanvas(activeCtx, canvas.width, canvas.height, resolveInkColor())
 }
 
 function onVisibilityChange() {
@@ -180,6 +205,10 @@ watch(isDark, syncColor, { flush: 'post' })
 
 onMounted(() => {
   startGrowth()
+  requestAnimationFrame(() => {
+    if (!disposed)
+      ready.value = true
+  })
   window.addEventListener('resize', onResize, { passive: true })
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
@@ -192,12 +221,11 @@ onUnmounted(() => {
   window.removeEventListener('resize', onResize)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   activeCtx = null
-  steps = []
 })
 </script>
 
 <template>
-  <div ref="container" class="art-plum" aria-hidden="true">
+  <div ref="container" class="art-plum" :class="{ 'is-ready': ready }" aria-hidden="true">
     <canvas ref="el" />
   </div>
 </template>
@@ -210,19 +238,24 @@ onUnmounted(() => {
   pointer-events: none;
   user-select: none;
   color: var(--c-plum);
-  opacity: var(--plum-opacity);
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
   -webkit-mask-image: radial-gradient(
-    ellipse calc(var(--column) * 0.72) 64vh at 50% 46%,
-    transparent 34%,
-    rgb(0 0 0 / 0.42) 72%,
+    ellipse calc(var(--column) * 0.58) 58vh at 50% 48%,
+    transparent 24%,
+    rgb(0 0 0 / 0.55) 70%,
     black 100%
   );
   mask-image: radial-gradient(
-    ellipse calc(var(--column) * 0.72) 64vh at 50% 46%,
-    transparent 34%,
-    rgb(0 0 0 / 0.42) 72%,
+    ellipse calc(var(--column) * 0.58) 58vh at 50% 48%,
+    transparent 24%,
+    rgb(0 0 0 / 0.55) 70%,
     black 100%
   );
+}
+
+.art-plum.is-ready {
+  opacity: var(--plum-opacity);
 }
 
 @media print {

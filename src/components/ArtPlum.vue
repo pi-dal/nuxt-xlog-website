@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { InkPlumPlan, PlumAccent, PlumSegment, PlumWash } from '~/logics/art-plum'
+import type { InkPlumPlan, PlumAccent, PlumSegment } from '~/logics/art-plum'
 import {
   buildInkPlumPlan,
   isSignificantResize,
@@ -10,44 +10,47 @@ import { isDark } from '~/logics/theme'
 const props = withDefaults(defineProps<{
   stepsPerTick?: number
 }>(), {
-  stepsPerTick: 0.72,
+  stepsPerTick: 0.65,
 })
 
 const frameInterval = 1000 / 36
 
 const container = ref<HTMLDivElement | null>(null)
-const mistCanvasRef = ref<HTMLCanvasElement | null>(null)
-const inkCanvasRef = ref<HTMLCanvasElement | null>(null)
+const el = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 
-let mistCtx: CanvasRenderingContext2D | null = null
-let inkCtx: CanvasRenderingContext2D | null = null
+let activeCtx: CanvasRenderingContext2D | null = null
 let inkRgb: [number, number, number] = [56, 84, 68]
 let rafId = 0
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let disposed = false
 let stopped = false
 let lastSize = { width: 0, height: 0 }
-let plan: InkPlumPlan = { rootCount: 0, segments: [], accents: [], washes: [], totalOrder: 0 }
-let washCursor = 0
+let plan: InkPlumPlan = { rootCount: 0, segments: [], accents: [], totalOrder: 0 }
 let segCursor = 0
 let accentCursor = 0
 let progressStep = 0
 let lastFrame = 0
+
+interface ScheduledDraw {
+  step: number
+  draw: (ctx: CanvasRenderingContext2D) => void
+}
+let accentDraws: ScheduledDraw[] = []
 
 function rgba(alpha: number): string {
   return `rgba(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]}, ${Math.max(0, Math.min(1, alpha))})`
 }
 
 function refreshInkRgb() {
-  const fallback = isDark.value ? '#a5cab6' : '#375344'
+  const fallback = isDark.value ? '#a8cdba' : '#355243'
   const raw = container.value ? (window.getComputedStyle(container.value).color || fallback) : fallback
   const probe = document.createElement('canvas')
   probe.width = 1
   probe.height = 1
   const pctx = probe.getContext('2d')
   if (!pctx) {
-    inkRgb = isDark.value ? [165, 202, 182] : [55, 83, 68]
+    inkRgb = isDark.value ? [168, 205, 186] : [53, 82, 67]
     return
   }
   pctx.fillStyle = fallback
@@ -70,38 +73,10 @@ function initCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
   return ctx
 }
 
-function drawWash(ctx: CanvasRenderingContext2D, wash: PlumWash) {
-  // Broad silky elliptical ink-mist band ("云气氤氲"), never a hard circular smudge.
-  ctx.save()
-  ctx.translate(wash.x, wash.y)
-  ctx.rotate(wash.angle)
-  ctx.scale(1, wash.ry / wash.rx)
-  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, wash.rx)
-  grad.addColorStop(0, rgba(wash.alpha))
-  grad.addColorStop(0.5, rgba(wash.alpha * 0.45))
-  grad.addColorStop(1, rgba(0))
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.arc(0, 0, wash.rx, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-}
-
 function drawSegment(ctx: CanvasRenderingContext2D, seg: PlumSegment) {
   ctx.save()
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-
-  // Soft xuan-paper ink bleed envelope under foreground calligraphic brushwork.
-  if (seg.layer === 'ink') {
-    ctx.strokeStyle = rgba(seg.alpha * 0.2)
-    ctx.lineWidth = seg.width * 1.9
-    ctx.beginPath()
-    ctx.moveTo(seg.x1, seg.y1)
-    ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2)
-    ctx.stroke()
-  }
-
   ctx.strokeStyle = rgba(seg.alpha)
   ctx.lineWidth = seg.width
   ctx.beginPath()
@@ -111,154 +86,264 @@ function drawSegment(ctx: CanvasRenderingContext2D, seg: PlumSegment) {
   ctx.restore()
 }
 
-function drawWashPetal(
+/**
+ * Song-dynasty baimiao ("白描冰绡") obovate plum petal:
+ * smooth C1 rounded dome, translucent ice-silk interior glow, hair-fine veins & silky contour.
+ */
+function drawBaimiaoPetal(
   ctx: CanvasRenderingContext2D,
-  px: number,
-  py: number,
-  rx: number,
-  ry: number,
+  cx: number,
+  cy: number,
+  clawOffset: number,
+  length: number,
+  halfWidth: number,
   angle: number,
   alpha: number,
+  withVeins: boolean,
 ) {
   ctx.save()
-  ctx.translate(px, py)
+  ctx.translate(cx, cy)
   ctx.rotate(angle)
+  ctx.translate(clawOffset, 0)
 
-  // Boneless watercolor ink-wash petal ("没骨晕染"): soft feathered wash, no cartoon outline.
-  const rMax = Math.max(rx, ry) * 1.08
-  const grad = ctx.createRadialGradient(-rx * 0.16, 0, rx * 0.04, 0, 0, rMax)
-  grad.addColorStop(0, rgba(alpha * 0.12))
-  grad.addColorStop(0.45, rgba(alpha * 0.36))
-  grad.addColorStop(0.76, rgba(alpha * 0.44))
-  grad.addColorStop(1, rgba(0))
+  const traceContour = () => {
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.bezierCurveTo(length * 0.16, -halfWidth * 0.88, length, -halfWidth * 0.94, length, 0)
+    ctx.bezierCurveTo(length, halfWidth * 0.94, length * 0.16, halfWidth * 0.88, 0, 0)
+    ctx.closePath()
+  }
 
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
+  // Whisper-light translucent silk glow near the petal base (zero muddy smudges).
+  const fillGrad = ctx.createRadialGradient(length * 0.12, 0, 0, length * 0.45, 0, length * 0.95)
+  fillGrad.addColorStop(0, rgba(alpha * 0.13))
+  fillGrad.addColorStop(0.5, rgba(alpha * 0.05))
+  fillGrad.addColorStop(1, rgba(alpha * 0.015))
+  traceContour()
+  ctx.fillStyle = fillGrad
   ctx.fill()
 
-  // Soft secondary inner ink lobe for organic sumi-e petal depth.
-  const innerGrad = ctx.createRadialGradient(rx * 0.18, 0, 0, rx * 0.15, 0, rx * 0.72)
-  innerGrad.addColorStop(0, rgba(alpha * 0.24))
-  innerGrad.addColorStop(0.7, rgba(alpha * 0.14))
-  innerGrad.addColorStop(1, rgba(0))
-  ctx.fillStyle = innerGrad
+  // Hair-fine botanical petal veins radiating softly inside the translucent dome.
+  if (withVeins) {
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = rgba(alpha * 0.18)
+    ctx.lineWidth = 0.35
+    ctx.beginPath()
+    ctx.moveTo(length * 0.08, 0)
+    ctx.lineTo(length * 0.68, 0)
+    ctx.stroke()
+
+    ctx.strokeStyle = rgba(alpha * 0.14)
+    ctx.lineWidth = 0.3
+    for (const sign of [-1, 1]) {
+      ctx.beginPath()
+      ctx.moveTo(length * 0.12, sign * halfWidth * 0.08)
+      ctx.quadraticCurveTo(length * 0.44, sign * halfWidth * 0.34, length * 0.72, sign * halfWidth * 0.36)
+      ctx.stroke()
+    }
+  }
+
+  // Silky fine-line contour fading gently toward the outer dome ("游丝描").
+  const strokeGrad = ctx.createLinearGradient(0, 0, length, 0)
+  strokeGrad.addColorStop(0, rgba(alpha * 0.68))
+  strokeGrad.addColorStop(0.65, rgba(alpha * 0.5))
+  strokeGrad.addColorStop(1, rgba(alpha * 0.36))
+  traceContour()
+  ctx.strokeStyle = strokeGrad
+  ctx.lineWidth = 0.78
+  ctx.lineJoin = 'round'
+  ctx.stroke()
+
+  ctx.restore()
+}
+
+function drawHeroHeart(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
+  ctx.save()
+  ctx.translate(accent.x, accent.y)
+
+  // Delicate five-dot calyx ring nestled at the luminous heart.
+  for (let i = 0; i < 5; i++) {
+    const a = accent.angle + 0.31 + (i * Math.PI * 2) / 5
+    const x = Math.cos(a) * (accent.radius * 0.11)
+    const y = Math.sin(a) * (accent.radius * 0.11)
+    ctx.fillStyle = rgba(accent.alpha * 0.48)
+    ctx.beginPath()
+    ctx.arc(x, y, 0.9, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // Quiet cosmos of 13 curved hair-fine stamens ("一花一世界").
+  const stamenCount = 13
+  for (let s = 0; s < stamenCount; s++) {
+    const isOuter = s % 2 === 0
+    const sa = accent.angle + (s * Math.PI * 2) / stamenCount + Math.sin(accent.seed * 17 + s * 1.9) * 0.1
+    const len = accent.radius * (isOuter ? 0.5 + (s % 3) * 0.04 : 0.34 + (s % 3) * 0.03)
+    const curve = Math.sin(accent.seed * 9 + s) * 0.18
+    const sx = Math.cos(sa) * (accent.radius * 0.09)
+    const sy = Math.sin(sa) * (accent.radius * 0.09)
+    const mx = Math.cos(sa + curve) * (len * 0.56)
+    const my = Math.sin(sa + curve) * (len * 0.56)
+    const ex = Math.cos(sa) * len
+    const ey = Math.sin(sa) * len
+
+    ctx.strokeStyle = rgba(accent.alpha * 0.48)
+    ctx.lineWidth = 0.45
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(sx, sy)
+    ctx.quadraticCurveTo(mx, my, ex, ey)
+    ctx.stroke()
+
+    ctx.save()
+    ctx.translate(ex, ey)
+    ctx.rotate(sa + Math.PI / 2)
+    ctx.fillStyle = rgba(accent.alpha * 0.86)
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 1.05, 0.65, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  // Tiny poised central pistil.
+  const pa = accent.angle - 0.5
+  ctx.strokeStyle = rgba(accent.alpha * 0.62)
+  ctx.lineWidth = 0.55
   ctx.beginPath()
-  ctx.ellipse(rx * 0.14, 0, rx * 0.68, ry * 0.66, 0, 0, Math.PI * 2)
+  ctx.moveTo(0, 0)
+  ctx.quadraticCurveTo(Math.cos(pa + 0.25) * 4, Math.sin(pa + 0.25) * 4, Math.cos(pa) * 7.5, Math.sin(pa) * 7.5)
+  ctx.stroke()
+  ctx.fillStyle = rgba(accent.alpha * 0.78)
+  ctx.beginPath()
+  ctx.arc(Math.cos(pa) * 7.5, Math.sin(pa) * 7.5, 0.85, 0, Math.PI * 2)
   ctx.fill()
 
   ctx.restore()
 }
 
-function drawAccent(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
+function drawSideBlossom(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
   ctx.save()
 
-  if (accent.kind === 'blossom') {
-    // Five plump, gently overlapping cupped plum petals hugging a luminous open heart.
-    const petalOffset = accent.radius * 0.42
-    const baseRx = accent.radius * 0.5
-    const baseRy = accent.radius * 0.46
-
-    for (let i = 0; i < 5; i++) {
-      const jitter = Math.sin(accent.seed * 31.7 + i * 2.3) * 0.09
-      const sizeScale = 0.92 + Math.cos(accent.seed * 19.3 + i * 1.7) * 0.1
-      const a = accent.angle + (i * Math.PI * 2) / 5 + jitter
-      const px = accent.x + Math.cos(a) * petalOffset
-      const py = accent.y + Math.sin(a) * petalOffset
-      drawWashPetal(ctx, px, py, baseRx * sizeScale, baseRy * sizeScale, a, accent.alpha)
-    }
-
-    // Crisp calligraphic center & radiating ink stamens ("点蕊") on the foreground ink layer.
-    if (accent.layer === 'ink') {
-      // Tiny five-dot calyx heart shadow.
-      for (let k = 0; k < 5; k++) {
-        const ka = accent.angle + 0.31 + (k * Math.PI * 2) / 5
-        const kx = accent.x + Math.cos(ka) * (accent.radius * 0.11)
-        const ky = accent.y + Math.sin(ka) * (accent.radius * 0.11)
-        ctx.fillStyle = rgba(accent.alpha * 0.55)
-        ctx.beginPath()
-        ctx.arc(kx, ky, Math.max(0.85, accent.radius * 0.07), 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      // 8 delicate hair-fine stamens radiating into the luminous petal bowl.
-      const stamenCount = 8
-      for (let s = 0; s < stamenCount; s++) {
-        const sa = accent.angle + 0.25 + (s * Math.PI * 2) / stamenCount + Math.sin(accent.seed * 13 + s) * 0.16
-        const len = accent.radius * (0.36 + ((s * 5 + Math.round(accent.seed * 10)) % 4) * 0.065)
-        const sx = accent.x + Math.cos(sa) * (accent.radius * 0.1)
-        const sy = accent.y + Math.sin(sa) * (accent.radius * 0.1)
-        const mx = accent.x + Math.cos(sa + 0.14) * (len * 0.56)
-        const my = accent.y + Math.sin(sa + 0.14) * (len * 0.56)
-        const ex = accent.x + Math.cos(sa) * len
-        const ey = accent.y + Math.sin(sa) * len
-
-        ctx.strokeStyle = rgba(accent.alpha * 0.52)
-        ctx.lineWidth = 0.65
-        ctx.beginPath()
-        ctx.moveTo(sx, sy)
-        ctx.quadraticCurveTo(mx, my, ex, ey)
-        ctx.stroke()
-
-        ctx.fillStyle = rgba(accent.alpha * 0.92)
-        ctx.beginPath()
-        ctx.arc(ex, ey, 1.15, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
+  // Three delicate overlapping baimiao petals fanning from a fine-line calyx cup.
+  const fan = [
+    { da: -0.58, scale: 0.84 },
+    { da: 0.58, scale: 0.84 },
+    { da: 0, scale: 1.0 },
+  ]
+  for (const p of fan) {
+    drawBaimiaoPetal(
+      ctx,
+      accent.x,
+      accent.y,
+      accent.radius * 0.08,
+      accent.radius * 0.92 * p.scale,
+      accent.radius * 0.46 * p.scale,
+      accent.angle + p.da,
+      accent.alpha * 0.92,
+      true,
+    )
   }
-  else if (accent.kind === 'side-blossom') {
-    // Half-open tilted plum blossom ("侧梅"): 4 overlapping cupped petals + dark calyx cup + peeking stamens.
-    const fanAngles = [-0.62, -0.2, 0.2, 0.62]
-    for (let i = 0; i < fanAngles.length; i++) {
-      const a = accent.angle + fanAngles[i]
-      const dist = accent.radius * (i === 1 || i === 2 ? 0.44 : 0.36)
-      const px = accent.x + Math.cos(a) * dist
-      const py = accent.y + Math.sin(a) * dist
-      drawWashPetal(ctx, px, py, accent.radius * 0.48, accent.radius * 0.38, a, accent.alpha * 0.95)
-    }
 
-    const cx = accent.x - Math.cos(accent.angle) * (accent.radius * 0.16)
-    const cy = accent.y - Math.sin(accent.angle) * (accent.radius * 0.16)
-    ctx.fillStyle = rgba(accent.alpha * 0.68)
+  // Crisp fine-line calyx sepals embracing the base.
+  ctx.translate(accent.x, accent.y)
+  ctx.rotate(accent.angle)
+  ctx.fillStyle = rgba(accent.alpha * 0.64)
+  ctx.beginPath()
+  ctx.moveTo(-2.5, 0)
+  ctx.quadraticCurveTo(1, -4.2, 4.5, -3.2)
+  ctx.quadraticCurveTo(2.5, 0, 4.5, 3.2)
+  ctx.quadraticCurveTo(1, 4.2, -2.5, 0)
+  ctx.closePath()
+  ctx.fill()
+
+  // Delicate stamens peeking gracefully forward.
+  for (let s = -2; s <= 2; s++) {
+    const sa = s * 0.17
+    const len = accent.radius * (0.64 + (Math.abs(s) % 2) * 0.1)
+    const ex = Math.cos(sa) * len
+    const ey = Math.sin(sa) * len
+    ctx.strokeStyle = rgba(accent.alpha * 0.45)
+    ctx.lineWidth = 0.42
     ctx.beginPath()
-    ctx.ellipse(cx, cy, accent.radius * 0.2, accent.radius * 0.3, accent.angle, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.moveTo(2, 0)
+    ctx.lineTo(ex, ey)
+    ctx.stroke()
 
-    for (let s = -2; s <= 2; s++) {
-      const sa = accent.angle + s * 0.18
-      const len = accent.radius * (0.58 + (Math.abs(s) % 2) * 0.12)
-      const ex = accent.x + Math.cos(sa) * len
-      const ey = accent.y + Math.sin(sa) * len
-      ctx.strokeStyle = rgba(accent.alpha * 0.48)
-      ctx.lineWidth = 0.55
-      ctx.beginPath()
-      ctx.moveTo(accent.x, accent.y)
-      ctx.lineTo(ex, ey)
-      ctx.stroke()
-
-      ctx.fillStyle = rgba(accent.alpha * 0.88)
-      ctx.beginPath()
-      ctx.arc(ex, ey, 0.95, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  }
-  else if (accent.kind === 'bud') {
-    // Plump soft-wash plum bud cradled inside a dark calyx cup.
-    drawWashPetal(ctx, accent.x, accent.y, accent.radius * 1.15, accent.radius * 0.92, accent.angle, accent.alpha * 1.05)
-    const bx = accent.x - Math.cos(accent.angle) * (accent.radius * 0.62)
-    const by = accent.y - Math.sin(accent.angle) * (accent.radius * 0.62)
-    ctx.fillStyle = rgba(accent.alpha * 0.78)
+    ctx.fillStyle = rgba(accent.alpha * 0.82)
     ctx.beginPath()
-    ctx.ellipse(bx, by, accent.radius * 0.44, accent.radius * 0.6, accent.angle, 0, Math.PI * 2)
+    ctx.arc(ex, ey, 0.78, 0, Math.PI * 2)
     ctx.fill()
-  }
-  else {
-    // Soft drifting fallen plum petal.
-    drawWashPetal(ctx, accent.x, accent.y, accent.radius * 1.05, accent.radius * 0.78, accent.angle, accent.alpha * 0.85)
   }
 
   ctx.restore()
+}
+
+function drawBud(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
+  ctx.save()
+  // Hair-fine pedicel stalk attaching bud cleanly to the branch.
+  if (accent.anchorX != null && accent.anchorY != null) {
+    ctx.strokeStyle = rgba(accent.alpha * 0.56)
+    ctx.lineWidth = 0.55
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(accent.anchorX, accent.anchorY)
+    ctx.lineTo(accent.x, accent.y)
+    ctx.stroke()
+  }
+
+  // Translucent pointed-oval baimiao bud + tiny calyx cup.
+  drawBaimiaoPetal(ctx, accent.x, accent.y, 0, accent.radius * 1.45, accent.radius * 0.68, accent.angle, accent.alpha, false)
+
+  ctx.translate(accent.x, accent.y)
+  ctx.rotate(accent.angle)
+  ctx.fillStyle = rgba(accent.alpha * 0.68)
+  ctx.beginPath()
+  ctx.moveTo(-1, 0)
+  ctx.quadraticCurveTo(1.5, -accent.radius * 0.52, accent.radius * 0.48, -accent.radius * 0.36)
+  ctx.quadraticCurveTo(accent.radius * 0.28, 0, accent.radius * 0.48, accent.radius * 0.36)
+  ctx.quadraticCurveTo(1.5, accent.radius * 0.52, -1, 0)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
+function compileAccentDraws(accents: PlumAccent[]): ScheduledDraw[] {
+  const list: ScheduledDraw[] = []
+  for (const accent of accents) {
+    if (accent.kind === 'hero-blossom') {
+      // Unfold the single focal flower petal by petal, then bloom its stamen cosmos.
+      for (let i = 0; i < 5; i++) {
+        const jitter = Math.sin(accent.seed * 29.3 + i * 2.1) * 0.06
+        const sizeScale = 0.94 + Math.cos(accent.seed * 17.7 + i * 1.5) * 0.07
+        const petalAngle = accent.angle + (i * Math.PI * 2) / 5 + jitter
+        list.push({
+          step: accent.step + i * 2,
+          draw: ctx => drawBaimiaoPetal(
+            ctx,
+            accent.x,
+            accent.y,
+            accent.radius * 0.14,
+            accent.radius * 0.88 * sizeScale,
+            accent.radius * 0.56 * sizeScale,
+            petalAngle,
+            accent.alpha,
+            true,
+          ),
+        })
+      }
+      list.push({
+        step: accent.step + 11,
+        draw: ctx => drawHeroHeart(ctx, accent),
+      })
+    }
+    else if (accent.kind === 'side-blossom') {
+      list.push({ step: accent.step, draw: ctx => drawSideBlossom(ctx, accent) })
+    }
+    else {
+      list.push({ step: accent.step, draw: ctx => drawBud(ctx, accent) })
+    }
+  }
+  list.sort((a, b) => a.step - b.step)
+  return list
 }
 
 function stopLoop() {
@@ -270,35 +355,24 @@ function stopLoop() {
 
 function frame(now: number) {
   rafId = 0
-  if (disposed || stopped || document.hidden || !mistCtx || !inkCtx)
+  if (disposed || stopped || document.hidden || !activeCtx)
     return
 
   if (now - lastFrame >= frameInterval) {
     lastFrame = now
     progressStep += props.stepsPerTick
 
-    while (washCursor < plan.washes.length && plan.washes[washCursor].step <= progressStep) {
-      drawWash(mistCtx, plan.washes[washCursor])
-      washCursor += 1
-    }
-
     while (segCursor < plan.segments.length && plan.segments[segCursor].step <= progressStep) {
-      const seg = plan.segments[segCursor]
-      drawSegment(seg.layer === 'mist' ? mistCtx : inkCtx, seg)
+      drawSegment(activeCtx, plan.segments[segCursor])
       segCursor += 1
     }
 
-    while (accentCursor < plan.accents.length && plan.accents[accentCursor].step <= progressStep) {
-      const accent = plan.accents[accentCursor]
-      drawAccent(accent.layer === 'mist' ? mistCtx : inkCtx, accent)
+    while (accentCursor < accentDraws.length && accentDraws[accentCursor].step <= progressStep) {
+      accentDraws[accentCursor].draw(activeCtx)
       accentCursor += 1
     }
 
-    if (
-      washCursor >= plan.washes.length
-      && segCursor >= plan.segments.length
-      && accentCursor >= plan.accents.length
-    ) {
+    if (segCursor >= plan.segments.length && accentCursor >= accentDraws.length) {
       stopped = true
       return
     }
@@ -316,9 +390,8 @@ function resumeLoop() {
 }
 
 function startGrowth() {
-  const mistCanvas = mistCanvasRef.value
-  const inkCanvas = inkCanvasRef.value
-  if (!mistCanvas || !inkCanvas || disposed)
+  const canvas = el.value
+  if (!canvas || disposed)
     return
 
   stopLoop()
@@ -328,13 +401,11 @@ function startGrowth() {
   lastSize = { width, height }
 
   refreshInkRgb()
-  mistCtx = initCanvas(mistCanvas, width, height)
-  inkCtx = initCanvas(inkCanvas, width, height)
-  mistCtx.clearRect(0, 0, width, height)
-  inkCtx.clearRect(0, 0, width, height)
+  activeCtx = initCanvas(canvas, width, height)
+  activeCtx.clearRect(0, 0, width, height)
 
   plan = buildInkPlumPlan(width, height)
-  washCursor = 0
+  accentDraws = compileAccentDraws(plan.accents)
   segCursor = 0
   accentCursor = 0
   progressStep = 0
@@ -344,14 +415,11 @@ function startGrowth() {
 }
 
 function syncColor() {
-  const mistCanvas = mistCanvasRef.value
-  const inkCanvas = inkCanvasRef.value
-  if (!mistCanvas || !inkCanvas || !mistCtx || !inkCtx || disposed)
+  const canvas = el.value
+  if (!canvas || !activeCtx || disposed)
     return
   refreshInkRgb()
-  const solid = `rgb(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]})`
-  recolorCanvas(mistCtx, mistCanvas.width, mistCanvas.height, solid)
-  recolorCanvas(inkCtx, inkCanvas.width, inkCanvas.height, solid)
+  recolorCanvas(activeCtx, canvas.width, canvas.height, `rgb(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]})`)
 }
 
 function onVisibilityChange() {
@@ -392,15 +460,13 @@ onUnmounted(() => {
     clearTimeout(resizeTimer)
   window.removeEventListener('resize', onResize)
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  mistCtx = null
-  inkCtx = null
+  activeCtx = null
 })
 </script>
 
 <template>
   <div ref="container" class="art-plum" :class="{ 'is-ready': ready }" aria-hidden="true">
-    <canvas ref="mistCanvasRef" class="plum-layer plum-mist" />
-    <canvas ref="inkCanvasRef" class="plum-layer plum-ink" />
+    <canvas ref="el" />
   </div>
 </template>
 
@@ -417,32 +483,19 @@ onUnmounted(() => {
   -webkit-mask-image: radial-gradient(
     ellipse calc(var(--column) * 0.56) 56vh at 50% 48%,
     transparent 20%,
-    rgb(0 0 0 / 0.52) 68%,
+    rgb(0 0 0 / 0.56) 66%,
     black 100%
   );
   mask-image: radial-gradient(
     ellipse calc(var(--column) * 0.56) 56vh at 50% 48%,
     transparent 20%,
-    rgb(0 0 0 / 0.52) 68%,
+    rgb(0 0 0 / 0.56) 66%,
     black 100%
   );
 }
 
 .art-plum.is-ready {
   opacity: var(--plum-opacity);
-}
-
-.plum-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.plum-mist {
-  filter: blur(7.5px);
-}
-
-.plum-ink {
-  filter: blur(0.65px);
 }
 
 @media print {

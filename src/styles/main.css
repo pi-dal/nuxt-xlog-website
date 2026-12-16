@@ -20,9 +20,9 @@
   /* Marker: translucent green, darker where the chisel tip lands and lifts */
   --hl: oklch(92% 0.05 152 / 0.6);
   --hl-ink: oklch(87% 0.065 152 / 0.75);
-  /* Quiet ink-wash plum tone for the desktop margin canvas */
-  --c-plum: oklch(34% 0.045 158);
-  --plum-opacity: 0.42;
+  /* Quiet fine-line plum ink for the desktop margin canvas */
+  --c-plum: oklch(34% 0.05 158);
+  --plum-opacity: 0.56;
   --c-scrollbar: oklch(87% 0.01 155);
   --c-scrollbar-hover: oklch(74% 0.012 155);
 
@@ -52,8 +52,8 @@ html.dark {
   --c-sat: oklch(74% 0.05 215);
   --hl: oklch(58% 0.08 155 / 0.3);
   --hl-ink: oklch(60% 0.09 155 / 0.42);
-  --c-plum: oklch(80% 0.048 158);
-  --plum-opacity: 0.44;
+  --c-plum: oklch(80% 0.052 158);
+  --plum-opacity: 0.54;
   --c-scrollbar: oklch(31% 0.012 165);
   --c-scrollbar-hover: oklch(42% 0.014 165);
   color-scheme: dark;

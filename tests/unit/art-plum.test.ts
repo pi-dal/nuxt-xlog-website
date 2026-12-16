@@ -15,7 +15,7 @@ function createSeededRandom(seed: number) {
   }
 }
 
-describe('art-plum misty ink-wash logic', () => {
+describe('art-plum fine-line baimiao logic', () => {
   it('enables only on desktop viewports without reduced motion', () => {
     expect(shouldEnablePlum({ width: 390, reducedMotion: false })).toBe(false)
     expect(shouldEnablePlum({ width: 767, reducedMotion: false })).toBe(false)
@@ -24,59 +24,45 @@ describe('art-plum misty ink-wash logic', () => {
     expect(shouldEnablePlum({ width: 1440, reducedMotion: false })).toBe(true)
   })
 
-  it('composes foreground ink branches, hazy background mist branches, and rich blossom clusters', () => {
+  it('composes a slender, uncluttered branch framing one focal hero blossom with fine-line restraint', () => {
     const plan = buildInkPlumPlan(1440, 900, createSeededRandom(42))
 
-    // Wide desktop: upper-right primary + lower-left companion.
     expect(plan.rootCount).toBe(2)
+    // Slender hair-fine branches: never heavy thick trunks or dense tangles.
+    expect(plan.segments.length).toBeGreaterThanOrEqual(55)
+    expect(plan.segments.length).toBeLessThanOrEqual(240)
+    expect(Math.max(...plan.segments.map(s => s.width))).toBeLessThanOrEqual(2.2)
+    expect(Math.min(...plan.segments.map(s => s.width))).toBeLessThanOrEqual(0.55)
 
-    const nearSegments = plan.segments.filter(s => s.layer === 'ink')
-    const mistSegments = plan.segments.filter(s => s.layer === 'mist')
-    expect(nearSegments.length).toBeGreaterThanOrEqual(80)
-    expect(nearSegments.length).toBeLessThanOrEqual(420)
-    // Misty far-plane layer provides atmospheric depth.
-    expect(mistSegments.length).toBeGreaterThanOrEqual(30)
-
-    // Main trunks taper substantially toward fine tips.
-    const trunks = nearSegments.filter(s => s.order === 0)
-    const twigs = nearSegments.filter(s => s.order >= 1)
-    const maxTrunkWidth = Math.max(...trunks.map(s => s.width))
-    const minTwigWidth = Math.min(...twigs.map(s => s.width))
-    expect(maxTrunkWidth).toBeGreaterThan(3)
-    expect(maxTrunkWidth).toBeGreaterThan(minTwigWidth * 3)
+    // Includes both foreground fine ink and a faint distant shadow twig for airy depth without blotches.
+    expect(plan.segments.some(s => s.alpha >= 0.55)).toBe(true)
+    expect(plan.segments.some(s => s.alpha <= 0.28)).toBe(true)
 
     // Reading corridor stays clear (center 40rem = 400..1040; inner 480..960 strictly untouched).
     for (const seg of plan.segments) {
       expect(seg.x2 > 480 && seg.x2 < 960).toBe(false)
     }
 
-    // Noticeable floral presence: open blossoms (large enough to read as plum flowers), side blossoms, buds, and drifting petals.
-    const openBlossoms = plan.accents.filter(a => a.kind === 'blossom')
+    // "One flower, one world": one large intricate focal hero blossom, plus minimal restrained companions.
+    const heroBlossoms = plan.accents.filter(a => a.kind === 'hero-blossom')
     const sideBlossoms = plan.accents.filter(a => a.kind === 'side-blossom')
     const buds = plan.accents.filter(a => a.kind === 'bud')
-    const petals = plan.accents.filter(a => a.kind === 'petal')
 
-    expect(openBlossoms.length).toBeGreaterThanOrEqual(8)
-    expect(openBlossoms.length).toBeLessThanOrEqual(22)
-    expect(Math.max(...openBlossoms.map(b => b.radius))).toBeGreaterThanOrEqual(16)
-    expect(sideBlossoms.length).toBeGreaterThanOrEqual(3)
-    expect(buds.length).toBeGreaterThanOrEqual(6)
-    expect(petals.length).toBeGreaterThanOrEqual(3)
-
-    // Both left and right sprays carry foreground blossoms (neither side is left bare).
-    const inkBlossoms = openBlossoms.filter(b => b.layer === 'ink')
-    expect(inkBlossoms.some(b => b.x > 1000)).toBe(true)
-    expect(inkBlossoms.some(b => b.x < 440)).toBe(true)
-
-    // Soft atmospheric washes accompany blossom clusters.
-    expect(plan.washes.length).toBeGreaterThanOrEqual(4)
+    expect(heroBlossoms).toHaveLength(1)
+    expect(heroBlossoms[0].radius).toBeGreaterThanOrEqual(24)
+    expect(heroBlossoms[0].x).toBeGreaterThan(1020)
+    expect(sideBlossoms.length).toBeGreaterThanOrEqual(1)
+    expect(sideBlossoms.length).toBeLessThanOrEqual(3)
+    expect(buds.length).toBeGreaterThanOrEqual(2)
+    expect(buds.length).toBeLessThanOrEqual(6)
+    expect(plan.accents.length).toBeLessThanOrEqual(12)
   })
 
-  it('scales gracefully on narrow desktop and empties on invalid dimensions', () => {
+  it('scales cleanly to one slender upper-right spray on narrow desktop and empties on invalid dimensions', () => {
     const narrow = buildInkPlumPlan(840, 900, createSeededRandom(7))
     expect(narrow.rootCount).toBe(1)
-    expect(narrow.segments.length).toBeGreaterThan(30)
-    expect(narrow.accents.some(a => a.kind === 'blossom')).toBe(true)
+    expect(narrow.accents.filter(a => a.kind === 'hero-blossom')).toHaveLength(1)
+    expect(narrow.segments.length).toBeGreaterThan(20)
 
     expect(buildInkPlumPlan(0, 900).segments).toEqual([])
     expect(buildInkPlumPlan(1440, 0).segments).toEqual([])

@@ -20,10 +20,13 @@ describe('global performance guards', () => {
     expect(viteConfig).toContain('await applyMarkdownPipeline(md)')
   })
 
-  it('keeps decorative canvas animation out of the app shell', () => {
+  it('defers the decorative plum canvas behind async idle loading and desktop/motion gates', () => {
     const appShell = readFileSync(resolve(rootDir, 'src/App.vue'), 'utf-8')
 
-    expect(appShell).not.toContain('ArtPlum')
+    expect(appShell).not.toMatch(/import\s+ArtPlum\s+from/)
+    expect(appShell).toContain('defineAsyncComponent(() => import(\'./components/ArtPlum.vue\'))')
+    expect(appShell).toContain('requestIdleCallback')
+    expect(appShell).toContain('shouldEnablePlum')
   })
 
   it('hydrates prerendered HTML instead of re-rendering it', () => {

@@ -19,7 +19,6 @@ export default defineConfig({
     pipeline: {
       exclude: [
         /src\/components\/(?:slides|shiki|qrcode|quansync|photos|icons)\//,
-        /src\/components\/ArtPlum\.vue$/,
       ],
     },
   },

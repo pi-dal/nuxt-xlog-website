@@ -1,125 +1,127 @@
-<script setup lang='ts'>
-import type { Fn } from '@vueuse/core'
-import { usePreferredReducedMotion } from '@vueuse/core'
+<script setup lang="ts">
+import {
+  computePlumMaxTicks,
+  createPlumSeeds,
+  isSignificantResize,
+  polar2cart,
+  recolorCanvas,
+} from '~/logics/art-plum'
+import { isDark } from '~/logics/theme'
 
-// Props for mode-based control
 const props = withDefaults(defineProps<{
-  mode?: 'ambient' | 'subtle' | 'static'
   durationMs?: number
-  seedCount?: number
-  strokeOpacity?: number
-  dotOpacity?: number
+  branchLength?: number
+  minBranch?: number
 }>(), {
-  mode: 'ambient',
-  durationMs: 30000,
-  seedCount: 4,
-  strokeOpacity: 0.15,
-  dotOpacity: 0.3,
+  durationMs: 26000,
+  branchLength: 6,
+  minBranch: 30,
 })
-const r180 = Math.PI
-const r90 = Math.PI / 2
+
 const r15 = Math.PI / 12
+const targetFps = 40
+const frameInterval = 1000 / targetFps
 
+const container = ref<HTMLDivElement | null>(null)
 const el = ref<HTMLCanvasElement | null>(null)
-const { random } = Math
-const size = reactive(useWindowSize())
-const start = ref<Fn>(() => {})
-const stopped = ref(false)
-const startTime = ref(0)
 
-const reducedMotion = usePreferredReducedMotion()
-const isReduced = computed(() => reducedMotion.value === 'reduce')
-const isStatic = computed(() => props.mode === 'static')
+let activeCtx: CanvasRenderingContext2D | null = null
+let rafId = 0
+let resizeTimer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
+let stopped = false
+let lastSize = { width: 0, height: 0 }
+let steps: Array<() => void> = []
+let ticks = 0
+let maxTicks = 0
+let lastFrame = 0
 
-const color = computed(() => {
-  const alpha = props.strokeOpacity
-  const hex = Math.round(alpha * 255).toString(16).padStart(2, '0')
-  return `#888888${hex}`
-})
+function resolveStrokeColor(): string {
+  const fallback = isDark.value ? '#8eb09e' : '#4a6658'
+  if (!container.value)
+    return fallback
+  const computed = window.getComputedStyle(container.value).color
+  return computed || fallback
+}
 
-const dotColor = computed(() => {
-  const alpha = props.dotOpacity
-  const hex = Math.round(alpha * 255).toString(16).padStart(2, '0')
-  return `#888888${hex}`
-})
-
-const MIN_BRANCH = 30
-const len = ref(6)
-
-function initCanvas(canvas: HTMLCanvasElement, width = 400, height = 400, _dpi?: number) {
+function initCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
   const ctx = canvas.getContext('2d')!
-  const dpr = window.devicePixelRatio || 1
-  // @ts-expect-error vendor
-  const bsr = ctx.webkitBackingStorePixelRatio || ctx.mozBackingStorePixelRatio || ctx.msBackingStorePixelRatio || ctx.oBackingStorePixelRatio || ctx.backingStorePixelRatio || 1
-  const dpi = _dpi || dpr / bsr
+  const dpi = Math.min(window.devicePixelRatio || 1, 2)
 
   canvas.style.width = `${width}px`
   canvas.style.height = `${height}px`
-  canvas.width = dpi * width
-  canvas.height = dpi * height
-  ctx.scale(dpi, dpi)
+  canvas.width = Math.round(dpi * width)
+  canvas.height = Math.round(dpi * height)
+  ctx.setTransform(dpi, 0, 0, dpi, 0, 0)
 
-  return { ctx, dpi }
+  return ctx
 }
 
-function polar2cart(x = 0, y = 0, r = 0, theta = 0) {
-  const dx = r * Math.cos(theta)
-  const dy = r * Math.sin(theta)
-  return [x + dx, y + dy]
+function stopLoop() {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
 }
 
-// Watch for resize — debounce, reinit + restart
-const resizeTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
-let controls: ReturnType<typeof useRafFn> | null = null
-let canvasRef: HTMLCanvasElement | null = null
+function frame(now: number) {
+  rafId = 0
+  if (disposed || stopped || document.hidden)
+    return
 
-watch(
-  () => [size.width, size.height],
-  () => {
-    if (resizeTimeout.value)
-      clearTimeout(resizeTimeout.value)
-    resizeTimeout.value = setTimeout(() => {
-      if (canvasRef && !isReduced.value) {
-        // Re-init with current dimensions — uses current size.width/height, not captured
-        initAnimation(canvasRef, size.width, size.height)
-        if (!isStatic.value)
-          start.value()
-      }
-    }, 300)
-  },
-  { flush: 'post' },
-)
+  if (now - lastFrame >= frameInterval) {
+    if (ticks >= maxTicks || !steps.length) {
+      stopped = true
+      steps = []
+      return
+    }
 
-function drawBackgroundDots(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = dotColor.value
-  const spacing = 20
-  const dotSize = 1
-  for (let x = spacing; x < w; x += spacing) {
-    for (let y = spacing; y < h; y += spacing) {
-      ctx.beginPath()
-      ctx.arc(x, y, dotSize, 0, 2 * Math.PI)
-      ctx.fill()
+    const prevSteps = steps
+    steps = []
+    ticks += 1
+    lastFrame = now
+
+    for (const run of prevSteps) {
+      if (Math.random() < 0.5)
+        steps.push(run)
+      else
+        run()
     }
   }
+
+  if (steps.length > 0 && ticks < maxTicks && !stopped)
+    rafId = requestAnimationFrame(frame)
+  else
+    stopped = true
 }
 
-function initAnimation(canvas: HTMLCanvasElement, w: number, h: number) {
-  // Stop any existing RAF before reinitializing
-  controls?.pause()
-
-  const { ctx } = initCanvas(canvas, w, h)
-
-  // Static mode: draw background dots only, no RAF, no branching
-  if (isStatic.value) {
-    drawBackgroundDots(ctx, w, h)
+function resumeLoop() {
+  if (disposed || stopped || document.hidden || !steps.length || ticks >= maxTicks || rafId)
     return
-  }
+  lastFrame = performance.now()
+  rafId = requestAnimationFrame(frame)
+}
 
-  let steps: Fn[] = []
-  let prevSteps: Fn[] = []
+function startGrowth() {
+  const canvas = el.value
+  if (!canvas || disposed)
+    return
 
-  const step = (x: number, y: number, rad: number, counter: { value: number } = { value: 0 }) => {
-    const length = random() * len.value
+  stopLoop()
+
+  const width = window.innerWidth
+  const height = window.innerHeight
+  lastSize = { width, height }
+
+  const ctx = initCanvas(canvas, width, height)
+  activeCtx = ctx
+  ctx.clearRect(0, 0, width, height)
+  ctx.lineWidth = 1
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = resolveStrokeColor()
+
+  const step = (x: number, y: number, rad: number, counter = { value: 0 }) => {
+    const length = Math.random() * props.branchLength
     counter.value += 1
 
     const [nx, ny] = polar2cart(x, y, length, rad)
@@ -129,115 +131,103 @@ function initAnimation(canvas: HTMLCanvasElement, w: number, h: number) {
     ctx.lineTo(nx, ny)
     ctx.stroke()
 
-    const rad1 = rad + random() * r15
-    const rad2 = rad - random() * r15
-
-    if (nx < -100 || nx > w + 100 || ny < -100 || ny > h + 100)
+    if (nx < -100 || nx > width + 100 || ny < -100 || ny > height + 100)
       return
 
-    const rate = counter.value <= MIN_BRANCH ? 0.8 : 0.5
-
-    if (random() < rate)
-      steps.push(() => step(nx, ny, rad1, counter))
-    if (random() < rate)
-      steps.push(() => step(nx, ny, rad2, counter))
+    const rate = counter.value <= props.minBranch ? 0.8 : 0.5
+    if (Math.random() < rate)
+      steps.push(() => step(nx, ny, rad + Math.random() * r15, counter))
+    if (Math.random() < rate)
+      steps.push(() => step(nx, ny, rad - Math.random() * r15, counter))
   }
 
-  let lastTime = performance.now()
-  const interval = 1000 / 40
+  const seeds = createPlumSeeds(width, height)
+  steps = seeds.map(seed => () => step(seed.x, seed.y, seed.rad))
+  ticks = 0
+  maxTicks = computePlumMaxTicks(props.durationMs, targetFps)
+  stopped = steps.length === 0 || maxTicks === 0
 
-  const frame = () => {
-    const currentTime = performance.now()
-    const elapsed = currentTime - startTime.value
-
-    if (elapsed >= props.durationMs) {
-      controls?.pause()
-      stopped.value = true
-      return
-    }
-
-    if (currentTime - lastTime < interval)
-      return
-
-    prevSteps = steps
-    steps = []
-    lastTime = currentTime
-
-    if (!prevSteps.length) {
-      controls?.pause()
-      stopped.value = true
-      return
-    }
-
-    prevSteps.forEach((i) => {
-      if (random() < 0.5)
-        steps.push(i)
-      else
-        i()
-    })
-  }
-
-  controls = useRafFn(frame, { immediate: false })
-
-  const randomMiddle = () => random() * 0.6 + 0.2
-
-  const fullStart = () => {
-    controls?.pause()
-    ctx.clearRect(0, 0, w, h)
-    drawBackgroundDots(ctx, w, h)
-    ctx.lineWidth = 1
-    ctx.strokeStyle = color.value
-    prevSteps = []
-    steps = [
-      () => step(randomMiddle() * w, -5, r90),
-      () => step(randomMiddle() * w, h + 5, -r90),
-      () => step(-5, randomMiddle() * h, 0),
-      () => step(w + 5, randomMiddle() * h, r180),
-    ]
-    const effectiveSeeds = size.width < 768
-      ? Math.min(props.seedCount, 2)
-      : props.seedCount
-    steps = steps.slice(0, effectiveSeeds)
-
-    startTime.value = performance.now()
-    lastTime = performance.now()
-    controls?.resume()
-    stopped.value = false
-  }
-
-  start.value = fullStart
+  resumeLoop()
 }
 
-onMounted(async () => {
-  if (isReduced.value)
+function syncColor() {
+  const canvas = el.value
+  if (!canvas || !activeCtx || disposed)
     return
+  recolorCanvas(activeCtx, canvas.width, canvas.height, resolveStrokeColor())
+}
 
-  const canvas = el.value!
-  canvasRef = canvas
-  initAnimation(canvas, size.width, size.height)
+function onVisibilityChange() {
+  if (document.hidden)
+    stopLoop()
+  else
+    resumeLoop()
+}
 
-  // Start animation after a short delay (only for non-static modes)
-  setTimeout(() => {
-    if (!isReduced.value && !isStatic.value)
-      start.value()
+function onResize() {
+  if (resizeTimer)
+    clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    if (disposed)
+      return
+    const nextSize = { width: window.innerWidth, height: window.innerHeight }
+    if (isSignificantResize(lastSize, nextSize))
+      startGrowth()
   }, 300)
+}
+
+watch(isDark, syncColor, { flush: 'post' })
+
+onMounted(() => {
+  startGrowth()
+  window.addEventListener('resize', onResize, { passive: true })
+  document.addEventListener('visibilitychange', onVisibilityChange)
 })
 
 onUnmounted(() => {
-  controls?.pause()
-  controls = null
+  disposed = true
+  stopLoop()
+  if (resizeTimer)
+    clearTimeout(resizeTimer)
+  window.removeEventListener('resize', onResize)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  activeCtx = null
+  steps = []
 })
-
-const mask = computed(() => 'radial-gradient(circle, transparent, black);')
 </script>
 
 <template>
-  <div
-    v-if="!isReduced"
-    class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden"
-    style="z-index: -1"
-    :style="`mask-image: ${mask};--webkit-mask-image: ${mask};`"
-  >
-    <canvas ref="el" width="400" height="400" />
+  <div ref="container" class="art-plum" aria-hidden="true">
+    <canvas ref="el" />
   </div>
 </template>
+
+<style scoped>
+.art-plum {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  color: var(--c-plum);
+  opacity: var(--plum-opacity);
+  -webkit-mask-image: radial-gradient(
+    ellipse calc(var(--column) * 0.72) 64vh at 50% 46%,
+    transparent 34%,
+    rgb(0 0 0 / 0.42) 72%,
+    black 100%
+  );
+  mask-image: radial-gradient(
+    ellipse calc(var(--column) * 0.72) 64vh at 50% 46%,
+    transparent 34%,
+    rgb(0 0 0 / 0.42) 72%,
+    black 100%
+  );
+}
+
+@media print {
+  .art-plum {
+    display: none;
+  }
+}
+</style>

@@ -2,10 +2,51 @@
 import { useHead } from '@unhead/vue'
 import { useAnchorNavigation } from '~/composables/useAnchorNavigation'
 import { useLocale } from '~/composables/useLocale'
+import { PLUM_MIN_DESKTOP_WIDTH, shouldEnablePlum } from '~/logics/art-plum'
 
 const { locale } = useLocale()
 useHead(() => ({ htmlAttrs: { lang: locale.value } }))
 useAnchorNavigation({ contentSelector: 'main' })
+
+const ArtPlum = defineAsyncComponent(() => import('./components/ArtPlum.vue'))
+const showPlum = ref(false)
+let cancelPlumIdle: (() => void) | undefined
+let plumCleanup: (() => void) | undefined
+
+onMounted(() => {
+  const desktopQuery = window.matchMedia(`(min-width: ${PLUM_MIN_DESKTOP_WIDTH}px)`)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const updatePlum = () => {
+    showPlum.value = shouldEnablePlum({
+      width: window.innerWidth,
+      reducedMotion: reducedMotion.matches,
+    })
+  }
+
+  const start = () => {
+    updatePlum()
+    desktopQuery.addEventListener('change', updatePlum)
+    reducedMotion.addEventListener('change', updatePlum)
+    plumCleanup = () => {
+      desktopQuery.removeEventListener('change', updatePlum)
+      reducedMotion.removeEventListener('change', updatePlum)
+    }
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const idleId = window.requestIdleCallback(start, { timeout: 1500 })
+    cancelPlumIdle = () => window.cancelIdleCallback(idleId)
+  }
+  else {
+    const timer = window.setTimeout(start, 150)
+    cancelPlumIdle = () => window.clearTimeout(timer)
+  }
+})
+
+onUnmounted(() => {
+  cancelPlumIdle?.()
+  plumCleanup?.()
+})
 
 const imageModel = ref<HTMLImageElement>()
 const imageAlt = ref<string>()
@@ -81,6 +122,7 @@ onKeyStroke('Escape', (e) => {
 
 <template>
   <a href="#main-content" class="skip-link">Skip to content</a>
+  <ArtPlum v-if="showPlum" />
   <div class="site-frame">
     <NavBar />
     <main id="main-content" tabindex="-1" class="site-main outline-none">
@@ -101,6 +143,8 @@ onKeyStroke('Escape', (e) => {
 
 <style scoped>
 .site-frame {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;

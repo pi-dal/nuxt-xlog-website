@@ -7,36 +7,59 @@ export interface ViewportSize {
   height: number
 }
 
-export interface PlumSegment {
-  x1: number
-  y1: number
-  cx: number
-  cy: number
-  x2: number
-  y2: number
+export interface BambooInternodeSpec {
+  length: number
   width: number
   alpha: number
-  order: 0 | 1 | 2
-  step: number
+  bend: number
+  startStep: number
+  duration: number
 }
 
-export interface PlumAccent {
-  kind: 'hero-blossom' | 'side-blossom' | 'bud'
+export interface BambooLeafSpec {
+  twigJointIndex: number
+  relAngle: number
+  length: number
+  halfWidth: number
+  arch: number
+  alpha: number
+  startStep: number
+  duration: number
+  flutterPhase: number
+}
+
+export interface BambooTwigSegmentSpec {
+  length: number
+  width: number
+  alpha: number
+  bend: number
+  startStep: number
+  duration: number
+}
+
+export interface BambooTwigSpec {
+  jointIndex: number
+  forkAngle: number
+  segments: BambooTwigSegmentSpec[]
+  leaves: BambooLeafSpec[]
+}
+
+export interface BambooCulmSpec {
+  side: 'left' | 'right'
   x: number
   y: number
-  anchorX?: number
-  anchorY?: number
-  radius: number
-  angle: number
-  alpha: number
-  step: number
-  seed: number
+  baseAngle: number
+  alphaStart: number
+  flex: number
+  phase: number
+  internodes: BambooInternodeSpec[]
+  twigs: BambooTwigSpec[]
 }
 
-export interface InkPlumPlan {
-  rootCount: number
-  segments: PlumSegment[]
-  accents: PlumAccent[]
+export interface InkBambooPlan {
+  windDir: -1 | 1
+  culms: BambooCulmSpec[]
+  leafCount: number
   totalOrder: number
 }
 
@@ -73,37 +96,42 @@ export function recolorCanvas(ctx: RecolorContext, width: number, height: number
   ctx.strokeStyle = color
 }
 
-interface SlenderBranchSpec {
+/**
+ * Multi-harmonic non-periodic breeze wave in [-1, 1]:
+ * calm lulls punctuated by soft, unhurried gusts rather than robotic pendulum motion.
+ */
+export function sampleBreeze(timeSec: number, phase = 0): number {
+  const slow = Math.sin(timeSec * 0.42 + phase)
+  const gust = Math.sin(timeSec * 0.89 + phase * 1.7 + 1.1)
+  const whisper = Math.sin(timeSec * 1.63 + phase * 0.6 + 2.4)
+  return slow * 0.52 + gust * 0.33 + whisper * 0.15
+}
+
+interface CulmBuilderInput {
+  side: 'left' | 'right'
   x: number
   y: number
-  angle: number
-  length: number
+  baseAngle: number
+  targetTopY: number
   widthStart: number
   widthEnd: number
   alphaStart: number
   alphaEnd: number
-  order: 0 | 1 | 2
+  lean: number
   startStep: number
-  side: 'left' | 'right'
-  sweep: number
+  leafDensity: 'full' | 'light' | 'distant'
 }
 
-interface BranchTrace {
-  points: Array<{ x: number, y: number, angle: number, step: number }>
-  endStep: number
-}
-
-export function buildInkPlumPlan(
+export function buildInkBambooPlan(
   width: number,
   height: number,
   random: () => number = Math.random,
-): InkPlumPlan {
+): InkBambooPlan {
   if (width <= 0 || height <= 0)
-    return { rootCount: 0, segments: [], accents: [], totalOrder: 0 }
+    return { windDir: -1, culms: [], leafCount: 0, totalOrder: 0 }
 
-  const segments: PlumSegment[] = []
-  const accents: PlumAccent[] = []
   const between = (min: number, max: number) => min + random() * (max - min)
+  const windDir: -1 | 1 = random() < 0.5 ? -1 : 1
 
   // Keep the centered 40rem reading column clear (inner 480px strictly untouched).
   const corridorHalf = Math.min(240, width * 0.34)
@@ -113,319 +141,307 @@ export function buildInkPlumPlan(
 
   const inProtectedCorridor = (x: number, side: 'left' | 'right') => {
     if (side === 'right')
-      return x <= rightCorridorEdge + 18
-    return x >= leftCorridorEdge - 18
+      return x <= rightCorridorEdge + 26
+    return x >= leftCorridorEdge - 26
   }
 
-  function traceBranch(spec: SlenderBranchSpec): BranchTrace {
-    const segLen = spec.order === 0 ? 8.5 : 7.5
-    const segCount = Math.max(6, Math.round(spec.length / segLen))
-    const points: BranchTrace['points'] = []
+  let leafCount = 0
+  let totalOrder = 0
 
-    let x = spec.x
-    let y = spec.y
-    let angle = spec.angle
-    let step = spec.startStep
-    const phase = between(0, Math.PI * 0.45)
+  function createClusterLeaves(
+    twigJointIndex: number,
+    anchorX: number,
+    twigAngle: number,
+    side: 'left' | 'right',
+    baseAlpha: number,
+    startStep: number,
+    scale: number,
+    pattern: 'ren' | 'ge' | 'jie',
+  ): BambooLeafSpec[] {
+    const out: BambooLeafSpec[] = []
+    if (inProtectedCorridor(anchorX, side))
+      return out
 
-    for (let i = 0; i < segCount; i++) {
-      const t = i / segCount
-      const curveDelta = (spec.sweep / segCount) * Math.cos(t * Math.PI * 1.1 + phase)
-      angle += curveDelta + between(-0.018, 0.018)
+    // Drooping bamboo leaves gently echo the scene's breeze direction.
+    const breezeAngle = Math.PI * 0.5 + windDir * between(0.24, 0.44) + between(-0.12, 0.12)
+    const relBase = breezeAngle - twigAngle
 
-      if (spec.side === 'right' && x < rightCorridorEdge + 90)
-        angle += angle > Math.PI ? -0.045 : 0.045
-      if (spec.side === 'left' && x > leftCorridorEdge - 90)
-        angle += angle > 0 ? 0.045 : -0.045
+    const specs: Array<{ da: number, lenScale: number, alphaMul: number }> = pattern === 'jie'
+      ? [
+          { da: -0.56, lenScale: 0.72, alphaMul: 0.74 },
+          { da: -0.22, lenScale: 0.94, alphaMul: 0.92 },
+          { da: 0.06, lenScale: 1.08, alphaMul: 1.04 },
+          { da: 0.36, lenScale: 0.88, alphaMul: 0.84 },
+          { da: 0.64, lenScale: 0.66, alphaMul: 0.68 },
+        ]
+      : pattern === 'ge'
+        ? [
+            { da: -0.38, lenScale: 0.86, alphaMul: 0.8 },
+            { da: 0.02, lenScale: 1.04, alphaMul: 1.02 },
+            { da: 0.4, lenScale: 0.82, alphaMul: 0.86 },
+          ]
+        : [
+            { da: -0.22, lenScale: 0.94, alphaMul: 0.96 },
+            { da: 0.28, lenScale: 0.8, alphaMul: 0.78 },
+          ]
 
-      const len = segLen * between(0.92, 1.08)
-      const [nx, ny] = polar2cart(x, y, len, angle)
-      if (inProtectedCorridor(nx, spec.side) || ny < -24 || ny > height + 24)
+    const baseLen = between(38, 54) * scale
+    const archSign = windDir
+
+    specs.forEach((s, idx) => {
+      const len = baseLen * s.lenScale * between(0.9, 1.1)
+      const relAngle = relBase + s.da + between(-0.07, 0.07)
+      const worldAngle = twigAngle + relAngle
+      const [tipX] = polar2cart(anchorX, 0, len, worldAngle)
+      if (inProtectedCorridor(tipX, side))
+        return
+
+      const step = startStep + idx * 1.3
+      const duration = 2.4
+      if (step + duration > totalOrder)
+        totalOrder = step + duration
+
+      leafCount += 1
+      out.push({
+        twigJointIndex,
+        relAngle,
+        length: len,
+        halfWidth: len * between(0.105, 0.132),
+        arch: archSign * len * between(0.08, 0.16),
+        alpha: Math.min(0.92, baseAlpha * s.alphaMul),
+        startStep: step,
+        duration,
+        flutterPhase: between(0, Math.PI * 2),
+      })
+    })
+
+    return out
+  }
+
+  function buildCulm(input: CulmBuilderInput): BambooCulmSpec {
+    const internodes: BambooInternodeSpec[] = []
+    const twigs: BambooTwigSpec[] = []
+
+    const totalRise = Math.max(120, input.y - input.targetTopY)
+    const count = Math.max(4, Math.min(11, Math.round(totalRise / between(64, 80))))
+    let simX = input.x
+    let simY = input.y
+    let simAngle = input.baseAngle
+    let step = input.startStep
+    let sideSign = random() < 0.5 ? -1 : 1
+
+    for (let i = 0; i < count; i++) {
+      const t = i / count
+      const rhythm = 0.76 + 0.36 * Math.sin(t * Math.PI)
+      const segLen = (totalRise / count) * rhythm * between(0.9, 1.1)
+      const bend = (input.lean / count) * (0.65 + t * 0.85) + between(-0.022, 0.022)
+      const nextAngle = simAngle + bend
+      const [nx, ny] = polar2cart(simX, simY, segLen, nextAngle)
+
+      if (inProtectedCorridor(nx, input.side) || ny < 22)
         break
 
-      const [cx, cy] = polar2cart(x, y, len * 0.5, angle - curveDelta * 0.35)
-      const w = spec.widthStart + (spec.widthEnd - spec.widthStart) * (t ** 0.72)
-      const alpha = spec.alphaStart + (spec.alphaEnd - spec.alphaStart) * t
+      const w = Math.max(0.65, input.widthStart + (input.widthEnd - input.widthStart) * (t ** 0.85))
+      const alpha = input.alphaStart + (input.alphaEnd - input.alphaStart) * t
+      const duration = 3.2
 
-      segments.push({
-        x1: x,
-        y1: y,
-        cx,
-        cy,
-        x2: nx,
-        y2: ny,
-        width: Math.max(0.35, w),
+      internodes.push({
+        length: segLen,
+        width: w,
         alpha,
-        order: spec.order,
-        step,
+        bend,
+        startStep: step,
+        duration,
       })
 
-      points.push({ x: nx, y: ny, angle, step })
-      x = nx
-      y = ny
-      step += 1
-    }
+      const jointIdx = internodes.length - 1
+      const jointDoneStep = step + duration
+      if (jointDoneStep > totalOrder)
+        totalOrder = jointDoneStep
 
-    return { points, endStep: step }
-  }
+      // Sprout twigs stochastically along upper/mid joints ("下空上茂").
+      const minLeafJoint = Math.floor(count * (input.leafDensity === 'full' ? between(0.28, 0.4) : between(0.4, 0.52)))
+      const isCrown = i === count - 1
+      const sproutChance = input.leafDensity === 'full' ? 0.72 : input.leafDensity === 'light' ? 0.52 : 0.42
 
-  const pickPoint = (trace: BranchTrace, frac: number) => {
-    if (!trace.points.length)
-      return null
-    const idx = Math.max(0, Math.min(trace.points.length - 1, Math.round(frac * (trace.points.length - 1))))
-    return trace.points[idx]
-  }
+      if ((i >= minLeafJoint && random() < sproutChance) || isCrown) {
+        const branchCount = !isCrown && input.leafDensity === 'full' && random() < 0.25 ? 2 : 1
+        for (let b = 0; b < branchCount; b++) {
+          const forkAngle = sideSign * between(0.42, 0.76)
+          sideSign = -sideSign
 
-  let totalOrder = 0
-  let rootCount = 0
+          const isInward = (input.side === 'right' && forkAngle < 0) || (input.side === 'left' && forkAngle > 0)
+          const maxLen = isCrown
+            ? Math.min(sideMargin * 0.2, 46)
+            : isInward
+              ? Math.min(sideMargin * 0.36, 86)
+              : Math.min(sideMargin * 0.25, 64)
+          const twigTotalLen = between(maxLen * 0.52, maxLen)
+          const segsCount = twigTotalLen > 52 ? 3 : 2
+          const twigSegs: BambooTwigSegmentSpec[] = []
+          const twigLeaves: BambooLeafSpec[] = []
 
-  // 1. Upper-right whisper shadow twig (airy depth via faint hairline, zero blurry blobs).
-  const rightRootY = height * between(0.16, 0.24)
-  const mainLen = Math.min(Math.max(120, sideMargin * 0.86), 310)
-  const shadowMain = traceBranch({
-    x: width + 4,
-    y: rightRootY + between(18, 34),
-    angle: Math.PI - between(0.24, 0.36),
-    length: mainLen * 0.92,
-    widthStart: 0.85,
-    widthEnd: 0.35,
-    alphaStart: 0.22,
-    alphaEnd: 0.08,
-    order: 0,
-    startStep: 0,
-    side: 'right',
-    sweep: -0.42,
-  })
-  totalOrder = Math.max(totalOrder, shadowMain.endStep)
+          let tx = nx
+          let ty = ny
+          let ta = nextAngle + forkAngle
+          let tStep = jointDoneStep + 0.8 + b * 1.2
+          const leafScale = input.leafDensity === 'distant' ? between(0.78, 0.92) : between(0.84, 1.12)
 
-  // 2. Upper-right primary slender bough ("疏瘦如丝").
-  const mainTrace = traceBranch({
-    x: width + 4,
-    y: rightRootY,
-    angle: Math.PI - between(0.14, 0.24),
-    length: mainLen,
-    widthStart: width >= PLUM_WIDE_WIDTH ? 1.75 : 1.45,
-    widthEnd: 0.42,
-    alphaStart: 0.78,
-    alphaEnd: 0.45,
-    order: 0,
-    startStep: 2,
-    side: 'right',
-    sweep: 0.56,
-  })
-  totalOrder = Math.max(totalOrder, mainTrace.endStep)
-  rootCount += 1
+          for (let j = 0; j < segsCount; j++) {
+            const tLen = (twigTotalLen / segsCount) * between(0.86, 1.14)
+            const tBend = j === 0 ? 0 : between(-0.14, 0.14)
+            const [tnx, tny] = polar2cart(tx, ty, tLen, ta + tBend)
+            if (inProtectedCorridor(tnx, input.side) || tny < 14 || tny > height - 14)
+              break
 
-  // Upper airy upward shoot ("冲天细梢") carrying 1-2 tiny buds.
-  const upperFork = pickPoint(mainTrace, 0.34)
-  if (upperFork) {
-    const upperTwig = traceBranch({
-      x: upperFork.x,
-      y: upperFork.y,
-      angle: upperFork.angle + between(0.45, 0.65),
-      length: Math.min(mainLen * 0.54, sideMargin * 0.55),
-      widthStart: 0.92,
-      widthEnd: 0.36,
-      alphaStart: 0.62,
-      alphaEnd: 0.3,
-      order: 1,
-      startStep: upperFork.step + 1,
-      side: 'right',
-      sweep: -0.35,
-    })
-    totalOrder = Math.max(totalOrder, upperTwig.endStep)
+            const tDur = 1.8
+            twigSegs.push({
+              length: tLen,
+              width: Math.max(0.32, 0.76 - j * 0.18),
+              alpha: alpha * (0.94 - j * 0.12),
+              bend: tBend,
+              startStep: tStep,
+              duration: tDur,
+            })
 
-    const budPt1 = pickPoint(upperTwig, 0.66)
-    if (budPt1 && !inProtectedCorridor(budPt1.x, 'right')) {
-      const a = budPt1.angle + 0.75
-      const [bx, by] = polar2cart(budPt1.x, budPt1.y, 7, a)
-      accents.push({
-        kind: 'bud',
-        x: bx,
-        y: by,
-        anchorX: budPt1.x,
-        anchorY: budPt1.y,
-        radius: between(5.5, 6.8),
-        angle: a,
-        alpha: 0.72,
-        step: budPt1.step + 3,
-        seed: random(),
-      })
-    }
+            const segIdx = twigSegs.length - 1
+            if (j === 0 && segsCount === 3 && random() < 0.6) {
+              twigLeaves.push(...createClusterLeaves(
+                segIdx,
+                tnx,
+                ta + tBend,
+                input.side,
+                alpha * 0.9,
+                tStep + tDur + 0.6,
+                leafScale * 0.8,
+                'ren',
+              ))
+            }
 
-    const tip1 = pickPoint(upperTwig, 1)
-    if (tip1 && !inProtectedCorridor(tip1.x, 'right')) {
-      const [bx, by] = polar2cart(tip1.x, tip1.y, 5, tip1.angle)
-      accents.push({
-        kind: 'bud',
-        x: bx,
-        y: by,
-        anchorX: tip1.x,
-        anchorY: tip1.y,
-        radius: between(4.8, 6.0),
-        angle: tip1.angle,
-        alpha: 0.64,
-        step: tip1.step + 2,
-        seed: random(),
-      })
-    }
-  }
+            tx = tnx
+            ty = tny
+            ta += tBend
+            tStep += tDur
+            if (tStep > totalOrder)
+              totalOrder = tStep
+          }
 
-  // Lower arching slender side-twig carrying the quiet companion side-blossom + 1 small bud.
-  const lowerFork = pickPoint(mainTrace, 0.44)
-  if (lowerFork) {
-    const lowerTwig = traceBranch({
-      x: lowerFork.x,
-      y: lowerFork.y,
-      angle: lowerFork.angle - between(0.52, 0.72),
-      length: Math.min(mainLen * 0.46, sideMargin * 0.46),
-      widthStart: 0.94,
-      widthEnd: 0.38,
-      alphaStart: 0.64,
-      alphaEnd: 0.38,
-      order: 1,
-      startStep: lowerFork.step + 1,
-      side: 'right',
-      sweep: 0.42,
-    })
-    totalOrder = Math.max(totalOrder, lowerTwig.endStep)
-
-    const preBud = pickPoint(lowerTwig, 0.48)
-    if (preBud && !inProtectedCorridor(preBud.x, 'right')) {
-      const a = preBud.angle - 0.85
-      const [bx, by] = polar2cart(preBud.x, preBud.y, 6.5, a)
-      accents.push({
-        kind: 'bud',
-        x: bx,
-        y: by,
-        anchorX: preBud.x,
-        anchorY: preBud.y,
-        radius: between(5.2, 6.4),
-        angle: a,
-        alpha: 0.72,
-        step: preBud.step + 3,
-        seed: random(),
-      })
-    }
-
-    const lowerTip = pickPoint(lowerTwig, 0.96)
-    if (lowerTip && !inProtectedCorridor(lowerTip.x, 'right')) {
-      accents.push({
-        kind: 'side-blossom',
-        x: lowerTip.x,
-        y: lowerTip.y,
-        anchorX: lowerTip.x,
-        anchorY: lowerTip.y,
-        radius: between(14.5, 17),
-        angle: lowerTip.angle + between(-0.3, 0.3),
-        alpha: 0.76,
-        step: lowerTip.step + 3,
-        seed: random(),
-      })
-    }
-  }
-
-  // The ONE focal hero blossom ("一花一世界") poised cleanly at the open terminus of the main bough.
-  const heroAnchor = pickPoint(mainTrace, 0.96)
-  if (heroAnchor) {
-    const heroR = width >= PLUM_WIDE_WIDTH ? between(28, 33) : between(24, 27)
-    const heroX = Math.max(rightCorridorEdge + heroR + 20, Math.min(width - heroR - 14, heroAnchor.x))
-    accents.push({
-      kind: 'hero-blossom',
-      x: heroX,
-      y: heroAnchor.y,
-      anchorX: heroAnchor.x,
-      anchorY: heroAnchor.y,
-      radius: heroR,
-      angle: between(0, Math.PI * 2),
-      alpha: 0.94,
-      step: heroAnchor.step + 2,
-      seed: random(),
-    })
-  }
-
-  // 3. Lower-left faint whisper twig on wide screens: delicate counterbalance without competing with the hero flower.
-  if (width >= PLUM_WIDE_WIDTH) {
-    const leftRootY = height * between(0.75, 0.85)
-    const leftLen = Math.min(Math.max(100, sideMargin * 0.62), 220)
-    const leftTrace = traceBranch({
-      x: -4,
-      y: leftRootY,
-      angle: -between(0.22, 0.36),
-      length: leftLen,
-      widthStart: 1.25,
-      widthEnd: 0.36,
-      alphaStart: 0.52,
-      alphaEnd: 0.26,
-      order: 0,
-      startStep: 14,
-      side: 'left',
-      sweep: -0.45,
-    })
-    totalOrder = Math.max(totalOrder, leftTrace.endStep)
-    rootCount += 1
-
-    const leftFork = pickPoint(leftTrace, 0.56)
-    if (leftFork) {
-      const subTwig = traceBranch({
-        x: leftFork.x,
-        y: leftFork.y,
-        angle: leftFork.angle - between(0.45, 0.68),
-        length: leftLen * 0.45,
-        widthStart: 0.72,
-        widthEnd: 0.35,
-        alphaStart: 0.44,
-        alphaEnd: 0.22,
-        order: 1,
-        startStep: leftFork.step + 1,
-        side: 'left',
-        sweep: 0.32,
-      })
-      totalOrder = Math.max(totalOrder, subTwig.endStep)
-
-      const subTip = pickPoint(subTwig, 1)
-      if (subTip && !inProtectedCorridor(subTip.x, 'left')) {
-        const [bx, by] = polar2cart(subTip.x, subTip.y, 5, subTip.angle)
-        accents.push({
-          kind: 'bud',
-          x: bx,
-          y: by,
-          anchorX: subTip.x,
-          anchorY: subTip.y,
-          radius: between(5.0, 6.2),
-          angle: subTip.angle,
-          alpha: 0.56,
-          step: subTip.step + 2,
-          seed: random(),
-        })
+          if (twigSegs.length > 0) {
+            const pattern: 'ren' | 'ge' | 'jie' = input.leafDensity === 'full' && random() < 0.38
+              ? 'jie'
+              : random() < 0.68
+                ? 'ge'
+                : 'ren'
+            twigLeaves.push(...createClusterLeaves(
+              twigSegs.length - 1,
+              tx,
+              ta,
+              input.side,
+              alpha,
+              tStep + 0.8,
+              leafScale,
+              pattern,
+            ))
+            twigs.push({
+              jointIndex: jointIdx,
+              forkAngle,
+              segments: twigSegs,
+              leaves: twigLeaves,
+            })
+          }
+        }
       }
+
+      simX = nx
+      simY = ny
+      simAngle = nextAngle
+      step += 2.6
     }
 
-    const leftTip = pickPoint(leftTrace, 0.94)
-    if (leftTip && !inProtectedCorridor(leftTip.x, 'left')) {
-      accents.push({
-        kind: 'side-blossom',
-        x: leftTip.x,
-        y: leftTip.y,
-        anchorX: leftTip.x,
-        anchorY: leftTip.y,
-        radius: between(13.5, 16),
-        angle: leftTip.angle + between(-0.3, 0.3),
-        alpha: 0.58,
-        step: leftTip.step + 3,
-        seed: random(),
-      })
+    return {
+      side: input.side,
+      x: input.x,
+      y: input.y,
+      baseAngle: input.baseAngle,
+      alphaStart: input.alphaStart,
+      flex: input.leafDensity === 'distant' ? between(0.032, 0.048) : between(0.042, 0.068),
+      phase: between(0, Math.PI * 2),
+      internodes,
+      twigs,
     }
   }
 
-  segments.sort((a, b) => a.step - b.step)
-  accents.sort((a, b) => a.step - b.step)
+  const culms: BambooCulmSpec[] = []
+  const leanBias = windDir * between(0.1, 0.24)
 
-  const lastAccentStep = accents.length ? accents[accents.length - 1].step + 12 : 0
+  // 1. Right margin grove: organically varied 2-4 slender culms with foreground + distant depth.
+  const rightCount = width >= PLUM_WIDE_WIDTH ? (random() < 0.55 ? 3 : 4) : 2
+  const rightSlots = Array.from({ length: rightCount }, (_, idx) => {
+    const baseFrac = (idx + 0.4 + between(-0.18, 0.18)) / rightCount
+    return width - Math.min(sideMargin * (0.1 + baseFrac * 0.44), Math.max(40, sideMargin - 44))
+  })
+
+  // Guarantee at least one distant pale stalk and one rich foreground stalk.
+  const distantRightIdx = Math.floor(random() * rightCount)
+  const heroRightIdx = (distantRightIdx + 1) % rightCount
+
+  rightSlots.forEach((slotX, idx) => {
+    const isDistant = idx === distantRightIdx
+    const isHero = idx === heroRightIdx
+    const topY = isHero
+      ? height * between(0.08, 0.18)
+      : isDistant
+        ? height * between(0.2, 0.38)
+        : height * between(0.22, 0.44)
+    const lean = leanBias + between(-0.14, 0.08)
+
+    culms.push(buildCulm({
+      side: 'right',
+      x: slotX,
+      y: height + 10,
+      baseAngle: -Math.PI / 2 - between(0.03, 0.15) + (idx === rightCount - 1 ? 0.06 : 0),
+      targetTopY: topY,
+      widthStart: isHero ? between(2.3, 2.85) : isDistant ? between(1.5, 2.0) : between(1.75, 2.25),
+      widthEnd: isHero ? 0.92 : 0.72,
+      alphaStart: isDistant ? between(0.2, 0.31) : isHero ? between(0.74, 0.86) : between(0.54, 0.68),
+      alphaEnd: isDistant ? between(0.1, 0.16) : isHero ? between(0.5, 0.62) : between(0.34, 0.46),
+      lean,
+      startStep: isDistant ? 0 : idx * 3 + between(0, 2),
+      leafDensity: isDistant ? 'distant' : isHero ? 'full' : 'light',
+    }))
+  })
+
+  // 2. Lower-left quiet margin grove (wide screens): organically varies 0, 1, or 2 slender stalks below TOC.
+  if (width >= PLUM_WIDE_WIDTH) {
+    const roll = random()
+    const leftCount = roll < 0.15 ? 0 : roll < 0.5 ? 1 : 2
+    for (let i = 0; i < leftCount; i++) {
+      const isDistant = leftCount === 2 && i === 0
+      const slotX = Math.min(sideMargin * (isDistant ? between(0.08, 0.18) : between(0.18, 0.36)), Math.max(40, sideMargin - 44))
+      culms.push(buildCulm({
+        side: 'left',
+        x: slotX,
+        y: height + 10,
+        baseAngle: -Math.PI / 2 + between(0.04, 0.18),
+        targetTopY: height * (isDistant ? between(0.48, 0.58) : between(0.54, 0.68)),
+        widthStart: isDistant ? between(1.4, 1.8) : between(1.85, 2.3),
+        widthEnd: 0.75,
+        alphaStart: isDistant ? between(0.2, 0.28) : between(0.58, 0.72),
+        alphaEnd: isDistant ? 0.12 : 0.4,
+        lean: leanBias + between(-0.04, 0.16),
+        startStep: 10 + i * 4,
+        leafDensity: isDistant ? 'distant' : 'light',
+      }))
+    }
+  }
+
+  // Paint distant culms behind foreground culms for authentic ink layering.
+  culms.sort((a, b) => a.alphaStart - b.alphaStart)
+
   return {
-    rootCount,
-    segments,
-    accents,
-    totalOrder: Math.max(totalOrder, lastAccentStep),
+    windDir,
+    culms,
+    leafCount,
+    totalOrder,
   }
 }

@@ -1,21 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildInkPlumPlan,
+  buildInkBambooPlan,
   isSignificantResize,
   polar2cart,
   recolorCanvas,
+  sampleBreeze,
   shouldEnablePlum,
 } from '~/logics/art-plum'
 
 function createSeededRandom(seed: number) {
-  let s = seed >>> 0
+  let s = (seed * 2654435761) >>> 0
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0
     return s / 0x100000000
   }
 }
 
-describe('art-plum fine-line baimiao logic', () => {
+describe('art-plum living ink-wash bamboo logic', () => {
   it('enables only on desktop viewports without reduced motion', () => {
     expect(shouldEnablePlum({ width: 390, reducedMotion: false })).toBe(false)
     expect(shouldEnablePlum({ width: 767, reducedMotion: false })).toBe(false)
@@ -24,48 +25,58 @@ describe('art-plum fine-line baimiao logic', () => {
     expect(shouldEnablePlum({ width: 1440, reducedMotion: false })).toBe(true)
   })
 
-  it('composes a slender, uncluttered branch framing one focal hero blossom with fine-line restraint', () => {
-    const plan = buildInkPlumPlan(1440, 900, createSeededRandom(42))
+  it('generates genuinely varied organic bamboo groves across visits while preserving slender ink invariants', () => {
+    const plans = [11, 29, 73, 149, 307].map(seed => buildInkBambooPlan(1440, 900, createSeededRandom(seed)))
 
-    expect(plan.rootCount).toBe(2)
-    // Slender hair-fine branches: never heavy thick trunks or dense tangles.
-    expect(plan.segments.length).toBeGreaterThanOrEqual(55)
-    expect(plan.segments.length).toBeLessThanOrEqual(240)
-    expect(Math.max(...plan.segments.map(s => s.width))).toBeLessThanOrEqual(2.2)
-    expect(Math.min(...plan.segments.map(s => s.width))).toBeLessThanOrEqual(0.55)
+    // Across different seeds, compositions vary in wind direction, culm counts, and leaf counts (never rigid).
+    const windDirs = new Set(plans.map(p => p.windDir))
+    const culmCounts = new Set(plans.map(p => p.culms.length))
+    const leafCounts = new Set(plans.map(p => p.leafCount))
+    expect(windDirs.size).toBe(2)
+    expect(culmCounts.size).toBeGreaterThanOrEqual(2)
+    expect(leafCounts.size).toBeGreaterThanOrEqual(3)
 
-    // Includes both foreground fine ink and a faint distant shadow twig for airy depth without blotches.
-    expect(plan.segments.some(s => s.alpha >= 0.55)).toBe(true)
-    expect(plan.segments.some(s => s.alpha <= 0.28)).toBe(true)
+    for (const plan of plans) {
+      expect(plan.culms.length).toBeGreaterThanOrEqual(2)
+      expect(plan.culms.length).toBeLessThanOrEqual(6)
+      expect(plan.leafCount).toBeGreaterThanOrEqual(16)
+      expect(plan.leafCount).toBeLessThanOrEqual(110)
 
-    // Reading corridor stays clear (center 40rem = 400..1040; inner 480..960 strictly untouched).
-    for (const seg of plan.segments) {
-      expect(seg.x2 > 480 && seg.x2 < 960).toBe(false)
+      // Foreground + pale ink depth and slender culm widths.
+      const allWidths = plan.culms.flatMap(c => c.internodes.map(n => n.width))
+      expect(Math.max(...allWidths)).toBeLessThanOrEqual(3.2)
+      expect(plan.culms.some(c => c.alphaStart >= 0.6)).toBe(true)
+      expect(plan.culms.some(c => c.alphaStart <= 0.38)).toBe(true)
+
+      // Root positions stay outside the centered 40rem reading column (400..1040).
+      for (const culm of plan.culms) {
+        expect(culm.x > 460 && culm.x < 980).toBe(false)
+        for (const twig of culm.twigs) {
+          for (const leaf of twig.leaves) {
+            expect(leaf.length / leaf.halfWidth).toBeGreaterThanOrEqual(6)
+          }
+        }
+      }
     }
-
-    // "One flower, one world": one large intricate focal hero blossom, plus minimal restrained companions.
-    const heroBlossoms = plan.accents.filter(a => a.kind === 'hero-blossom')
-    const sideBlossoms = plan.accents.filter(a => a.kind === 'side-blossom')
-    const buds = plan.accents.filter(a => a.kind === 'bud')
-
-    expect(heroBlossoms).toHaveLength(1)
-    expect(heroBlossoms[0].radius).toBeGreaterThanOrEqual(24)
-    expect(heroBlossoms[0].x).toBeGreaterThan(1020)
-    expect(sideBlossoms.length).toBeGreaterThanOrEqual(1)
-    expect(sideBlossoms.length).toBeLessThanOrEqual(3)
-    expect(buds.length).toBeGreaterThanOrEqual(2)
-    expect(buds.length).toBeLessThanOrEqual(6)
-    expect(plan.accents.length).toBeLessThanOrEqual(12)
   })
 
-  it('scales cleanly to one slender upper-right spray on narrow desktop and empties on invalid dimensions', () => {
-    const narrow = buildInkPlumPlan(840, 900, createSeededRandom(7))
-    expect(narrow.rootCount).toBe(1)
-    expect(narrow.accents.filter(a => a.kind === 'hero-blossom')).toHaveLength(1)
-    expect(narrow.segments.length).toBeGreaterThan(20)
+  it('scales cleanly on narrow desktop and empties on invalid dimensions', () => {
+    const narrow = buildInkBambooPlan(840, 900, createSeededRandom(7))
+    expect(narrow.culms.length).toBeGreaterThanOrEqual(2)
+    expect(narrow.culms.every(c => c.side === 'right')).toBe(true)
+    expect(narrow.leafCount).toBeGreaterThanOrEqual(8)
 
-    expect(buildInkPlumPlan(0, 900).segments).toEqual([])
-    expect(buildInkPlumPlan(1440, 0).segments).toEqual([])
+    expect(buildInkBambooPlan(0, 900).culms).toEqual([])
+    expect(buildInkBambooPlan(1440, 0).culms).toEqual([])
+  })
+
+  it('produces smooth, bounded, non-robotic breeze swells over time', () => {
+    const samples = Array.from({ length: 40 }, (_, i) => sampleBreeze(i * 0.5, 0.7))
+    for (const v of samples) {
+      expect(v).toBeGreaterThanOrEqual(-1)
+      expect(v).toBeLessThanOrEqual(1)
+    }
+    expect(Math.max(...samples) - Math.min(...samples)).toBeGreaterThan(0.8)
   })
 
   it('converts polar coordinates to cartesian endpoints', () => {

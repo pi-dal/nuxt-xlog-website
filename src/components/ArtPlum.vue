@@ -1,56 +1,81 @@
 <script setup lang="ts">
-import type { InkPlumPlan, PlumAccent, PlumSegment } from '~/logics/art-plum'
+import type { BambooCulmSpec, InkBambooPlan } from '~/logics/art-plum'
 import {
-  buildInkPlumPlan,
+  buildInkBambooPlan,
   isSignificantResize,
-  recolorCanvas,
+  polar2cart,
+  sampleBreeze,
 } from '~/logics/art-plum'
 import { isDark } from '~/logics/theme'
 
 const props = withDefaults(defineProps<{
-  stepsPerTick?: number
+  stepsPerSecond?: number
 }>(), {
-  stepsPerTick: 0.65,
+  stepsPerSecond: 14,
 })
 
-const frameInterval = 1000 / 36
+const growthInterval = 1000 / 36
+const swayInterval = 1000 / 24
 
 const container = ref<HTMLDivElement | null>(null)
 const el = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 
 let activeCtx: CanvasRenderingContext2D | null = null
-let inkRgb: [number, number, number] = [56, 84, 68]
+let inkRgb: [number, number, number] = [48, 76, 61]
 let rafId = 0
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let disposed = false
-let stopped = false
 let lastSize = { width: 0, height: 0 }
-let plan: InkPlumPlan = { rootCount: 0, segments: [], accents: [], totalOrder: 0 }
-let segCursor = 0
-let accentCursor = 0
+let plan: InkBambooPlan = { windDir: -1, culms: [], leafCount: 0, totalOrder: 0 }
 let progressStep = 0
-let lastFrame = 0
+let simTimeSec = 0
+let lastTickMs = 0
+let lastRenderMs = 0
 
-interface ScheduledDraw {
-  step: number
-  draw: (ctx: CanvasRenderingContext2D) => void
+interface DriftingLeaf {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  angle: number
+  spinPhase: number
+  length: number
+  halfWidth: number
+  arch: number
+  alpha: number
+  age: number
+  maxAge: number
 }
-let accentDraws: ScheduledDraw[] = []
+
+interface LeafAnchor {
+  x: number
+  y: number
+  angle: number
+  length: number
+  halfWidth: number
+  arch: number
+  alpha: number
+  side: 'left' | 'right'
+}
+
+let driftingLeaves: DriftingLeaf[] = []
+let nextDriftInSec = 6
+let leafAnchors: LeafAnchor[] = []
 
 function rgba(alpha: number): string {
   return `rgba(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]}, ${Math.max(0, Math.min(1, alpha))})`
 }
 
 function refreshInkRgb() {
-  const fallback = isDark.value ? '#a8cdba' : '#355243'
+  const fallback = isDark.value ? '#a7ccba' : '#2f4c3d'
   const raw = container.value ? (window.getComputedStyle(container.value).color || fallback) : fallback
   const probe = document.createElement('canvas')
   probe.width = 1
   probe.height = 1
   const pctx = probe.getContext('2d')
   if (!pctx) {
-    inkRgb = isDark.value ? [168, 205, 186] : [53, 82, 67]
+    inkRgb = isDark.value ? [167, 204, 186] : [47, 76, 61]
     return
   }
   pctx.fillStyle = fallback
@@ -73,277 +98,302 @@ function initCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
   return ctx
 }
 
-function drawSegment(ctx: CanvasRenderingContext2D, seg: PlumSegment) {
-  ctx.save()
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.strokeStyle = rgba(seg.alpha)
-  ctx.lineWidth = seg.width
-  ctx.beginPath()
-  ctx.moveTo(seg.x1, seg.y1)
-  ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2)
-  ctx.stroke()
-  ctx.restore()
+function easeOutCubic(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t))
+  return 1 - (1 - clamped) ** 3
 }
 
-/**
- * Song-dynasty baimiao ("白描冰绡") obovate plum petal:
- * smooth C1 rounded dome, translucent ice-silk interior glow, hair-fine veins & silky contour.
- */
-function drawBaimiaoPetal(
+function drawInternode(
   ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
   cx: number,
   cy: number,
-  clawOffset: number,
-  length: number,
-  halfWidth: number,
-  angle: number,
+  x2: number,
+  y2: number,
+  width: number,
   alpha: number,
-  withVeins: boolean,
 ) {
   ctx.save()
-  ctx.translate(cx, cy)
-  ctx.rotate(angle)
-  ctx.translate(clawOffset, 0)
+  const grad = ctx.createLinearGradient(x1, y1, x2, y2)
+  grad.addColorStop(0, rgba(alpha * 0.92))
+  grad.addColorStop(0.22, rgba(alpha * 0.6))
+  grad.addColorStop(0.56, rgba(alpha * 0.48))
+  grad.addColorStop(0.84, rgba(alpha * 0.68))
+  grad.addColorStop(1, rgba(alpha * 0.94))
 
-  const traceContour = () => {
-    ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.bezierCurveTo(length * 0.16, -halfWidth * 0.88, length, -halfWidth * 0.94, length, 0)
-    ctx.bezierCurveTo(length, halfWidth * 0.94, length * 0.16, halfWidth * 0.88, 0, 0)
-    ctx.closePath()
-  }
+  ctx.strokeStyle = grad
+  ctx.lineWidth = width
+  ctx.lineCap = 'butt'
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.quadraticCurveTo(cx, cy, x2, y2)
+  ctx.stroke()
+  ctx.restore()
+}
 
-  // Whisper-light translucent silk glow near the petal base (zero muddy smudges).
-  const fillGrad = ctx.createRadialGradient(length * 0.12, 0, 0, length * 0.45, 0, length * 0.95)
-  fillGrad.addColorStop(0, rgba(alpha * 0.13))
-  fillGrad.addColorStop(0.5, rgba(alpha * 0.05))
-  fillGrad.addColorStop(1, rgba(alpha * 0.015))
-  traceContour()
-  ctx.fillStyle = fillGrad
-  ctx.fill()
+function drawBambooNode(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  culmWidth: number,
+  alpha: number,
+) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle + Math.PI / 2)
 
-  // Hair-fine botanical petal veins radiating softly inside the translucent dome.
-  if (withVeins) {
-    ctx.lineCap = 'round'
-    ctx.strokeStyle = rgba(alpha * 0.18)
-    ctx.lineWidth = 0.35
-    ctx.beginPath()
-    ctx.moveTo(length * 0.08, 0)
-    ctx.lineTo(length * 0.68, 0)
-    ctx.stroke()
+  const half = Math.max(1.8, culmWidth * 0.95)
+  ctx.strokeStyle = rgba(alpha)
+  ctx.lineWidth = Math.max(0.9, culmWidth * 0.48)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(-half, 0.45)
+  ctx.quadraticCurveTo(0, -0.55, half, 0.45)
+  ctx.stroke()
 
-    ctx.strokeStyle = rgba(alpha * 0.14)
-    ctx.lineWidth = 0.3
-    for (const sign of [-1, 1]) {
-      ctx.beginPath()
-      ctx.moveTo(length * 0.12, sign * halfWidth * 0.08)
-      ctx.quadraticCurveTo(length * 0.44, sign * halfWidth * 0.34, length * 0.72, sign * halfWidth * 0.36)
-      ctx.stroke()
-    }
-  }
-
-  // Silky fine-line contour fading gently toward the outer dome ("游丝描").
-  const strokeGrad = ctx.createLinearGradient(0, 0, length, 0)
-  strokeGrad.addColorStop(0, rgba(alpha * 0.68))
-  strokeGrad.addColorStop(0.65, rgba(alpha * 0.5))
-  strokeGrad.addColorStop(1, rgba(alpha * 0.36))
-  traceContour()
-  ctx.strokeStyle = strokeGrad
-  ctx.lineWidth = 0.78
-  ctx.lineJoin = 'round'
+  ctx.strokeStyle = rgba(alpha * 0.48)
+  ctx.lineWidth = 0.5
+  ctx.beginPath()
+  ctx.moveTo(-half * 0.72, -2.1)
+  ctx.quadraticCurveTo(0, -2.6, half * 0.72, -2.1)
   ctx.stroke()
 
   ctx.restore()
 }
 
-function drawHeroHeart(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
+function drawTwigSegment(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  cx: number,
+  cy: number,
+  x2: number,
+  y2: number,
+  width: number,
+  alpha: number,
+) {
   ctx.save()
-  ctx.translate(accent.x, accent.y)
+  ctx.strokeStyle = rgba(alpha)
+  ctx.lineWidth = width
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.quadraticCurveTo(cx, cy, x2, y2)
+  ctx.stroke()
+  ctx.restore()
+}
 
-  // Delicate five-dot calyx ring nestled at the luminous heart.
-  for (let i = 0; i < 5; i++) {
-    const a = accent.angle + 0.31 + (i * Math.PI * 2) / 5
-    const x = Math.cos(a) * (accent.radius * 0.11)
-    const y = Math.sin(a) * (accent.radius * 0.11)
-    ctx.fillStyle = rgba(accent.alpha * 0.48)
-    ctx.beginPath()
-    ctx.arc(x, y, 0.9, 0, Math.PI * 2)
-    ctx.fill()
-  }
+function drawBambooLeaf(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  length: number,
+  halfWidth: number,
+  arch: number,
+  alpha: number,
+) {
+  if (length <= 1 || alpha <= 0.01)
+    return
 
-  // Quiet cosmos of 13 curved hair-fine stamens ("一花一世界").
-  const stamenCount = 13
-  for (let s = 0; s < stamenCount; s++) {
-    const isOuter = s % 2 === 0
-    const sa = accent.angle + (s * Math.PI * 2) / stamenCount + Math.sin(accent.seed * 17 + s * 1.9) * 0.1
-    const len = accent.radius * (isOuter ? 0.5 + (s % 3) * 0.04 : 0.34 + (s % 3) * 0.03)
-    const curve = Math.sin(accent.seed * 9 + s) * 0.18
-    const sx = Math.cos(sa) * (accent.radius * 0.09)
-    const sy = Math.sin(sa) * (accent.radius * 0.09)
-    const mx = Math.cos(sa + curve) * (len * 0.56)
-    const my = Math.sin(sa + curve) * (len * 0.56)
-    const ex = Math.cos(sa) * len
-    const ey = Math.sin(sa) * len
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
 
-    ctx.strokeStyle = rgba(accent.alpha * 0.48)
-    ctx.lineWidth = 0.45
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(sx, sy)
-    ctx.quadraticCurveTo(mx, my, ex, ey)
-    ctx.stroke()
+  const L = length
+  const W = halfWidth
+  const A = arch
 
-    ctx.save()
-    ctx.translate(ex, ey)
-    ctx.rotate(sa + Math.PI / 2)
-    ctx.fillStyle = rgba(accent.alpha * 0.86)
-    ctx.beginPath()
-    ctx.ellipse(0, 0, 1.05, 0.65, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-  }
+  const grad = ctx.createLinearGradient(0, 0, L, A)
+  grad.addColorStop(0, rgba(alpha * 0.72))
+  grad.addColorStop(0.28, rgba(alpha * 0.98))
+  grad.addColorStop(0.76, rgba(alpha * 0.78))
+  grad.addColorStop(1, rgba(alpha * 0.32))
 
-  // Tiny poised central pistil.
-  const pa = accent.angle - 0.5
-  ctx.strokeStyle = rgba(accent.alpha * 0.62)
-  ctx.lineWidth = 0.55
+  ctx.fillStyle = grad
   ctx.beginPath()
   ctx.moveTo(0, 0)
-  ctx.quadraticCurveTo(Math.cos(pa + 0.25) * 4, Math.sin(pa + 0.25) * 4, Math.cos(pa) * 7.5, Math.sin(pa) * 7.5)
-  ctx.stroke()
-  ctx.fillStyle = rgba(accent.alpha * 0.78)
-  ctx.beginPath()
-  ctx.arc(Math.cos(pa) * 7.5, Math.sin(pa) * 7.5, 0.85, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.restore()
-}
-
-function drawSideBlossom(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
-  ctx.save()
-
-  // Three delicate overlapping baimiao petals fanning from a fine-line calyx cup.
-  const fan = [
-    { da: -0.58, scale: 0.84 },
-    { da: 0.58, scale: 0.84 },
-    { da: 0, scale: 1.0 },
-  ]
-  for (const p of fan) {
-    drawBaimiaoPetal(
-      ctx,
-      accent.x,
-      accent.y,
-      accent.radius * 0.08,
-      accent.radius * 0.92 * p.scale,
-      accent.radius * 0.46 * p.scale,
-      accent.angle + p.da,
-      accent.alpha * 0.92,
-      true,
-    )
-  }
-
-  // Crisp fine-line calyx sepals embracing the base.
-  ctx.translate(accent.x, accent.y)
-  ctx.rotate(accent.angle)
-  ctx.fillStyle = rgba(accent.alpha * 0.64)
-  ctx.beginPath()
-  ctx.moveTo(-2.5, 0)
-  ctx.quadraticCurveTo(1, -4.2, 4.5, -3.2)
-  ctx.quadraticCurveTo(2.5, 0, 4.5, 3.2)
-  ctx.quadraticCurveTo(1, 4.2, -2.5, 0)
+  ctx.bezierCurveTo(L * 0.22, -W * 1.05 + A * 0.12, L * 0.62, -W * 0.52 + A * 0.55, L, A)
+  ctx.bezierCurveTo(L * 0.6, W * 0.36 + A * 0.65, L * 0.24, W * 0.92 + A * 0.22, 0, 0)
   ctx.closePath()
   ctx.fill()
 
-  // Delicate stamens peeking gracefully forward.
-  for (let s = -2; s <= 2; s++) {
-    const sa = s * 0.17
-    const len = accent.radius * (0.64 + (Math.abs(s) % 2) * 0.1)
-    const ex = Math.cos(sa) * len
-    const ey = Math.sin(sa) * len
-    ctx.strokeStyle = rgba(accent.alpha * 0.45)
-    ctx.lineWidth = 0.42
-    ctx.beginPath()
-    ctx.moveTo(2, 0)
-    ctx.lineTo(ex, ey)
-    ctx.stroke()
-
-    ctx.fillStyle = rgba(accent.alpha * 0.82)
-    ctx.beginPath()
-    ctx.arc(ex, ey, 0.78, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
   ctx.restore()
 }
 
-function drawBud(ctx: CanvasRenderingContext2D, accent: PlumAccent) {
-  ctx.save()
-  // Hair-fine pedicel stalk attaching bud cleanly to the branch.
-  if (accent.anchorX != null && accent.anchorY != null) {
-    ctx.strokeStyle = rgba(accent.alpha * 0.56)
-    ctx.lineWidth = 0.55
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(accent.anchorX, accent.anchorY)
-    ctx.lineTo(accent.x, accent.y)
-    ctx.stroke()
+function renderCulm(ctx: CanvasRenderingContext2D, culm: BambooCulmSpec, wind: number) {
+  const joints: Array<{ x: number, y: number, angle: number }> = []
+  let x = culm.x
+  let y = culm.y
+  let angle = culm.baseAngle
+  const totalJoints = Math.max(1, culm.internodes.length)
+
+  for (let i = 0; i < culm.internodes.length; i++) {
+    const seg = culm.internodes[i]
+    const grow = easeOutCubic((progressStep - seg.startStep) / seg.duration)
+    if (grow <= 0)
+      break
+
+    // Cantilever sway: grounded at base, gently flexing toward the slender crown.
+    const heightRatio = (i + 1) / totalJoints
+    const swayDelta = wind * plan.windDir * culm.flex * (heightRatio ** 1.65)
+    const segAngle = angle + seg.bend + swayDelta
+    const curLen = seg.length * grow
+    const [nx, ny] = polar2cart(x, y, curLen, segAngle)
+    const [cx, cy] = polar2cart(x, y, curLen * 0.5, segAngle - seg.bend * 0.25)
+
+    drawInternode(ctx, x, y, cx, cy, nx, ny, seg.width, seg.alpha)
+
+    if (grow >= 0.96 && i < culm.internodes.length - 1)
+      drawBambooNode(ctx, nx, ny, segAngle, seg.width, Math.min(0.95, seg.alpha * 1.15))
+
+    joints.push({ x: nx, y: ny, angle: segAngle })
+    x = nx
+    y = ny
+    angle = segAngle
   }
 
-  // Translucent pointed-oval baimiao bud + tiny calyx cup.
-  drawBaimiaoPetal(ctx, accent.x, accent.y, 0, accent.radius * 1.45, accent.radius * 0.68, accent.angle, accent.alpha, false)
+  for (const twig of culm.twigs) {
+    const parent = joints[twig.jointIndex]
+    if (!parent)
+      continue
 
-  ctx.translate(accent.x, accent.y)
-  ctx.rotate(accent.angle)
-  ctx.fillStyle = rgba(accent.alpha * 0.68)
-  ctx.beginPath()
-  ctx.moveTo(-1, 0)
-  ctx.quadraticCurveTo(1.5, -accent.radius * 0.52, accent.radius * 0.48, -accent.radius * 0.36)
-  ctx.quadraticCurveTo(accent.radius * 0.28, 0, accent.radius * 0.48, accent.radius * 0.36)
-  ctx.quadraticCurveTo(1.5, accent.radius * 0.52, -1, 0)
-  ctx.closePath()
-  ctx.fill()
-  ctx.restore()
-}
+    const twigJoints: Array<{ x: number, y: number, angle: number }> = []
+    let tx = parent.x
+    let ty = parent.y
+    let ta = parent.angle + twig.forkAngle + wind * plan.windDir * culm.flex * 0.45
 
-function compileAccentDraws(accents: PlumAccent[]): ScheduledDraw[] {
-  const list: ScheduledDraw[] = []
-  for (const accent of accents) {
-    if (accent.kind === 'hero-blossom') {
-      // Unfold the single focal flower petal by petal, then bloom its stamen cosmos.
-      for (let i = 0; i < 5; i++) {
-        const jitter = Math.sin(accent.seed * 29.3 + i * 2.1) * 0.06
-        const sizeScale = 0.94 + Math.cos(accent.seed * 17.7 + i * 1.5) * 0.07
-        const petalAngle = accent.angle + (i * Math.PI * 2) / 5 + jitter
-        list.push({
-          step: accent.step + i * 2,
-          draw: ctx => drawBaimiaoPetal(
-            ctx,
-            accent.x,
-            accent.y,
-            accent.radius * 0.14,
-            accent.radius * 0.88 * sizeScale,
-            accent.radius * 0.56 * sizeScale,
-            petalAngle,
-            accent.alpha,
-            true,
-          ),
+    for (let j = 0; j < twig.segments.length; j++) {
+      const tseg = twig.segments[j]
+      const grow = easeOutCubic((progressStep - tseg.startStep) / tseg.duration)
+      if (grow <= 0)
+        break
+
+      const nextAngle = ta + tseg.bend + wind * plan.windDir * 0.015 * (j + 1)
+      const curLen = tseg.length * grow
+      const [nx, ny] = polar2cart(tx, ty, curLen, nextAngle)
+      const [cx, cy] = polar2cart(tx, ty, curLen * 0.5, nextAngle)
+
+      drawTwigSegment(ctx, tx, ty, cx, cy, nx, ny, tseg.width, tseg.alpha)
+      twigJoints.push({ x: nx, y: ny, angle: nextAngle })
+      tx = nx
+      ty = ny
+      ta = nextAngle
+    }
+
+    for (const leaf of twig.leaves) {
+      const host = twigJoints[leaf.twigJointIndex]
+      if (!host)
+        continue
+      const grow = easeOutCubic((progressStep - leaf.startStep) / leaf.duration)
+      if (grow <= 0)
+        continue
+
+      const flutter = Math.sin(simTimeSec * 2.1 + leaf.flutterPhase) * 0.045
+      const leafAngle = host.angle + leaf.relAngle + wind * plan.windDir * 0.1 + flutter
+      const curLen = leaf.length * grow
+      drawBambooLeaf(
+        ctx,
+        host.x,
+        host.y,
+        leafAngle,
+        curLen,
+        leaf.halfWidth * (0.55 + 0.45 * grow),
+        leaf.arch * grow,
+        leaf.alpha * (0.4 + 0.6 * grow),
+      )
+
+      // Collect upper foreground leaf anchors so an occasional leaf can gently drift on a breeze.
+      if (grow >= 1 && leaf.alpha >= 0.45 && host.y < lastSize.height * 0.55) {
+        leafAnchors.push({
+          x: host.x,
+          y: host.y,
+          angle: leafAngle,
+          length: leaf.length * 0.78,
+          halfWidth: leaf.halfWidth * 0.78,
+          arch: leaf.arch * 0.78,
+          alpha: leaf.alpha * 0.72,
+          side: culm.side,
         })
       }
-      list.push({
-        step: accent.step + 11,
-        draw: ctx => drawHeroHeart(ctx, accent),
-      })
-    }
-    else if (accent.kind === 'side-blossom') {
-      list.push({ step: accent.step, draw: ctx => drawSideBlossom(ctx, accent) })
-    }
-    else {
-      list.push({ step: accent.step, draw: ctx => drawBud(ctx, accent) })
     }
   }
-  list.sort((a, b) => a.step - b.step)
-  return list
+}
+
+function updateAndDrawDriftingLeaves(ctx: CanvasRenderingContext2D, dtSec: number) {
+  const { width, height } = lastSize
+  const corridorLeft = width / 2 - Math.min(240, width * 0.34)
+  const corridorRight = width / 2 + Math.min(240, width * 0.34)
+
+  if (progressStep >= plan.totalOrder && leafAnchors.length > 0) {
+    nextDriftInSec -= dtSec
+    if (nextDriftInSec <= 0 && driftingLeaves.length < 2) {
+      const pick = leafAnchors[Math.floor(Math.random() * leafAnchors.length)]
+      driftingLeaves.push({
+        x: pick.x,
+        y: pick.y,
+        vx: (pick.side === 'right' ? 1 : -1) * (4 + Math.random() * 8) + plan.windDir * 6,
+        vy: 14 + Math.random() * 10,
+        angle: pick.angle,
+        spinPhase: Math.random() * Math.PI * 2,
+        length: pick.length,
+        halfWidth: pick.halfWidth,
+        arch: pick.arch,
+        alpha: pick.alpha,
+        age: 0,
+        maxAge: 6.5 + Math.random() * 3.5,
+      })
+      nextDriftInSec = 7 + Math.random() * 7
+    }
+  }
+
+  const nextList: DriftingLeaf[] = []
+  for (const leaf of driftingLeaves) {
+    leaf.age += dtSec
+    if (leaf.age >= leaf.maxAge || leaf.y > height + 20)
+      continue
+
+    const sway = Math.sin(leaf.age * 1.45 + leaf.spinPhase)
+    leaf.x += (leaf.vx + sway * 11) * dtSec
+    leaf.y += (leaf.vy + Math.abs(sway) * 4) * dtSec
+
+    // Fade away smoothly if it ever drifts near the reading column edge.
+    if (leaf.x > corridorLeft - 10 && leaf.x < corridorRight + 10)
+      continue
+
+    const life = leaf.age / leaf.maxAge
+    const fade = life < 0.15 ? life / 0.15 : life > 0.72 ? (1 - life) / 0.28 : 1
+    drawBambooLeaf(
+      ctx,
+      leaf.x,
+      leaf.y,
+      leaf.angle + sway * 0.45,
+      leaf.length,
+      leaf.halfWidth,
+      leaf.arch,
+      leaf.alpha * fade,
+    )
+    nextList.push(leaf)
+  }
+  driftingLeaves = nextList
+}
+
+function renderFrame(dtSec: number) {
+  if (!activeCtx || disposed)
+    return
+
+  const { width, height } = lastSize
+  activeCtx.clearRect(0, 0, width, height)
+  leafAnchors = []
+
+  for (const culm of plan.culms) {
+    const wind = sampleBreeze(simTimeSec, culm.phase)
+    renderCulm(activeCtx, culm, wind)
+  }
+
+  updateAndDrawDriftingLeaves(activeCtx, dtSec)
 }
 
 function stopLoop() {
@@ -355,37 +405,33 @@ function stopLoop() {
 
 function frame(now: number) {
   rafId = 0
-  if (disposed || stopped || document.hidden || !activeCtx)
+  if (disposed || document.hidden || !activeCtx)
     return
 
-  if (now - lastFrame >= frameInterval) {
-    lastFrame = now
-    progressStep += props.stepsPerTick
+  const growing = progressStep < plan.totalOrder
+  const targetInterval = growing ? growthInterval : swayInterval
 
-    while (segCursor < plan.segments.length && plan.segments[segCursor].step <= progressStep) {
-      drawSegment(activeCtx, plan.segments[segCursor])
-      segCursor += 1
-    }
+  if (now - lastRenderMs >= targetInterval) {
+    const dtSec = Math.min(0.12, Math.max(0.001, (now - lastTickMs) / 1000))
+    lastTickMs = now
+    lastRenderMs = now
 
-    while (accentCursor < accentDraws.length && accentDraws[accentCursor].step <= progressStep) {
-      accentDraws[accentCursor].draw(activeCtx)
-      accentCursor += 1
-    }
+    simTimeSec += dtSec
+    if (growing)
+      progressStep = Math.min(plan.totalOrder, progressStep + props.stepsPerSecond * dtSec)
 
-    if (segCursor >= plan.segments.length && accentCursor >= accentDraws.length) {
-      stopped = true
-      return
-    }
+    renderFrame(dtSec)
   }
 
-  if (!stopped)
-    rafId = requestAnimationFrame(frame)
+  rafId = requestAnimationFrame(frame)
 }
 
 function resumeLoop() {
-  if (disposed || stopped || document.hidden || rafId)
+  if (disposed || document.hidden || !plan.culms.length || rafId)
     return
-  lastFrame = performance.now()
+  const now = performance.now()
+  lastTickMs = now
+  lastRenderMs = now - growthInterval
   rafId = requestAnimationFrame(frame)
 }
 
@@ -404,22 +450,21 @@ function startGrowth() {
   activeCtx = initCanvas(canvas, width, height)
   activeCtx.clearRect(0, 0, width, height)
 
-  plan = buildInkPlumPlan(width, height)
-  accentDraws = compileAccentDraws(plan.accents)
-  segCursor = 0
-  accentCursor = 0
+  plan = buildInkBambooPlan(width, height)
   progressStep = 0
-  stopped = plan.segments.length === 0
+  simTimeSec = 0
+  driftingLeaves = []
+  leafAnchors = []
+  nextDriftInSec = 4 + Math.random() * 5
 
   resumeLoop()
 }
 
 function syncColor() {
-  const canvas = el.value
-  if (!canvas || !activeCtx || disposed)
+  if (!activeCtx || disposed)
     return
   refreshInkRgb()
-  recolorCanvas(activeCtx, canvas.width, canvas.height, `rgb(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]})`)
+  renderFrame(0)
 }
 
 function onVisibilityChange() {
@@ -479,7 +524,7 @@ onUnmounted(() => {
   user-select: none;
   color: var(--c-plum);
   opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
+  transition: opacity 1.2s var(--ease-out);
   -webkit-mask-image: radial-gradient(
     ellipse calc(var(--column) * 0.56) 56vh at 50% 48%,
     transparent 20%,

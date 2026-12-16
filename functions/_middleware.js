@@ -1,4 +1,4 @@
-import { primaryBodyFontHref } from '../src/content/early-hints.ts'
+import { edgeCacheVersion, primaryBodyFontHref } from '../src/content/early-hints.ts'
 import {
   estimateMarkdownTokens,
   getDiscoveryLinkHeaderValue,
@@ -28,6 +28,12 @@ function shouldAttachDiscoveryHeaders(url, response) {
   return url.pathname === '/' && response.status >= 200 && response.status < 400 && contentType.includes('text/html')
 }
 
+function wantsFreshResponse(request) {
+  const cacheControl = request.headers.get('Cache-Control') || ''
+  const pragma = request.headers.get('Pragma') || ''
+  return /\bno-cache\b/i.test(cacheControl) || /\bno-cache\b/i.test(pragma)
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url)
   const request = context.request
@@ -52,11 +58,15 @@ export async function onRequest(context) {
     && !url.search
     && !accept.includes('text/markdown'),
   )
-  const cacheKey = canUseEdgeCache ? new Request(`${url.origin}${url.pathname}`, { method: 'GET' }) : null
+  const cacheVersion = context.env?.CF_PAGES_COMMIT_SHA?.trim?.().slice(0, 12) || edgeCacheVersion || 'v1'
+  const cacheKey = canUseEdgeCache
+    ? new Request(`${url.origin}${url.pathname}?__v=${encodeURIComponent(cacheVersion)}`, { method: 'GET' })
+    : null
+  const bypassEdgeCacheRead = wantsFreshResponse(request)
 
   // Fast path: serve cached 200 HTML directly from Cloudflare edge before running redirect lookup.
   // Redirects (302) are never written to edgeCache, so legacy slug redirects remain unaffected.
-  if (canUseEdgeCache && cacheKey) {
+  if (canUseEdgeCache && cacheKey && !bypassEdgeCacheRead) {
     const cached = await edgeCache.match(cacheKey)
     if (cached) {
       const cachedHeaders = new Headers(cached.headers)

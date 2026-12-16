@@ -65,4 +65,75 @@ describe('edge locale redirects', () => {
     expect(firstVisit.headers.get('Set-Cookie')).toContain('locale=zh')
     expect(firstVisit.headers.get('Cache-Control')).toContain('s-maxage=3600')
   })
+
+  it('namespaces edge HTML cache by deploy version and bypasses on no-cache hard refresh', async () => {
+    const store = new Map<string, Response>()
+    const originalCaches = (globalThis as { caches?: unknown }).caches
+    ;(globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: async (req: Request) => store.get(req.url)?.clone(),
+        put: async (req: Request, res: Response) => {
+          store.set(req.url, res.clone())
+        },
+      },
+    }
+
+    try {
+      let originCalls = 0
+      const makeHtml = (body: string) => async () => {
+        originCalls += 1
+        return new Response(body, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        })
+      }
+
+      // First deploy warms the edge cache.
+      const r1 = await onRequest({
+        env: { CF_PAGES_COMMIT_SHA: 'aaaa111122223333' },
+        request: new Request('https://pi-dal.com/zh', { headers: { Cookie: 'locale=zh' } }),
+        next: makeHtml('<html>deploy-1</html>'),
+      }) as Response
+      expect(await r1.text()).toBe('<html>deploy-1</html>')
+      expect(originCalls).toBe(1)
+
+      // Repeat request on the same deploy hits the edge cache.
+      const r2 = await onRequest({
+        env: { CF_PAGES_COMMIT_SHA: 'aaaa111122223333' },
+        request: new Request('https://pi-dal.com/zh', { headers: { Cookie: 'locale=zh' } }),
+        next: makeHtml('<html>should-not-run</html>'),
+      }) as Response
+      expect(r2.headers.get('X-Edge-Cache')).toBe('HIT')
+      expect(await r2.text()).toBe('<html>deploy-1</html>')
+      expect(originCalls).toBe(1)
+
+      // A new deploy commit SHA must miss the stale cached HTML immediately.
+      const r3 = await onRequest({
+        env: { CF_PAGES_COMMIT_SHA: 'bbbb444455556666' },
+        request: new Request('https://pi-dal.com/zh', { headers: { Cookie: 'locale=zh' } }),
+        next: makeHtml('<html>deploy-2</html>'),
+      }) as Response
+      expect(r3.headers.get('X-Edge-Cache')).toBeNull()
+      expect(await r3.text()).toBe('<html>deploy-2</html>')
+      expect(originCalls).toBe(2)
+
+      // A browser hard refresh (Cache-Control: no-cache) bypasses the edge cache and refreshes it.
+      const r4 = await onRequest({
+        env: { CF_PAGES_COMMIT_SHA: 'bbbb444455556666' },
+        request: new Request('https://pi-dal.com/zh', {
+          headers: { 'Cache-Control': 'no-cache', 'Cookie': 'locale=zh' },
+        }),
+        next: makeHtml('<html>deploy-2-fresh</html>'),
+      }) as Response
+      expect(r4.headers.get('X-Edge-Cache')).toBeNull()
+      expect(await r4.text()).toBe('<html>deploy-2-fresh</html>')
+      expect(originCalls).toBe(3)
+    }
+    finally {
+      if (originalCaches === undefined)
+        delete (globalThis as { caches?: unknown }).caches
+      else
+        (globalThis as { caches?: unknown }).caches = originalCaches
+    }
+  })
 })

@@ -40,6 +40,7 @@ interface DriftingLeaf {
   vy: number
   angle: number
   spinPhase: number
+  petiole: number
   length: number
   halfWidth: number
   arch: number
@@ -52,6 +53,7 @@ interface LeafAnchor {
   x: number
   y: number
   angle: number
+  petiole: number
   length: number
   halfWidth: number
   arch: number
@@ -190,6 +192,7 @@ function drawBambooLeaf(
   x: number,
   y: number,
   angle: number,
+  petiole: number,
   length: number,
   halfWidth: number,
   arch: number,
@@ -202,21 +205,34 @@ function drawBambooLeaf(
   ctx.translate(x, y)
   ctx.rotate(angle)
 
+  const P = Math.max(0, petiole)
   const L = length
   const W = halfWidth
   const A = arch
 
-  const grad = ctx.createLinearGradient(0, 0, L, A)
-  grad.addColorStop(0, rgba(alpha * 0.72))
-  grad.addColorStop(0.28, rgba(alpha * 0.98))
-  grad.addColorStop(0.76, rgba(alpha * 0.78))
-  grad.addColorStop(1, rgba(alpha * 0.32))
+  // Hair-fine petiole stalk separating each blade cleanly from the node (never a fused wedge).
+  if (P > 0.5) {
+    ctx.strokeStyle = rgba(alpha * 0.55)
+    ctx.lineWidth = 0.38
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(P + 1, 0)
+    ctx.stroke()
+  }
+
+  // Razor-slender calligraphic bamboo leaf blade ("纤细撇叶"): subtle swell then long whip-fine needle taper.
+  const grad = ctx.createLinearGradient(P, 0, P + L, A)
+  grad.addColorStop(0, rgba(alpha * 0.68))
+  grad.addColorStop(0.26, rgba(alpha * 0.96))
+  grad.addColorStop(0.68, rgba(alpha * 0.72))
+  grad.addColorStop(1, rgba(alpha * 0.22))
 
   ctx.fillStyle = grad
   ctx.beginPath()
-  ctx.moveTo(0, 0)
-  ctx.bezierCurveTo(L * 0.22, -W * 1.05 + A * 0.12, L * 0.62, -W * 0.52 + A * 0.55, L, A)
-  ctx.bezierCurveTo(L * 0.6, W * 0.36 + A * 0.65, L * 0.24, W * 0.92 + A * 0.22, 0, 0)
+  ctx.moveTo(P, 0)
+  ctx.bezierCurveTo(P + L * 0.18, -W * 1.05 + A * 0.1, P + L * 0.52, -W * 0.4 + A * 0.48, P + L, A)
+  ctx.bezierCurveTo(P + L * 0.54, W * 0.24 + A * 0.56, P + L * 0.22, W * 0.85 + A * 0.18, P, 0)
   ctx.closePath()
   ctx.fill()
 
@@ -299,6 +315,7 @@ function renderCulm(ctx: CanvasRenderingContext2D, culm: BambooCulmSpec, wind: n
         host.x,
         host.y,
         leafAngle,
+        leaf.petiole * grow,
         curLen,
         leaf.halfWidth * (0.55 + 0.45 * grow),
         leaf.arch * grow,
@@ -311,9 +328,10 @@ function renderCulm(ctx: CanvasRenderingContext2D, culm: BambooCulmSpec, wind: n
           x: host.x,
           y: host.y,
           angle: leafAngle,
-          length: leaf.length * 0.78,
-          halfWidth: leaf.halfWidth * 0.78,
-          arch: leaf.arch * 0.78,
+          petiole: 0,
+          length: leaf.length * 0.82,
+          halfWidth: leaf.halfWidth * 0.82,
+          arch: leaf.arch * 0.82,
           alpha: leaf.alpha * 0.72,
           side: culm.side,
         })
@@ -338,6 +356,7 @@ function updateAndDrawDriftingLeaves(ctx: CanvasRenderingContext2D, dtSec: numbe
         vy: 14 + Math.random() * 10,
         angle: pick.angle,
         spinPhase: Math.random() * Math.PI * 2,
+        petiole: 0,
         length: pick.length,
         halfWidth: pick.halfWidth,
         arch: pick.arch,
@@ -370,6 +389,7 @@ function updateAndDrawDriftingLeaves(ctx: CanvasRenderingContext2D, dtSec: numbe
       leaf.x,
       leaf.y,
       leaf.angle + sway * 0.45,
+      leaf.petiole,
       leaf.length,
       leaf.halfWidth,
       leaf.arch,

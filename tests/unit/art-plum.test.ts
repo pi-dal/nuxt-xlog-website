@@ -44,16 +44,19 @@ describe('art-plum living ink-wash bamboo logic', () => {
 
       // Foreground + pale ink depth and slender culm widths.
       const allWidths = plan.culms.flatMap(c => c.internodes.map(n => n.width))
-      expect(Math.max(...allWidths)).toBeLessThanOrEqual(3.2)
+      expect(Math.max(...allWidths)).toBeLessThanOrEqual(2.5)
       expect(plan.culms.some(c => c.alphaStart >= 0.6)).toBe(true)
       expect(plan.culms.some(c => c.alphaStart <= 0.38)).toBe(true)
 
-      // Root positions stay outside the centered 40rem reading column (400..1040).
+      // Every culm grows from the left/right edges or corners — never straight up from the middle bottom.
       for (const culm of plan.culms) {
-        expect(culm.x > 460 && culm.x < 980).toBe(false)
+        const entersFromLeftEdge = culm.side === 'left' && culm.x <= 0
+        const entersFromRightEdge = culm.side === 'right' && culm.x >= 1440
+        expect(entersFromLeftEdge || entersFromRightEdge).toBe(true)
         for (const twig of culm.twigs) {
           for (const leaf of twig.leaves) {
-            expect(leaf.length / leaf.halfWidth).toBeGreaterThanOrEqual(6)
+            // Razor-slender calligraphic bamboo leaf proportion (full width <= 1/9 of length).
+            expect(leaf.length / (leaf.halfWidth * 2)).toBeGreaterThanOrEqual(9)
           }
         }
       }
